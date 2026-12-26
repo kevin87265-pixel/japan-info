@@ -152,3 +152,9 @@ button:disabled{opacity:.6}
 [hidden]{display:none!important}
 
 .goods .gp,.art>.gp{display:block;aspect-ratio:1;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);margin:0}.gp svg{display:block;width:100%;height:100%}.art>.gp{width:100%;max-width:460px;margin:0 auto 18px}@media(prefers-reduced-motion:no-preference){.gp svg{transition:transform .35s}a:hover>.gp svg{transform:scale(1.04)}}
+
+/* GPT 製作的主圖與分頁封面 */
+.hero{background:#a9d6fa}
+.hero>img.hi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:80% 100%}
+.ph .cv{display:block;width:100%;aspect-ratio:16/7;object-fit:cover;border-radius:18px;margin:0 0 18px;background:#dcecfb}
+@media (min-width:900px){.ph .cv{aspect-ratio:16/5;object-position:50% 60%}}
