@@ -11,18 +11,21 @@ const IC = {
   goods: 'M5.500 8.500h13l-1 11h-11zM9 8.500V7a3 3 0 0 1 6 0v1.500', people: 'M12 21s6.500-5.600 6.500-11a6.500 6.500 0 0 0-13 0c0 5.400 6.500 11 6.500 11zM9.600 10a2.400 2.400 0 1 0 4.800 0 2.400 2.400 0 1 0-4.800 0',
   talk: 'M4.500 6.500a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.500 3.500v-3.500a2 2 0 0 1-2-2zM8.500 9h7M8.500 12.500h4.500',
   warn: 'M12 4.5 21 19.500H3zM12 10v4.500M12 17v.200',
-  join: 'M5 19l1-4L16.500 4.500l3 3L9 18zM14.500 6.500l3 3', find: 'M4.500 10.500a6 6 0 1 0 12 0 6 6 0 1 0-12 0M15 15l5 5', heart: 'M12 19.500s-7.500-4.600-7.500-9.900A4 4 0 0 1 12 7.700a4 4 0 0 1 7.500 1.900c0 5.300-7.500 9.900-7.500 9.900z', back: 'M14.500 5.500 8 12l6.500 6.500', copy: 'M9 9h10v11H9zM15 9V4H5v11h4'
+  join: 'M5 19l1-4L16.500 4.500l3 3L9 18zM14.500 6.500l3 3', find: 'M4.500 10.500a6 6 0 1 0 12 0 6 6 0 1 0-12 0M15 15l5 5', heart: 'M12 19.500s-7.500-4.600-7.500-9.900A4 4 0 0 1 12 7.700a4 4 0 0 1 7.500 1.900c0 5.300-7.500 9.900-7.500 9.900z', back: 'M14.500 5.500 8 12l6.500 6.500', copy: 'M9 9h10v11H9zM15 9V4H5v11h4',
+  plan: 'M5 6.500h14v13H5zM5 10.500h14M8.500 4v4M15.500 4v4M8.500 14h3M8.500 16.800h6', msg: 'M4.500 6h15v11h-9l-4 3v-3h-2zM8 10h8M8 13h5', me: 'M8.300 8.500a3.700 3.700 0 1 0 7.400 0 3.700 3.700 0 1 0-7.400 0M5 19.500c.600-3.600 3.400-5.500 7-5.500s6.400 1.900 7 5.500',
+  route: 'M5.200 6.500a1.800 1.800 0 1 0 3.600 0 1.800 1.800 0 1 0-3.600 0M15.200 17.500a1.800 1.800 0 1 0 3.600 0 1.800 1.800 0 1 0-3.600 0M9 6.500h6.500a2.800 2.800 0 0 1 0 5.500h-7a2.800 2.800 0 0 0 0 5.500H15', down: 'M6.500 9.500 12 15l5.500-5.500', up: 'M6.500 14.500 12 9l5.500 5.500', more: 'M12 6v.100M12 12v.100M12 18v.100', plus: 'M12 5.500v13M5.500 12h13', close: 'M6.500 6.500l11 11M17.500 6.500l-11 11', check: 'M5 12.500l4.500 4.500L19 7.500', shop: 'M5 10v9h14v-9M4 10l1.500-5h13L20 10zM10 19v-5h4v5', map: 'M4.500 6.500l5-2 5 2 5-2v13l-5 2-5-2-5 2zM9.500 4.500v13M14.500 6.500v13', send: 'M4.500 12 19.500 5l-4.500 14.500-3.500-6z', sos: 'M12 4.500a7.500 7.500 0 1 0 0 15 7.500 7.500 0 1 0 0-15M12 8.500v4.500M12 15.800v.100'
 };
 const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 
 /* ---- 存在這支手機的資料（沿用第一版的鍵名，舊登記讀得到） ---- */
-const K = { trips: 'jpinfo_trips_v1', favs: 'jpinfo_favs_v1', mine: 'jpinfo_mine_v1' }, mem = {};
+const K = { trips: 'jpinfo_trips_v1', favs: 'jpinfo_favs_v1', mine: 'jpinfo_mine_v1', me: 'jpinfo_me_v1', plan: 'jpinfo_plan_v1', planst: 'jpinfo_planst_v1' }, mem = {};
 const load = k => { try { const v = JSON.parse(localStorage.getItem(K[k])); return Array.isArray(v) ? v : mem[k] || []; } catch { return mem[k] || []; } };
+const loadO = k => { try { const v = JSON.parse(localStorage.getItem(K[k])); return v && typeof v === 'object' && !Array.isArray(v) ? v : mem[k] || null; } catch { return mem[k] || null; } };
 const save = (k, v) => { mem[k] = v; try { localStorage.setItem(K[k], JSON.stringify(v)); } catch { toast('這支手機沒辦法保存，關掉頁面就會不見'); } };
 
 /* ---- 共用名單。config.js 沒填就是試看版，登記只存這支手機 ---- */
-const CF = window.JPCFG || null, net = { list: null, at: 0, bad: false, busy: null };
-const ERR = { consent: '要先勾選同意，才能送出。', nick: '暱稱要 1 到 20 個字。', area: '地區太長了，30 個字以內。', link: '暱稱和地區不能放網址、電話或 LINE。', cities: '請選至少一個城市。', date: '日期不對，請再看一次。行程最長 400 天，長住請勾「長住日本」。', chat: '請選可不可以聊。', will: '請選願不願意幫買。', kinds: '幫買類型不對，請重選。', line: 'LINE ID 太長了，40 個字以內。', slow: '送出太多次了，請過一小時再試。', busy: '今天登記的人太多，請明天再試。', owner: '這筆登記找不到了，可能已經刪除。' };
+const CF = window.JPCFG || null, V2 = !!CF?.v2, net = { list: null, at: 0, bad: false, busy: null };
+const ERR = { consent: '要先勾選同意，才能送出。', nick: '暱稱要 1 到 20 個字。', area: '地區太長了，30 個字以內。', link: '暱稱和地區不能放網址、電話或 LINE。', cities: '請選至少一個城市。', date: '日期不對，請再看一次。行程最長 400 天，長住請勾「長住日本」。', chat: '請選可不可以聊。', will: '請選願不願意幫買。', kinds: '幫買類型不對，請重選。', line: 'LINE ID 太長了，40 個字以內。', slow: '送出太多次了，請過一小時再試。', busy: '今天登記的人太多，請明天再試。', owner: '這筆登記找不到了，可能已經刪除。', official: '暱稱不能用站長、客服、官方這類字。', key: '這組代碼不對，或帳號已經刪除。', banned: '這個帳號已被停用。', trips: '最多同時登記 5 趟，請先刪掉舊的。', body: '訊息要 1 到 500 個字。', gone: '對方已經離開，不能傳訊息了。', blocked: '現在不能傳訊息給這個人。', fast: '傳太快了，等一下再傳。', nochat: '對方沒有開放聊天。', many: '今天已經找了 10 個新的人，明天再找其他人。', waitreply: '對方還沒回，先等他回覆再傳。', reason: '請選原因。', plan: '行程內容太多，存不下了，請刪掉一些。', admin: '這一頁只有站長看得到。' };
 async function rpc(fn, body) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
   try {
@@ -31,8 +34,9 @@ async function rpc(fn, body) {
     return j;
   } catch (e) { throw e.code !== undefined && ERR[e.code] ? e : Object.assign(new Error('現在連不上，請等一下再試。'), { code: '' }); } finally { clearTimeout(t); }
 }
-const pull = force => { if (!CF || (!force && Date.now() - net.at < (net.bad ? 20000 : 60000))) return Promise.resolve(); return net.busy ??= rpc('jpi_list').then(l => { net.list = Array.isArray(l) ? l : []; net.at = Date.now(); net.bad = false; }, () => { net.bad = true; net.at = Date.now(); }).then(() => { net.busy = null; if (/^(home|people)$/.test(cur)) redraw(); }); };
-const own = id => load('mine').find(m => m.id === id);
+const pull = force => { if (!CF || (!force && Date.now() - net.at < (net.bad ? 20000 : 60000))) return Promise.resolve(); return net.busy ??= rpc(V2 ? 'jpi_people' : 'jpi_list').then(l => { net.list = Array.isArray(l) ? l : []; net.at = Date.now(); net.bad = false; }, () => { net.bad = true; net.at = Date.now(); }).then(() => { net.busy = null; if (/^(home|people)$/.test(cur)) redraw(); }); };
+const A = window.JPA = { me: loadO('me'), blocks: [], unread: 0, reports: 0 };
+const own = id => V2 ? (A.me && (net.list || []).find(t => t.id === id && t.uid === A.me.id)) || null : load('mine').find(m => m.id === id);
 
 /* ---- 日期：情報用東京時間 ---- */
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -69,7 +73,8 @@ const card = x => `<a class="cd" href="#info-${x.id}"><span class="pic">${Art.co
 /* 有官方圖就放官方圖，資料裡拿掉 img 就改用自己畫的插圖 */
 const gpic = i => i.img ? `<img src="${esc(i.img)}" alt="${esc(i.name)}" loading="lazy">` : `<span class="gp">${Art.item(i.id)}</span>`;
 const item = i => `<a href="#${i.id.replace('i-', 'item-')}">${gpic(i)}<span>${esc(i.brand)}</span><h3>${T2(i.name)}</h3><p class="yen">${i.price.toLocaleString('en-US')}<small> 日圓</small></p>${i.frm && i.frm > today() ? `<div class="tg soon">${md(i.frm)} 開賣</div>` : ''}</a>`;
-const shop = p => `<article class="sp" id="shop-${p.id}"><h3>${esc(p.name)}</h3><p class="note" lang="ja">${esc(p.ja)}</p><dl><dt>位置</dt><dd>${esc(p.addr)}</dd><dt>平常</dt><dd>${esc(p.hours)}</dd><dt>新年</dt><dd class="ny">${esc(p.newyear)}</dd><dt>提醒</dt><dd>${esc(p.tip)}</dd></dl>${tmp(p)}<div class="lk"><a href="${esc(p.map)}" target="_blank" rel="noopener">看地圖</a>${p.src.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('')}</div><p class="note">查證日 ${md(p.checked)}</p></article>`;
+const toPlan = (k, id) => `<button type="button" class="btn s" data-toplan="${k}" data-v="${esc(id)}">${ic('plan')}排進行程</button>`;
+const shop = (p, open) => `<details class="sp" id="shop-${p.id}"${open === true ? ' open' : ''}><summary><span class="si">${ic('shop')}</span><span class="sm"><b>${esc(p.name)}</b><span class="tgs"><span class="tg of">${esc(p.cat)}</span><span class="tg">${esc(p.district)}</span></span></span>${ic('down')}</summary><div class="sb"><p class="note" lang="ja">${esc(p.ja)}</p><dl><dt>位置</dt><dd>${esc(p.addr)}</dd><dt>平常</dt><dd>${esc(p.hours)}</dd><dt>新年</dt><dd class="ny">${esc(p.newyear)}</dd><dt>提醒</dt><dd>${esc(p.tip)}</dd></dl>${tmp(p)}<div class="act">${toPlan('shop', p.id)}<a class="btn s" href="${esc(p.map)}" target="_blank" rel="noopener">${ic('map')}看地圖</a></div><div class="lk">${p.src.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('')}</div><p class="note">查證日 ${md(p.checked)}</p></div></details>`;
 const src = x => `<section class="src"><h2>來源</h2><ul>${x.src.map(s => `<li><span class="tg ${KC[s.kind] || 'md'}">${esc(s.kind)}</span><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></li>`).join('')}</ul><p class="note">查證日 ${x.checked.replace(/-/g, '/')}${official(x) ? '' : '。沒有官方來源，請自己再確認一次'}</p></section>`;
 const tmp = x => x.tmp && x.tmp.until >= today() ? `<p class="warn">${esc(x.tmp.text)}</p>` : '';
 const stale = x => gap(x.checked, today()) > 7 ? '<p class="warn">這則超過一週沒重查，去之前請再確認。</p>' : '';
@@ -77,7 +82,7 @@ const hd = (t, h, l) => `<div class="hd"><h2>${T2(t)}</h2>${h ? `<a href="${h}">
 const chip = (t, on, a) => `<button type="button" class="cp" aria-pressed="${on}" ${a}>${esc(t)}</button>`;
 const faved = id => load('favs').includes(id);
 const favBtn = id => `<button type="button" class="btn s" data-fav="${id}" aria-pressed="${faved(id)}">${ic('heart')}<span>${faved(id) ? '已收藏' : '收藏'}</span></button>`;
-let tt; const toast = t => { const e = $('#toast'); e.textContent = t; e.className = 'on'; clearTimeout(tt); tt = setTimeout(() => e.className = '', 2600); };
+let tt; const toast = t => { const e = $('#toast'), dg = $('dialog[open]'); (dg || document.body).append(e); e.textContent = t; e.className = 'on'; clearTimeout(tt); tt = setTimeout(() => e.className = '', 2600); };
 const byId = (l, id) => l.find(x => x.id === id);
 const order = l => { const T = today(), w = x => !x.frm && !x.to ? 2 : x.frm > T ? 1 : x.to ? 0 : 2; return [...l].sort((a, b) => w(a) - w(b) || (w(a) === 1 ? (a.frm < b.frm ? -1 : 1) : w(a) === 0 ? (a.to < b.to ? -1 : 1) : 0)); };
 
@@ -85,7 +90,7 @@ const order = l => { const T = today(), w = x => !x.frm && !x.to ? 2 : x.frm > T
 const KINDS = ['迪士尼', '吉伊卡哇', '寶可夢', '其他'], CITY = ['東京', '大阪', '京都', '橫濱', '名古屋', '福岡', '北海道', '沖繩', '其他'];
 // 舊資料只有 city、will；補成新欄位再用，不改原本存的內容
 const norm = t => ({ ...t, cities: t.cities?.length ? t.cities : [t.city || '其他'], chat: t.chat ?? (t.will === '只交流' ? true : null), buy: t.will === '願意' || t.will === '看情況', kinds: (t.kinds || []).filter(k => KINDS.includes(k)) });
-const trips = () => (CF ? net.list || [] : load('trips')).map(norm).filter(t => t.end >= today()).sort((a, b) => a.start < b.start ? -1 : 1);
+const trips = () => (CF ? net.list || [] : load('trips')).map(norm).filter(t => t.end >= today() && !A.blocks.includes(t.uid)).sort((a, b) => a.start < b.start ? -1 : 1);
 const uniq = l => new Set(l.map(t => t.nick)).size;
 const stat = () => { const T = today(), all = trips(), here = all.filter(t => t.start <= T), soon = all.filter(t => t.start > T && t.start <= plus(T, 30)), act = [...here, ...soon]; return { all, act, here: uniq(here), soon: uniq(soon), chat: uniq(act.filter(t => t.chat)), buy: uniq(act.filter(t => t.buy)) }; };
 const wait = () => CF && !net.list;
@@ -94,42 +99,48 @@ const LOCAL = CF ? '名單是大家自己填的，本站沒有查證身分。見
 const AV = ['#1f56b5', '#d8432a', '#17805a', '#7a4bb8', '#b0680a', '#0f7f8c'];
 const person = t => {
   const here = t.start <= today(), n = [...t.nick].reduce((a, c) => a + c.charCodeAt(0), 0);
-  return `<article class="pe"><span class="av" style="background:${AV[n % AV.length]}" aria-hidden="true">${esc([...t.nick][0])}</span><div><h3>${esc(t.nick)}${CF && own(t.id) ? ' <span class="tg soon">我的登記</span>' : ''}</h3><p class="wh">${esc(t.cities.join('、'))}${t.area ? `<span class="note">　${esc(t.area)}</span>` : ''}</p><p class="note">${t.stay ? '長住日本' : `${md(t.start)} 到 ${md(t.end)}`}</p>
+  return `<article class="pe"><span class="av" style="background:${AV[n % AV.length]}" aria-hidden="true">${esc([...t.nick][0])}</span><div><h3>${esc(t.nick)}${t.admin ? ' <span class="tg hot">站長</span>' : ''}${CF && own(t.id) ? ' <span class="tg soon">我的登記</span>' : ''}</h3><p class="wh">${esc(t.cities.join('、'))}${t.area ? `<span class="note">　${esc(t.area)}</span>` : ''}</p><p class="note">${t.stay ? '長住日本' : `${md(t.start)} 到 ${md(t.end)}`}</p>
 <div class="tgs"><span class="tg ${here ? 'hot' : 'soon'}">${here ? '現在在日本' : '即將出發'}</span>${t.chat ? '<span class="tg of">可以聊</span>' : ''}${t.buy ? `<span class="tg on">${t.will === '看情況' ? '幫買看情況' : '願意幫買'}</span>` : ''}</div>
 ${t.buy && t.kinds.length ? `<p class="note" style="margin-top:7px">可以幫買：${esc(t.kinds.join('、'))}</p>` : ''}
-${!CF || own(t.id) ? `<div class="act"><button type="button" class="btn s" data-edit="${esc(t.id)}">修改</button><button type="button" class="btn s" data-del="${esc(t.id)}">刪除</button></div>` : ''}</div></article>`;
+${!CF || own(t.id) ? `<div class="act"><button type="button" class="btn s" data-edit="${esc(t.id)}">修改</button><button type="button" class="btn s" data-del="${esc(t.id)}">刪除</button></div>` : V2 && t.chat && t.uid ? `<div class="act"><button type="button" class="btn s go" data-chat="${esc(t.uid)}">${ic('msg')}傳訊息</button></div>` : ''}</div></article>`;
 };
 
 /* ---- 畫面 ---- */
-const st = { q: '', topic: '全部', sec: 'jp', cat: '全部', city: '全部', form: null };
+const st = { q: '', scope: '全部', sec: 'jp', city: '全部', form: null, n: {}, grp: 'on', f: { info: { topic: '全部', area: '全部' }, goods: { cat: '全部', brand: '全部', sort: '最近上架' }, shops: { cat: '全部', dist: '全部' } }, fav: { info: 0, goods: 0 } };
 const MUST = ['taxfree', 'powerbank', 'twcustoms', 'twmeat'];
 const V = {
   home() {
     pull();
     const T = today(), live = D.infos.filter(x => !ended(x) && !MUST.includes(x.id)), now = order(live.filter(x => x.to)), top = byId(live, 'hatsumode') || now[0];
     const alert = ['k-keisei', 'k-snow'].map(i => byId(live, i)).filter(Boolean);
-    const rest = ['illumi', 'k-chiipoke', 'nyetrain', 'junji', 'tdrny', 'chiipop', 'gransta'].map(i => byId(live, i)).filter(Boolean).concat(now).filter((x, i, a) => x !== top && !alert.includes(x) && a.indexOf(x) === i).slice(0, 3);
+    const rest = ['illumi', 'k-chiipoke', 'nyetrain', 'junji', 'tdrny', 'chiipop', 'gransta'].map(i => byId(live, i)).filter(Boolean).concat(now).filter((x, i, a) => x !== top && !alert.includes(x) && a.indexOf(x) === i).slice(0, 2);
     const ev = {}; const add = (d, t, h) => { if (d > T && d <= plus(T, 45)) (ev[d] ??= []).push([t, h]); };
     D.infos.forEach(x => x.frm && !['hatsuuri', 'toyosu', 'takashimaya', 'nyetrain', 'tds25', 'shibuya', 'pikachu', 'k-snow', 'k-bigsight', 'k-akafuku', 'd-cosmetokyo'].includes(x.id) && add(x.frm, x.title.replace(/，?\s*1\/22 開賣$/, '').replace(/ 1\/4 起全館關閉.*/, ' 全館關閉'), '#info-' + x.id));
     add('2026-12-31', '跨年夜 JR 通宵', '#info-nyetrain'); add('2027-01-01', '原宿 @cosme TOKYO 10 點開', '#info-d-cosmetokyo'); add('2027-01-02', '伊勢丹、三越等百貨開賣', '#info-hatsuuri'); add('2027-01-05', '豐洲市場新年開市', '#info-toyosu'); add('2027-01-12', '迪士尼海洋 25 週年最後一波商品', '#info-tds25');
-    const days = Object.keys(ev).sort().slice(0, 6), s = stat(), g = ['i-cafepouch', 'i-sheep', 'i-tote', 'i-tdstumbler', 'i-candy', 'i-purse', 'i-tumbler7', 'i-keychain'].map(i => byId(D.items, i));
-    return `<section class="hero"><img class="hi" src="img/hero.jpg" alt=""><div><h1>東京旅遊<br>購物情報</h1><p>${T2('看查證過的最新情報，找同時在日本的人交流，願意幫買也可以先登記。')}</p></div><div class="go"><a class="btn" href="#info">看最新情報</a><a class="btn w" href="#join">登記行程</a></div></section>
+    const days = Object.keys(ev).sort().slice(0, 5), s = stat(), g = ['i-cafepouch', 'i-sheep', 'i-tote', 'i-tdstumbler', 'i-candy', 'i-purse', 'i-tumbler7', 'i-keychain'].map(i => byId(D.items, i));
+    return `<section class="hero"><img class="hi" src="img/hero.jpg" alt=""><div><h1>東京旅遊<br>購物情報</h1><p>${T2('看最新情報、排自己的行程，也能找同時在日本的人聊。')}</p><a class="hs" href="#find">${ic('find')}找活動、店家、商品</a></div><div class="go"><a class="btn" href="#plan">排我的行程</a><a class="btn w" href="#people">找人交流</a></div></section>
+<section class="quick" aria-label="分類入口">${[['info', 'info', '東京情報', D.infos.filter(x => !ended(x)).length + ' 則'], ['talk', 'talk', '大家在聊', TK.items.filter(x => !ended(x)).length + ' 則'], ['goods', 'goods', '商品', D.items.length + ' 樣'], ['shops', 'shop', '店家', D.places.length + ' 間'], ['plan', 'plan', '我的行程', A.planLine?.() || '排日程'], ['info-emergency', 'sos', '緊急電話', '先存起來']].map(q => `<a href="#${q[0]}">${ic(q[1])}<b>${q[2]}</b><small>${esc(q[3])}</small></a>`).join('')}</section>
 ${alert.length ? `<section class="band alert"><h2>出門前先注意</h2>${alert.map(x => `<a href="#info-${x.id}">${ic('warn')}<span><b>${T2(x.title)}</b><small>${md(x.checked)} 查證，會再變動</small></span></a>`).join('')}</section>` : ''}
 <section class="band">${hd('現在去東京', '#info', '看全部')}<div class="top2"><a class="lead" href="#info-${top.id}"><span class="pic">${Art.cover(top.art)}</span><div>${tags(top, 1)}<h3>${T2(top.title)}</h3><p>${esc(top.lead)}</p></div></a><div class="cards">${rest.map(card).join('')}</div></div></section>
 <section class="band sky">${hd('出發前先看')}<div class="must">${MUST.map(i => byId(D.infos, i)).map(x => `<a href="#info-${x.id}"><span class="pic">${Art.cover(x.art)}</span><b>${T2({ taxfree: '退稅改成先付再退', powerbank: '行動電源上限變小', twcustoms: '回台免稅額 35,000 元', twmeat: '肉類不能帶回台灣' }[x.id])}</b></a>`).join('')}</div></section>
-<section class="band">${hd('新品和限定商品', '#goods', '看全部')}<div class="goods">${g.slice(0, matchMedia('(min-width:700px)').matches ? 8 : 4).map(item).join('')}</div><p class="note" style="margin-top:18px">日圓含稅價。現場有沒有貨，目前都還不知道。${D.items.some(i => i.img) ? '' : '圖是示意插圖，不是商品照。'}</p></section>
-<section class="band pink">${hd('大家在聊', '#talk', '看全部')}<div class="two">${[['jp', '日本人'], ['tw', '台灣人']].map(k => `<div class="tk ${k[0]}"><h2>${k[1]}</h2><div class="cards one">${hotTalk(k[0]).slice(0, 2).map(card).join('') || '<p class="note">新話題整理中</p>'}</div></div>`).join('')}</div></section>
+<section class="band">${hd('新品和限定商品', '#goods', '看全部')}<div class="goods">${g.slice(0, 4).map(item).join('')}</div><p class="note" style="margin-top:18px">日圓含稅價。現場有沒有貨，目前都還不知道。${D.items.some(i => i.img) ? '' : '圖是示意插圖，不是商品照。'}</p></section>
+<section class="band pink">${hd('大家在聊', '#talk', '看全部')}<div class="two">${[['jp', '日本人'], ['tw', '台灣人']].map(k => `<div class="tk ${k[0]}"><h2>${k[1]}</h2><div class="cards one">${hotTalk(k[0]).slice(0, 1).map(card).join('') || '<p class="note">新話題整理中</p>'}</div></div>`).join('')}</div></section>
 ${days.length ? `<section class="band cream">${hd('接下來的日子')}<ol class="days">${days.map(d => `<li><time datetime="${d}">${md(d)}<small>星期${wd(d)}</small></time><div>${ev[d].slice(0, 4).map(e => `<a href="${e[1]}">${T2(e[0])}</a>`).join('')}</div></li>`).join('')}</ol></section>` : ''}
-<section class="band ppl">${hd('誰在日本', '#people', '看名單')}${nums(s)}<p class="note">${LOCAL}</p><a class="btn w" href="#join">登記我的行程</a></section>
-<section class="band">${hd('店家新年營業時間', '#shops', '看全部')}<div class="shops">${['disneyflag', 'nintendo', 'isetan', 'itoya'].slice(0, matchMedia('(min-width:700px)').matches ? 4 : 2).map(i => shop(byId(D.places, i))).join('')}</div></section>`;
+<section class="band ppl">${hd('誰在日本', '#people', '看名單')}${nums(s)}<p class="note">${LOCAL}</p><a class="btn w" href="#join">登記我在日本的日子</a></section>`;
   },
   info() {
-    const tp = ['全部', ...new Set(D.infos.map(x => x.topic)), '幫買也用得到', '收藏'];
-    return `<div class="ph"><img class="cv" src="img/c_info.jpg" alt=""><h1>東京情報</h1><p>共 ${D.infos.filter(x => !ended(x)).length} 則，每則都有來源和查證日。</p><label class="find">${ic('find')}<input type="text" id="q" placeholder="找活動、店家、商品" aria-label="搜尋" autocomplete="off" value="${esc(st.q)}"></label><div class="fl" id="topics">${tp.map(t => chip(t, t === st.topic, `data-topic="${t}"`)).join('')}</div></div><div class="body" id="res"></div>`;
+    const f = st.f.info, l = D.infos.filter(x => FL.info.topic.ok(x, f.topic) && FL.info.area.ok(x, f.area) && (!st.fav.info || faved(x.id))), T = today(), live = l.filter(x => !ended(x)), always = x => !x.to && !(x.frm > T);
+    const G = [['on', '進行中', live.filter(x => x.to && !(x.frm > T))], ['soon', '快開始', live.filter(x => x.frm > T)], ['must', '行前必看', live.filter(always)]], off = l.filter(ended);
+    const g = G.find(a => a[0] === st.grp && a[2].length) || G.find(a => a[2].length) || G[0];
+    return `<div class="ph"><img class="cv" src="img/c_info.jpg" alt=""><h1>東京情報</h1><p>每則都有來源和查證日。</p>${seg('info', [['info', '東京情報'], ['talk', '大家在聊']])}${fbar('info')}</div><div class="body">${live.length ? `<div class="grp">${G.map(a => `<button type="button" data-grp="${a[0]}" aria-pressed="${a === g}"${a[2].length ? '' : ' disabled'}><b>${a[2].length}</b>${a[1]}</button>`).join('')}</div>${pager('info-' + g[0], order(g[2]), 6, card, 'cards', '則')}` : `<div class="none"><b>${st.fav.info ? '收藏裡沒有符合的情報' : '這個條件沒有情報'}</b><p>${st.fav.info ? '打開情報，按「收藏」就會放在這裡。' : '換一個分類或地區再看看。'}</p><button type="button" class="btn s" data-clear="info">清掉條件</button></div>`}${off.length ? `<details class="old"><summary>已結束 ${off.length} 則</summary><div class="cards">${off.map(card).join('')}</div></details>` : ''}</div>`;
   },
   talk() {
     const l = secList(st.sec), on = l.filter(x => !ended(x)), off = l.filter(ended);
-    return `<div class="ph"><img class="cv" src="img/c_talk.jpg" alt=""><h1>大家在聊</h1><p>日本人和台灣人最近在聊什麼，每則都有來源和查證日。</p><div class="fl">${SEC.map(s => chip(s[1], s[0] === st.sec, `data-sec="${s[0]}"`)).join('')}</div></div><div class="body">${st.sec === 'app' ? `<div class="two" style="margin-bottom:26px">${['jp', 'tw'].map(barBox).join('')}</div><p class="warn">兩份調查的問法不同：日本問「有沒有在用」，台灣問「最常用哪一個」，所以不能直接比大小。</p>` : ''}${st.sec === 'drug' ? '<p class="note" style="margin-bottom:16px">這裡只整理消息，不賣也不代買藥妝。</p>' : ''}<div class="cards">${on.map(card).join('')}</div>${on.length ? '' : '<div class="none"><b>新話題整理中</b><p>舊的已經收起來，查到新的再放上來。</p></div>'}${off.length ? `<details class="old"><summary>之前聊過的 ${off.length} 則</summary><div class="cards">${off.map(card).join('')}</div></details>` : ''}<p class="note" style="margin-top:22px">更新日 ${esc(TK.updated.replace(/-/g, '/'))}。社群貼文本身多半讀不到，內容依新聞和整理站的報導。</p></div>`;
+    return `<div class="ph"><img class="cv" src="img/c_talk.jpg" alt=""><h1>大家在聊</h1><p>日本人和台灣人最近在聊什麼。</p>${seg('talk', [['info', '東京情報'], ['talk', '大家在聊']])}<div class="fbar"><button type="button" class="fb on" data-sheet="talk.sec"><small>看哪一類</small><b>${SEC.find(s => s[0] === st.sec)[1]}</b>${ic('down')}</button></div></div><div class="body">${st.sec === 'app' ? `<div class="two" style="margin-bottom:26px">${['jp', 'tw'].map(barBox).join('')}</div><p class="warn">兩份調查的問法不同：日本問「有沒有在用」，台灣問「最常用哪一個」，所以不能直接比大小。</p>` : ''}${st.sec === 'drug' ? '<p class="note" style="margin-bottom:16px">這裡只整理消息，不賣也不代買藥妝。</p>' : ''}${on.length ? pager('talk-' + st.sec, on, 6, card, 'cards', '則') : '<div class="none"><b>新話題整理中</b><p>舊的已經收起來，查到新的再放上來。</p></div>'}${off.length ? `<details class="old"><summary>之前聊過的 ${off.length} 則</summary><div class="cards">${off.map(card).join('')}</div></details>` : ''}<p class="note" style="margin-top:22px">更新日 ${esc(TK.updated.replace(/-/g, '/'))}。社群貼文本身多半讀不到，內容依新聞和整理站的報導。</p></div>`;
+  },
+  find() {
+    const row = (t, l) => `<h2 class="area">${t}</h2><div class="dir">${l.map(a => `<button type="button" data-jump="${esc(a[0])}" data-v="${esc(a[1])}"><span>${esc(a[2] || a[1])}</span><small>${a[3]}</small></button>`).join('')}</div>`, cnt = (k, f) => FL[k][f].opts().filter(o => o[0] !== '全部').map(o => [`${k}.${f}`, o[0], '', o[1]]);
+    return `<div class="ph"><h1>找東西</h1><label class="find">${ic('find')}<input type="text" id="q" placeholder="例：吉伊卡哇、退稅、澀谷" aria-label="搜尋" autocomplete="off" enterkeyhint="search" value="${esc(st.q)}"></label></div><div class="body"><div id="res"></div><div id="dir"${st.q.trim() ? ' hidden' : ''}>${row('情報分類', cnt('info', 'topic'))}${row('商品分類', cnt('goods', 'cat'))}${row('店家分類', cnt('shops', 'cat'))}${row('店家在哪一區', cnt('shops', 'dist'))}${row('大家在聊', SEC.map(s => ['talk.sec', s[0], s[1], secList(s[0]).filter(x => !ended(x)).length]))}</div></div>`;
   },
   goods() { return shopPage('goods'); },
   shops() { return shopPage('shops'); },
@@ -138,9 +149,9 @@ ${days.length ? `<section class="band cream">${hd('接下來的日子')}<ol clas
     const s = stat(), cs = CITY.filter(c => s.all.some(t => t.cities.includes(c)));
     if (st.city !== '全部' && !cs.includes(st.city)) st.city = '全部';
     const cnt = cs.map(c => [c, uniq(s.act.filter(t => t.cities.includes(c)))]).filter(c => c[1]).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...cnt.map(c => c[1]));
-    return `<div class="ph lt"><img class="cv" src="img/c_people.jpg" alt=""><h1>誰在日本</h1><p>暱稱、城市和日期，由本人自己填。</p><div style="margin-top:18px">${nums(s)}</div><p class="note" style="margin-top:12px">可以聊、願意幫買，只算現在在日本和 30 天內會去的人。願意幫買是本人自填，沒有驗證。</p><p class="warn">${LOCAL}</p></div>
+    return `<div class="ph lt"><img class="cv" src="img/c_people.jpg" alt=""><h1>誰在日本</h1><p>暱稱、城市和日期，由本人自己填。</p>${V2 ? seg('people', [['people', '誰在日本'], ['msg', '我的訊息']]) : ''}<div style="margin-top:18px">${nums(s)}</div><p class="note" style="margin-top:12px">可以聊、願意幫買，只算現在在日本和 30 天內會去的人。願意幫買是本人自填，沒有驗證。</p><p class="warn">${LOCAL}</p></div>
 <div class="body">${cnt.length ? `<h2 class="area">各城市人數</h2><div class="bars">${cnt.map(c => `<div><span>${esc(c[0])}</span><i><u style="width:${c[1] / mx * 100}%"></u></i><span>${c[1]} 人</span></div>`).join('')}</div><p class="note" style="margin-top:8px">去兩個城市的人，兩邊都會算到。</p>` : ''}
-${s.all.length ? `<div class="act" style="margin-top:26px"><a class="btn red" href="#join">登記行程</a></div><h2 class="area" style="margin-top:28px">名單</h2><div class="fl" style="margin:0 0 16px">${['全部', ...cs].map(c => chip(c, c === st.city, `data-city="${c}"`)).join('')}</div><div class="per">${s.all.filter(t => st.city === '全部' || t.cities.includes(st.city)).map(person).join('')}</div>` : wait() ? `<div class="none"><b>${net.bad ? '現在讀不到名單' : '名單讀取中'}</b>${net.bad ? '<p>可能是網路不穩，等一下再試。</p><button type="button" class="btn" data-retry="1">再讀一次</button>' : ''}</div>` : `<div class="none"><b>還沒有人登記</b><p>填暱稱、城市和日期就可以。</p><a class="btn" href="#join">登記行程</a></div>`}</div>`;
+${s.all.length ? `<div class="act" style="margin-top:26px"><a class="btn red" href="#join">登記行程</a></div><h2 class="area" style="margin-top:28px">名單</h2><div class="fbar" style="margin:0 0 16px"><button type="button" class="fb${st.city === '全部' ? '' : ' on'}" data-sheet="people.city"><small>城市</small><b>${esc(st.city)}</b>${ic('down')}</button></div>${pager('per-' + st.city, s.all.filter(t => st.city === '全部' || t.cities.includes(st.city)), 10, person, 'per', '人')}` : wait() ? `<div class="none"><b>${net.bad ? '現在讀不到名單' : '名單讀取中'}</b>${net.bad ? '<p>可能是網路不穩，等一下再試。</p><button type="button" class="btn" data-retry="1">再讀一次</button>' : ''}</div>` : `<div class="none"><b>還沒有人登記</b><p>填暱稱、城市和日期就可以。</p><a class="btn" href="#join">登記行程</a></div>`}</div>`;
   },
   join() {
     const f = st.form ??= blank(), yr = +today().slice(0, 4);
@@ -155,37 +166,49 @@ ${s.all.length ? `<div class="act" style="margin-top:26px"><a class="btn red" hr
 <fieldset class="fd"><legend>願意幫別人買東西嗎</legend>${pick('will', [['願意', '願意'], ['看情況', '看情況'], ['不幫買', '不幫買']])}</fieldset>
 ${f.will === '願意' || f.will === '看情況' ? `<fieldset class="fd"><legend>可以幫買哪些<small>可以選好幾個</small></legend>${pick('kinds', KINDS.map(c => [c, c]), 1)}</fieldset>` : ''}
 <p class="note">現在只登記意願，還沒有開放接單，也沒有付款功能。</p></div>
-<div class="step"><h2>怎麼聯絡你</h2><div class="fd"><label for="jLine">LINE ID<small>可不填</small></label><input type="text" id="jLine" maxlength="40" autocomplete="off" value="${esc(f.line)}"></div><p class="note">${CF ? '不會出現在名單上，只有站長看得到，需要聯絡你時才用。' : '不會出現在名單上，目前只存在這支手機。'}</p></div>
-<div class="step"><h2>確認後送出</h2><p class="priv">${CF ? '名單是公開的，任何人都看得到你的暱稱、城市、地區、日期，和可不可以聊、願不願意幫買。LINE ID 不會公開。行程結束後就不再顯示。' : '名單會顯示你的暱稱、城市、地區、日期，和可不可以聊、願不願意幫買。' + LOCAL}</p><label class="ck"><input type="checkbox" id="jOk"${f.ok ? ' checked' : ''}><span>我同意在這個網站${CF ? '公開' : ''}顯示以上資料，之後可以${CF ? '用這支手機' : '自己'}修改或刪除。</span></label><p class="msg" id="jMsg" role="alert"></p><button class="btn red" type="submit" id="jSend">${f.id ? '儲存修改' : '送出登記'}</button></div></form></div>`;
+${V2 ? '' : `<div class="step"><h2>怎麼聯絡你</h2><div class="fd"><label for="jLine">LINE ID<small>可不填</small></label><input type="text" id="jLine" maxlength="40" autocomplete="off" value="${esc(f.line)}"></div><p class="note">${CF ? '不會出現在名單上，只有站長看得到，需要聯絡你時才用。' : '不會出現在名單上，目前只存在這支手機。'}</p></div>`}
+<div class="step"><h2>確認後送出</h2><p class="priv">${CF ? `名單是公開的，任何人都看得到你的暱稱、城市、地區、日期，和可不可以聊、願不願意幫買。${V2 ? '選「可以聊」的話，其他人可以在站內傳訊息給你，不用給 LINE。' : 'LINE ID 不會公開。'}行程結束後就不再顯示。` : '名單會顯示你的暱稱、城市、地區、日期，和可不可以聊、願不願意幫買。' + LOCAL}</p><label class="ck"><input type="checkbox" id="jOk"${f.ok ? ' checked' : ''}><span>我同意在這個網站${CF ? '公開' : ''}顯示以上資料，之後可以${CF ? '用這支手機' : '自己'}修改或刪除。</span></label><p class="msg" id="jMsg" role="alert"></p><button class="btn red" type="submit" id="jSend">${f.id ? '儲存修改' : '送出登記'}</button></div></form></div>`;
   }
 };
 const SEC = [['jp', '日本人在聊'], ['tw', '台灣人在聊'], ['app', '用什麼軟體'], ['tokyo', '東京'], ['drug', '藥妝']];
 const secList = s => ALL.filter(x => x.sec === s).sort((a, b) => (b.hot ? 1 : 0) - (a.hot ? 1 : 0));
 const hotTalk = s => secList(s).filter(x => !ended(x));
 const barBox = k => { const b = TK.bars[k]; return `<a class="tk ${k} bb" href="#info-${b.id}"><h2>${b.title}</h2><p class="note">${esc(b.note)}</p><div class="bars">${b.rows.map(r => `<div><span>${esc(r[0])}</span><i><u style="width:${r[1] / b.max * 100}%"></u></i><span>${Math.round(r[1] * 10) / 10}%</span></div>`).join('')}</div></a>`; };
+/* ---- 篩選：一顆按鈕打開一張清單，分類再多也不會擠 ---- */
+const spot = x => x.area.split('／').pop(), tally = (l, f) => { const m = new Map(); l.forEach(x => m.set(f(x), (m.get(f(x)) || 0) + 1)); return [...m].sort((a, b) => b[1] - a[1]); };
+const SORT = ['最近上架', '價格低到高', '價格高到低'];
+const FL = {
+  info: { topic: { t: '分類', ok: (x, v) => v === '全部' || (v === '幫買也用得到' ? x.buyer : x.topic === v), opts: () => { const l = D.infos.filter(x => !ended(x) && FL.info.area.ok(x, st.f.info.area)); return [['全部', l.length], ...tally(l, x => x.topic), ['幫買也用得到', l.filter(x => x.buyer).length]]; } }, area: { t: '地區', ok: (x, v) => v === '全部' || spot(x) === v, opts: () => { const l = D.infos.filter(x => !ended(x) && FL.info.topic.ok(x, st.f.info.topic)); return [['全部', l.length], ...tally(l, spot)]; } } },
+  goods: { cat: { t: '分類', ok: (x, v) => v === '全部' || x.cat === v, opts: () => { const l = D.items.filter(x => FL.goods.brand.ok(x, st.f.goods.brand)); return [['全部', l.length], ...tally(l, x => x.cat)]; } }, brand: { t: '品牌', ok: (x, v) => v === '全部' || x.brand === v, opts: () => { const l = D.items.filter(x => FL.goods.cat.ok(x, st.f.goods.cat)); return [['全部', l.length], ...tally(l, x => x.brand)]; } }, sort: { t: '排序', opts: () => SORT.map(v => [v, '']) } },
+  shops: { cat: { t: '分類', ok: (x, v) => v === '全部' || x.cat === v, opts: () => { const l = D.places.filter(x => FL.shops.dist.ok(x, st.f.shops.dist)); return [['全部', l.length], ...tally(l, x => x.cat)]; } }, dist: { t: '地區', ok: (x, v) => v === '全部' || x.district === v, opts: () => { const l = D.places.filter(x => FL.shops.cat.ok(x, st.f.shops.cat)); return [['全部', l.length], ...tally(l, x => x.district)]; } } }
+};
+const fbar = k => `<div class="fbar">${Object.entries(FL[k]).map(([f, o]) => { const v = st.f[k][f], on = v !== '全部' && v !== SORT[0]; return `<button type="button" class="fb${on ? ' on' : ''}" data-sheet="${k}.${f}"><small>${o.t}</small><b>${esc(v)}</b>${ic('down')}</button>`; }).join('')}${k in st.fav ? `<button type="button" class="fb hv" data-onlyfav="${k}" aria-pressed="${!!st.fav[k]}"><small>只看</small><b>收藏</b>${ic('heart')}</button>` : ''}</div>`;
+const seg = (cur, l) => `<div class="seg">${l.map(a => `<button type="button" data-go="${a[0]}" aria-pressed="${a[0] === cur}">${a[1]}${a[0] === 'msg' && A.unread ? `<i class="dot">${A.unread > 99 ? '99+' : A.unread}</i>` : ''}</button>`).join('')}</div>`;
+/* 一次只放幾則，要看再展開，不用一直滑 */
+const pager = (k, l, n, f, cls, u) => { const m = st.n[k] || n; return `<div class="${cls}">${l.slice(0, m).map(x => f(x)).join('')}</div>${l.length > m ? `<button type="button" class="btn w more" data-more="${esc(k)}" data-v="${m + n * 2}">再看下去，還有 ${l.length - m} ${u}</button>` : ''}`; };
 function shopPage(mode) {
-  const cats = ['全部', ...new Set(D.items.map(i => i.cat)), '收藏'];
-  if (mode === 'goods' && !cats.includes(st.cat)) st.cat = '全部';
-  const list = D.items.filter(i => st.cat === '全部' || (st.cat === '收藏' ? faved(i.id) : i.cat === st.cat));
-  const area = [...new Set(D.places.map(p => p.district))];
-  return `<div class="ph"><img class="cv" src="img/c_goods.jpg" alt=""><h1>${mode === 'goods' ? '商品' : '店家'}</h1><p>${mode === 'goods' ? '官方公布的日圓含稅價，庫存都還不知道。' + (D.items.some(i => i.img) ? '' : '圖是示意插圖，不是商品照。') : '平常和新年的營業時間。'}</p><div class="seg"><button type="button" data-go="goods" aria-pressed="${mode === 'goods'}">商品</button><button type="button" data-go="shops" aria-pressed="${mode === 'shops'}">店家</button></div>${mode === 'goods' ? `<div class="fl">${cats.map(c => chip(c, c === st.cat, `data-cat="${c}"`)).join('')}</div>` : ''}</div><div class="body">${mode === 'goods' ? list.length ? `<div class="goods">${list.map(item).join('')}</div>` : '<div class="none"><b>還沒有收藏商品</b><p>打開商品，按「收藏」就會放在這裡。</p></div>' : area.map(a => `<h2 class="area">${esc(a)}</h2><div class="shops">${D.places.filter(p => p.district === a).map(shop).join('')}</div>`).join('')}</div>`;
+  const g = mode === 'goods', f = st.f[mode], tabs = seg(mode, [['goods', '商品'], ['shops', '店家']]);
+  let list = g ? D.items.filter(i => FL.goods.cat.ok(i, f.cat) && FL.goods.brand.ok(i, f.brand) && (!st.fav.goods || faved(i.id))) : D.places.filter(p => FL.shops.cat.ok(p, f.cat) && FL.shops.dist.ok(p, f.dist));
+  if (g) list = [...list].sort(f.sort === SORT[1] ? (a, b) => a.price - b.price : f.sort === SORT[2] ? (a, b) => b.price - a.price : (a, b) => (b.frm || '') < (a.frm || '') ? -1 : 1);
+  const by = !g && [...new Set(list.map(p => f.dist === '全部' ? p.district : p.cat))];
+  return `<div class="ph"><img class="cv" src="img/c_goods.jpg" alt=""><h1>${g ? '商品' : '店家'}</h1><p>${g ? '官方公布的日圓含稅價，庫存都還不知道。' + (D.items.some(i => i.img) ? '' : '圖是示意插圖，不是商品照。') : '點店名看位置、平常和新年的營業時間。'}</p>${tabs}${fbar(mode)}</div><div class="body">${list.length ? g ? `<p class="note cnt">${list.length} 樣</p>${pager('goods', list, 8, item, 'goods', '樣')}` : by.map(a => { const l = list.filter(p => (f.dist === '全部' ? p.district : p.cat) === a); return `<h2 class="area">${esc(a)}<small>${l.length} 間</small></h2>${pager('sh-' + a, l, 8, p => shop(p), 'shops', '間')}`; }).join('') : `<div class="none"><b>${g && st.fav.goods ? '還沒有收藏符合的商品' : '這個條件沒有符合的'}</b><p>${g && st.fav.goods ? '打開商品，按「收藏」就會放在這裡。' : '換一個分類再看看。'}</p><button type="button" class="btn s" data-clear="${mode}">清掉條件</button></div>`}</div>`;
 }
+/* ---- 全站搜尋：可以打好幾個字，用空格隔開 ---- */
 function results() {
   const box = $('#res'); if (!box) return;
-  const q = st.q.trim().toLowerCase(), hit = o => !q || JSON.stringify(o).toLowerCase().includes(q), pickd = o => ({ ...o, src: 0, art: 0, map: 0, img: 0 });
-  const l = D.infos.filter(x => (st.topic === '全部' || (st.topic === '收藏' ? faved(x.id) : st.topic === '幫買也用得到' ? x.buyer : x.topic === st.topic)) && hit(pickd(x)));
-  const on = order(l.filter(x => !ended(x))), off = l.filter(ended), it = q ? D.items.filter(i => hit(pickd(i))) : [], sh = q ? D.places.filter(p => hit(pickd(p))) : [], tl = q ? TK.items.filter(x => !ended(x) && hit(pickd(x))) : st.topic === '收藏' ? TK.items.filter(x => faved(x.id)) : [];
-  const T = today(), always = x => !x.to && !(x.frm > T), grp = [['正在進行', on.filter(x => x.to && !(x.frm > T))], ['快要開始', on.filter(x => x.frm > T)], ['去之前要知道', on.filter(always)]].filter(g => g[1].length);
-  box.innerHTML = (on.length ? grp.map(g => `<h2 class="area">${g[0]}<small>${g[1].length} 則</small></h2><div class="cards">${g[1].map(card).join('')}</div>`).join('') : it.length || sh.length || off.length || tl.length ? '' : `<div class="none"><b>${st.topic === '收藏' && !q ? '還沒有收藏情報' : '找不到符合的內容'}</b><p>${st.topic === '收藏' && !q ? '打開情報，按「收藏」就會放在這裡。' : '換個字，或改選「全部」再找一次。'}</p></div>`)
-    + (tl.length ? `<h2 class="rel">大家在聊</h2><div class="cards">${tl.map(card).join('')}</div>` : '') + (it.length ? `<h2 class="rel">商品</h2><div class="goods">${it.map(item).join('')}</div>` : '') + (sh.length ? `<h2 class="rel">店家</h2><div class="shops">${sh.map(shop).join('')}</div>` : '')
-    + (off.length ? `<details class="old"${on.length ? '' : ' open'}><summary>已結束 ${off.length} 則</summary><div class="cards">${off.map(card).join('')}</div></details>` : '');
+  const ws = st.q.trim().toLowerCase().split(/\s+/).filter(Boolean), dir = $('#dir'); if (dir) dir.hidden = !!ws.length;
+  if (!ws.length) { box.innerHTML = ''; return; }
+  const txt = o => JSON.stringify({ ...o, src: 0, art: 0, map: 0, img: 0, places: 0, items: 0, also: 0 }).toLowerCase(), hit = o => { const t = txt(o); return ws.every(w => t.includes(w)); }, top = l => [...l].sort((a, b) => (ws.every(w => (b.title || b.name).toLowerCase().includes(w)) ? 1 : 0) - (ws.every(w => (a.title || a.name).toLowerCase().includes(w)) ? 1 : 0));
+  const R = [['情報', top(order(D.infos.filter(x => !ended(x) && hit(x)))), card, 'cards', '則'], ['話題', top(TK.items.filter(x => !ended(x) && hit(x))), card, 'cards', '則'], ['商品', top(D.items.filter(hit)), item, 'goods', '樣'], ['店家', top(D.places.filter(hit)), p => shop(p), 'shops', '間']], all = R.reduce((n, r) => n + r[1].length, 0);
+  const sc = R.some(r => r[0] === st.scope && r[1].length) ? st.scope : '全部';
+  box.innerHTML = all ? `<div class="grp five">${[['全部', all], ...R.map(r => [r[0], r[1].length])].map(a => `<button type="button" data-scope="${a[0]}" aria-pressed="${a[0] === sc}"${a[1] ? '' : ' disabled'}><b>${a[1]}</b>${a[0]}</button>`).join('')}</div>${R.filter(r => r[1].length && (sc === '全部' || sc === r[0])).map(r => sc === '全部' ? `<h2 class="area">${r[0]}<small>${r[1].length} ${r[4]}</small></h2><div class="${r[3]}">${r[1].slice(0, r[3] === 'goods' ? 4 : 3).map(x => r[2](x)).join('')}</div>${r[1].length > (r[3] === 'goods' ? 4 : 3) ? `<button type="button" class="btn w more" data-scope="${r[0]}">看全部 ${r[1].length} ${r[4]}${r[0]}</button>` : ''}` : pager('find-' + r[0], r[1], 12, r[2], r[3], r[4])).join('')}` : `<div class="none"><b>找不到「${esc(st.q.trim())}」</b><p>換短一點的字，或清掉搜尋從下面的分類找。</p><button type="button" class="btn s" data-clearq="1">清掉搜尋</button></div>`;
 }
-const infoOne = x => `<div class="art"><button type="button" class="back" data-back="${isTalk(x) ? 'talk' : 'info'}">${ic('back')}${isTalk(x) ? '大家在聊' : '東京情報'}</button><span class="pic">${Art.cover(x.art)}</span>${tags(x, 1)}<h1>${T2(x.title)}</h1><p class="ld">${esc(x.lead)}</p>${tmp(x)}${stale(x)}<ul class="pts">${x.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul><dl class="kv"><div><dt>${x.sec && !x.to ? '日期' : '期間'}</dt><dd>${x.sec && !x.to ? x.when || md(x.frm) : span(x)}</dd></div><div><dt>地區</dt><dd>${esc(x.area)}</dd></div></dl><div class="act">${favBtn(x.id)}<button type="button" class="btn s" data-copy="${x.id}">${ic('copy')}複製分享文字</button></div>${src(x)}${x.items?.length ? `<h2 class="rel">相關商品</h2><div class="goods">${x.items.map(i => item(byId(D.items, i))).join('')}</div>` : ''}${x.places?.length ? `<h2 class="rel">相關店家</h2><div class="shops">${x.places.map(i => shop(byId(D.places, i))).join('')}</div>` : ''}${x.also?.some(i => !ended(byId(ALL, i))) ? `<h2 class="rel">也可以看</h2><div class="cards">${x.also.map(i => byId(ALL, i)).filter(y => !ended(y)).map(card).join('')}</div>` : ''}</div>`;
-const itemOne = i => `<div class="art"><button type="button" class="back" data-back="goods">${ic('back')}商品</button>${gpic(i)}<p class="note">${esc(i.brand)}</p><h1 style="margin-top:2px">${T2(i.name)}</h1><p class="yen" style="font-size:32px">${i.price.toLocaleString('en-US')}<small style="font-size:17px"> 日圓含稅</small></p>${stale(i)}<dl class="kv"><div><dt>日文名</dt><dd lang="ja">${esc(i.ja)}</dd></div><div><dt>哪裡買</dt><dd>${esc(i.where)}</dd></div><div><dt>庫存</dt><dd>未知</dd></div>${i.frm ? `<div><dt>開賣</dt><dd>${md(i.frm)}${i.frm > today() ? '，還沒開賣' : ' 起'}</dd></div>` : ''}<div><dt>用途</dt><dd>${esc(i.use)}</dd></div><div><dt>提醒</dt><dd>${esc(i.note)}</dd></div></dl><div class="act">${favBtn(i.id)}</div>${src(i)}<p class="note" style="margin-top:12px">${i.img ? '圖片來源：' + esc(i.credit) : '這是示意插圖，不是商品照。實際樣子請看上面的官方頁面。'}</p>${i.place ? `<h2 class="rel">賣這個的店</h2><div class="shops">${shop(byId(D.places, i.place))}</div>` : ''}</div>`;
+const infoOne = x => `<div class="art"><button type="button" class="back" data-back="${isTalk(x) ? 'talk' : 'info'}">${ic('back')}${isTalk(x) ? '大家在聊' : '東京情報'}</button><span class="pic">${Art.cover(x.art)}</span>${tags(x, 1)}<h1>${T2(x.title)}</h1><p class="ld">${esc(x.lead)}</p>${tmp(x)}${stale(x)}<ul class="pts">${x.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul><dl class="kv"><div><dt>${x.sec && !x.to ? '日期' : '期間'}</dt><dd>${x.sec && !x.to ? x.when || md(x.frm) : span(x)}</dd></div><div><dt>地區</dt><dd>${esc(x.area)}</dd></div></dl><div class="act">${toPlan('info', x.id)}${favBtn(x.id)}<button type="button" class="btn s" data-copy="${x.id}">${ic('copy')}複製分享文字</button></div>${src(x)}${x.items?.length ? `<h2 class="rel">相關商品</h2><div class="goods">${x.items.map(i => item(byId(D.items, i))).join('')}</div>` : ''}${x.places?.length ? `<h2 class="rel">相關店家</h2><div class="shops">${x.places.map(i => shop(byId(D.places, i), true)).join('')}</div>` : ''}${x.also?.some(i => !ended(byId(ALL, i))) ? `<h2 class="rel">也可以看</h2><div class="cards">${x.also.map(i => byId(ALL, i)).filter(y => !ended(y)).map(card).join('')}</div>` : ''}</div>`;
+const itemOne = i => `<div class="art"><button type="button" class="back" data-back="goods">${ic('back')}商品</button>${gpic(i)}<p class="note">${esc(i.brand)}</p><h1 style="margin-top:2px">${T2(i.name)}</h1><p class="yen" style="font-size:32px">${i.price.toLocaleString('en-US')}<small style="font-size:17px"> 日圓含稅</small></p>${stale(i)}<dl class="kv"><div><dt>日文名</dt><dd lang="ja">${esc(i.ja)}</dd></div><div><dt>哪裡買</dt><dd>${esc(i.where)}</dd></div><div><dt>庫存</dt><dd>未知</dd></div>${i.frm ? `<div><dt>開賣</dt><dd>${md(i.frm)}${i.frm > today() ? '，還沒開賣' : ' 起'}</dd></div>` : ''}<div><dt>用途</dt><dd>${esc(i.use)}</dd></div><div><dt>提醒</dt><dd>${esc(i.note)}</dd></div></dl><div class="act"><button type="button" class="btn s" data-tobuy="${esc(i.id)}">${ic('goods')}加到要買清單</button>${favBtn(i.id)}</div>${src(i)}<p class="note" style="margin-top:12px">${i.img ? '圖片來源：' + esc(i.credit) : '這是示意插圖，不是商品照。實際樣子請看上面的官方頁面。'}</p>${i.place ? `<h2 class="rel">賣這個的店</h2><div class="shops">${shop(byId(D.places, i.place), true)}</div>` : ''}</div>`;
 
 /* ---- 登記表 ---- */
-const blank = () => ({ id: '', nick: '', area: '', line: '', cities: [], start: today(), end: plus(today(), 5), stay: false, chat: '', will: '', kinds: [], ok: false });
-const keep = () => { const f = st.form; if (!f || !$('#jf')) return; f.nick = $('#jNick').value; f.area = $('#jArea').value; f.line = $('#jLine').value; f.ok = $('#jOk').checked; };
+const blank = () => ({ id: '', nick: A.me?.nick || '', area: '', line: '', cities: [], start: today(), end: plus(today(), 5), stay: false, chat: '', will: '', kinds: [], ok: false });
+const keep = () => { const f = st.form; if (!f || !$('#jf')) return; f.nick = $('#jNick').value; f.area = $('#jArea').value; f.line = $('#jLine')?.value || ''; f.ok = $('#jOk').checked; };
 let sending = false;
 async function submit() {
   if (sending) return;
@@ -203,7 +226,8 @@ async function submit() {
     const b = $('#jSend'), txt = b.textContent, me = own(f.id), p = { nick: rec.nick, cities: rec.cities, area: rec.area, start: rec.start, end: rec.end, stay: rec.stay, chat: rec.chat, will: rec.will, kinds: rec.kinds, line: rec.line, consent: true };
     sending = true; b.disabled = true; b.textContent = '送出中';
     try {
-      if (me) { await rpc('jpi_edit', { p_id: me.id, p_key: me.key, p }); save('mine', load('mine').map(m => m.id === me.id ? { ...m, line: rec.line } : m)); }
+      if (V2) { if (!A.me) A.setMe(await rpc('jpi_signup', { p_nick: rec.nick })); await rpc('jpi_trip_save', { p_key: A.me.key, p_id: f.id || null, p }); A.me.nick = rec.nick; save('me', A.me); }
+      else if (me) { await rpc('jpi_edit', { p_id: me.id, p_key: me.key, p }); save('mine', load('mine').map(m => m.id === me.id ? { ...m, line: rec.line } : m)); }
       else { const r = await rpc('jpi_join', { p }); save('mine', [...load('mine'), { id: r.id, key: r.key, line: rec.line }]); }
     } catch (e) { sending = false; b.disabled = false; b.textContent = txt; return bad(e.message); }
     sending = false; await pull(true); st.form = null; st.city = '全部'; go('people'); toast(me ? '改好了' : '登記好了'); return;
@@ -213,58 +237,84 @@ async function submit() {
 }
 
 /* ---- 換頁 ---- */
-const NAV = [['home', '首頁'], ['info', '情報'], ['talk', '大家在聊'], ['goods', '商品店家'], ['people', '誰在日本']];
+const NAV = [['home', '首頁'], ['info', '情報'], ['goods', '商品店家'], ['plan', '我的行程'], ['people', '交流']], TAB = { talk: 'info', shops: 'goods', join: 'people', msg: 'people', me: '', find: '', admin: '' };
 const pos = {}; let cur = '', silent = 0;
 const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
+const paint = h => {
+  let m;
+  if ((m = h.match(/^info-(.+)$/)) && byId(ALL, m[1])) return [infoOne(byId(ALL, m[1])), 'info'];
+  if ((m = h.match(/^item-(.+)$/)) && byId(D.items, 'i-' + m[1])) return [itemOne(byId(D.items, 'i-' + m[1])), 'goods'];
+  if ((m = h.match(/^chat-([0-9a-f-]{36})$/)) && V.chat) return [V.chat(m[1]), 'people'];
+  if (h === 'chat' || !Object.hasOwn(V, h)) return null;
+  return [V[h](), TAB[h] ?? h];
+};
+const after = h => { if (h === 'find') results(); hook.show.forEach(f => f(h)); };
+const hook = { click: [], change: [], input: [], submit: [], show: [], leave: [] };
 function route() {
   if (cur) pos[cur] = scrollY;
-  let h = location.hash.slice(1) || 'home', m, tab, html;
-  if ((m = h.match(/^info-(.+)$/)) && byId(ALL, m[1])) { const x = byId(ALL, m[1]); html = infoOne(x); tab = isTalk(x) ? 'talk' : 'info'; }
-  else if ((m = h.match(/^item-(.+)$/)) && byId(D.items, 'i-' + m[1])) { html = itemOne(byId(D.items, 'i-' + m[1])); tab = 'goods'; }
-  else { if (!Object.hasOwn(V, h)) h = 'home'; html = V[h](); tab = h === 'shops' ? 'goods' : h === 'join' ? 'people' : h; }
-  const same = cur === h; cur = h; view.innerHTML = html; if (h === 'info') results();
-  $$('#tabs a,#topnav a').forEach(a => a.dataset.t === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  scrollTo(0, same || /^(home|info|talk|goods|shops|people)$/.test(h) && silent ? pos[h] || 0 : 0); silent = 0;
+  $('dialog[open]')?.close();
+  let h = location.hash.slice(1) || 'home';
+  if (cur && cur !== h) hook.leave.forEach(f => f(cur));
+  const r = paint(h) || paint(h = 'home'), same = cur === h; cur = h; view.innerHTML = r[0];
+  $$('#tabs a,#topnav a').forEach(a => a.dataset.t === r[1] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  after(h);
+  scrollTo(0, same || silent ? pos[h] || 0 : 0); silent = 0;
 }
-const redraw = () => { const y = scrollY; keep(); cur = ''; view.innerHTML = V[location.hash.slice(1) || 'home'](); cur = location.hash.slice(1) || 'home'; scrollTo(0, y); };
+const redraw = () => { const y = scrollY, op = $$('details[open][id]', view).map(e => e.id); keep(); const r = paint(cur); if (!r) return; view.innerHTML = r[0]; op.forEach(i => { const e = document.getElementById(i); if (e) e.open = true; }); after(cur); scrollTo(0, y); };
+/* ---- 從下面滑出來的清單 ---- */
+const sheet = (title, html, cls) => { const d = $('#sheet'); d.className = cls || ''; d.innerHTML = `<div class="sh"><h2 tabindex="-1" autofocus>${esc(title)}</h2><button type="button" class="x" data-close="1" aria-label="關閉">${ic('close')}</button></div><div class="sc">${html}</div>`; if (!d.open) d.showModal(); fit(); return d; };
+const shut = () => $('#sheet').close();
+const fit = () => { const d = $('#sheet'), v = window.visualViewport; if (!d.open) return; const h = v ? v.height : innerHeight; d.style.setProperty('--sheet-h', Math.round(h) + 'px'); d.style.setProperty('--sheet-b', Math.max(0, Math.round(innerHeight - h - (v?.offsetTop || 0))) + 'px'); };
+$('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') shut(); });
+const optSheet = k => {
+  const [a, b] = k.split('.'), cur = k === 'talk.sec' ? st.sec : k === 'people.city' ? st.city : st.f[a][b];
+  const l = k === 'talk.sec' ? SEC.map(s => [s[0], secList(s[0]).filter(x => !ended(x)).length, s[1]]) : k === 'people.city' ? [['全部', trips().length], ...CITY.map(c => [c, trips().filter(t => t.cities.includes(c)).length]).filter(c => c[1])] : FL[a][b].opts();
+  sheet(k === 'talk.sec' ? '看哪一類' : k === 'people.city' ? '城市' : FL[a][b].t, `<div class="ops">${l.map(o => `<button type="button" data-set="${k}" data-v="${esc(o[0])}" aria-pressed="${o[0] === cur}"><span>${esc(o[2] || o[0])}</span>${o[1] === '' ? '' : `<small>${o[1]}</small>`}${o[0] === cur ? ic('check') : ''}</button>`).join('')}</div>`);
+};
+const setF = (k, v) => { const [a, b] = k.split('.'); if (k === 'talk.sec') st.sec = v; else if (k === 'people.city') st.city = v; else st.f[a][b] = v; st.n = {}; };
 const link = (n, i) => `<a href="#${n[0]}" data-t="${n[0]}">${i ? ic(n[0]) : ''}<span>${n[1]}</span></a>`;
 $('#tabs').innerHTML = NAV.map(n => link(n, 1)).join(''); $('#topnav').innerHTML = NAV.map(n => link(n)).join('');
-$('#footnav').innerHTML = [...NAV.slice(1), ['join', '登記行程'], ['info-emergency', '緊急電話']].map(n => link(n)).join('');
+$('#tools').innerHTML = `<a href="#find" aria-label="搜尋">${ic('find')}</a>${V2 ? `<a href="#msg" aria-label="我的訊息">${ic('msg')}<i class="dot" id="mdot" hidden></i></a><a href="#me" aria-label="我的帳號">${ic('me')}</a>` : ''}`;
+$('#footnav').innerHTML = [['find', '找東西'], ...NAV.slice(1), ['talk', '大家在聊'], ['join', '登記行程'], ...(V2 ? [['me', '我的帳號']] : []), ['info-emergency', '緊急電話']].map(n => link(n)).join('');
 
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.topic) { st.topic = d.topic; $$('#topics .cp').forEach(x => x.setAttribute('aria-pressed', x === b)); results(); }
-  else if (d.sec) { st.sec = d.sec; redraw(); }
-  else if (d.cat) { st.cat = d.cat; redraw(); }
-  else if (d.city) { st.city = d.city; redraw(); }
+  if (hook.click.some(f => f(d, b, e))) return;
+  if (d.close) shut();
+  else if (d.sheet) optSheet(d.sheet);
+  else if (d.set) { setF(d.set, d.v); shut(); redraw(); }
+  else if (d.jump) { const [a, f] = d.jump.split('.'); if (st.f[a]) { for (const k in st.f[a]) if (k !== 'sort') st.f[a][k] = '全部'; if (a in st.fav) st.fav[a] = 0; } setF(d.jump, d.v); go(a); }
+  else if (d.onlyfav) { st.fav[d.onlyfav] = st.fav[d.onlyfav] ? 0 : 1; st.n = {}; redraw(); }
+  else if (d.clear) { for (const k in st.f[d.clear]) if (k !== 'sort') st.f[d.clear][k] = '全部'; if (d.clear in st.fav) st.fav[d.clear] = 0; redraw(); }
+  else if (d.clearq) { st.q = ''; $('#q').value = ''; results(); }
+  else if (d.grp) { st.grp = d.grp; redraw(); }
+  else if (d.scope) { st.scope = d.scope; results(); if (b.classList.contains('more')) scrollTo(0, 0); }
+  else if (d.more) { st.n[d.more] = +d.v; if (cur === 'find') results(); else redraw(); }
   else if (d.go) go(d.go);
   else if (d.back) { silent = 1; go(d.back); }
   else if (d.fav) { const f = load('favs'), on = f.includes(d.fav); save('favs', on ? f.filter(x => x !== d.fav) : [...f, d.fav]); b.setAttribute('aria-pressed', !on); $('span', b).textContent = on ? '收藏' : '已收藏'; toast(on ? '已取消收藏' : '收藏好了'); }
   else if (d.copy) { const x = byId(ALL, d.copy), t = `${x.title}\n${x.lead}\n${x.points.map(p => '・' + p).join('\n')}\n來源：${x.src[0].name}\n${x.src[0].url}\n查證日 ${x.checked}`; Promise.resolve(navigator.clipboard?.writeText(t) ?? Promise.reject()).then(() => toast('複製好了'), () => toast('這裡不能複製，請長按文字選取')); }
   else if (d.pick) { const f = st.form, v = d.v; keep(); if (d.m) f[d.pick] = f[d.pick].includes(v) ? f[d.pick].filter(x => x !== v) : [...f[d.pick], v]; else f[d.pick] = v; redraw(); $(`[data-pick="${d.pick}"][data-v="${CSS.escape(v)}"]`)?.focus({ preventScroll: true }); snap(); }
   else if (d.edit) { const t = trips().find(x => x.id === d.edit); st.form = { ...blank(), ...t, line: (CF ? own(t.id)?.line : t.line) || '', area: t.area || '', stay: !!t.stay, end: t.stay ? plus(today(), 5) : t.end, chat: t.chat == null ? '' : t.chat ? '1' : '0', will: t.will === '只交流' ? '不幫買' : t.will, ok: false }; go('join'); }
-  else if (d.del) { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = '再按一次刪除'; setTimeout(() => { if (b.isConnected) { b.classList.remove('sure'); b.textContent = '刪除'; } }, 4000); } else if (CF) { const me = own(d.del); b.disabled = true; b.textContent = '刪除中'; rpc('jpi_leave', { p_id: me?.id, p_key: me?.key }).then(() => 1, e => e.code === 'owner' ? 1 : (toast(e.message), 0)).then(async done => { if (done) { save('mine', load('mine').filter(x => x.id !== d.del)); await pull(true); toast('刪掉了'); } if (cur === 'people') redraw(); }); }
+  else if (d.del) { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = '再按一次刪除'; setTimeout(() => { if (b.isConnected) { b.classList.remove('sure'); b.textContent = '刪除'; } }, 4000); } else if (CF) { const me = own(d.del); b.disabled = true; b.textContent = '刪除中'; (V2 ? rpc('jpi_trip_del', { p_key: A.me?.key, p_id: d.del }) : rpc('jpi_leave', { p_id: me?.id, p_key: me?.key })).then(() => 1, e => e.code === 'owner' ? 1 : (toast(e.message), 0)).then(async done => { if (done) { if (!V2) save('mine', load('mine').filter(x => x.id !== d.del)); await pull(true); toast('刪掉了'); } if (cur === 'people') redraw(); }); }
   else { save('trips', load('trips').filter(x => x.id !== d.del)); redraw(); toast('刪掉了'); } }
   else if (d.retry) { net.bad = false; pull(true); redraw(); }
 });
 document.addEventListener('change', e => {
-  const t = e.target; if (t.dataset.date) { const i = t.id.slice(0, 2), y = +$('#' + i + 'Y').value, m = +$('#' + i + 'M').value, d = Math.min(+$('#' + i + 'D').value, new Date(y, m, 0).getDate()); keep(); st.form[t.dataset.date] = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`; const f = st.form, next = s => (+s.slice(0, 4) + 1) + s.slice(4);
+  const t = e.target; if (hook.change.some(f => f(t, e))) return; if (t.dataset.date) { const i = t.id.slice(0, 2), y = +$('#' + i + 'Y').value, m = +$('#' + i + 'M').value, d = Math.min(+$('#' + i + 'D').value, new Date(y, m, 0).getDate()); keep(); st.form[t.dataset.date] = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`; const f = st.form, next = s => (+s.slice(0, 4) + 1) + s.slice(4);
     // 十二月選「1 月」，指的是明年
     if (!t.id.endsWith('Y')) { if (t.dataset.date === 'start' && !f.stay && gap(f.start, today()) > 180) f.start = next(f.start); if (t.dataset.date === 'end' && f.end < f.start && gap(f.start, next(f.end)) < 200) f.end = next(f.end); }
     if (t.dataset.date === 'start' && st.form.end < st.form.start) st.form.end = plus(st.form.start, 5); redraw(); $('#' + t.id)?.focus({ preventScroll: true }); snap(); }
   else if (t.id === 'jStay') { keep(); st.form.stay = t.checked; redraw(); $('#jStay').focus({ preventScroll: true }); snap(); }
 });
-document.addEventListener('input', e => { if (e.target.id === 'q') { st.q = e.target.value; results(); } snap(); });
-document.addEventListener('submit', e => { e.preventDefault(); submit(); });
+document.addEventListener('input', e => { if (e.target.id === 'q') { st.q = e.target.value; st.scope = '全部'; results(); } else hook.input.forEach(f => f(e.target, e)); snap(); });
+document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'jf') submit(); else hook.submit.some(f => f(e.target)); });
 // 點到輸入格：把標題和格子一起捲到鍵盤上方看得到的地方
-const isField = t => /^(INPUT|SELECT)$/.test(t?.tagName) && t.type !== 'checkbox';
-const center = () => { const t = document.activeElement; if (!isField(t)) return; const f = t.closest('.fd') || t.closest('.find') || t, vv = window.visualViewport, h = vv ? vv.height : innerHeight, q = f.getBoundingClientRect(); scrollBy({ top: q.top + q.height / 2 - (vv?.offsetTop || 0) - h / 2, behavior: 'auto' }); };
-document.addEventListener('focusin', e => { if (!isField(e.target)) return; if (e.target.tagName === 'INPUT') document.body.classList.add('typing'); if (e.target.id !== 'q') setTimeout(center, 320); });
-document.addEventListener('focusout', () => setTimeout(() => { if (document.activeElement?.tagName !== 'INPUT' || document.activeElement.type === 'checkbox') document.body.classList.remove('typing'); }, 60));
-window.visualViewport?.addEventListener('resize', () => { if (document.activeElement?.id !== 'q') center(); });
-// 網頁更新時，填到一半的登記表不會不見
-const hot = window.claude?.hot;
-function snap() { hot?.snapshot?.(() => { keep(); return { form: st.form }; }); }
-const start = d => { if (d?.form && typeof d.form === 'object') st.form = { ...blank(), ...d.form }; route(); addEventListener('hashchange', route); };
-hot?.ready ? hot.ready(start) : start(hot?.data);
+const isField = t => /^(INPUT|SELECT|TEXTAREA)$/.test(t?.tagName) && t.type !== 'checkbox';
+const center = () => { const t = document.activeElement; if (!isField(t) || t.closest('.chat')) return; if (t.closest('dialog')) { fit(); (t.closest('.fd') || t).scrollIntoView({ block: 'center' }); return; } const f = t.closest('.fd') || t.closest('.find') || t, vv = window.visualViewport, h = vv ? vv.height : innerHeight, q = f.getBoundingClientRect(); scrollBy({ top: q.top + q.height / 2 - (vv?.offsetTop || 0) - h / 2, behavior: 'auto' }); };
+document.addEventListener('focusin', e => { if (!isField(e.target)) return; if (/INPUT|TEXTAREA/.test(e.target.tagName)) document.body.classList.add('typing'); if (e.target.id !== 'q') setTimeout(center, 320); });
+document.addEventListener('focusout', () => setTimeout(() => { if (!/INPUT|TEXTAREA/.test(document.activeElement?.tagName) || document.activeElement.type === 'checkbox') document.body.classList.remove('typing'); }, 60));
+window.visualViewport?.addEventListener('resize', () => { fit(); if (document.activeElement?.id !== 'q') center(); });
+function snap() {}
+Object.assign(A, { $, $$, D, TK, ALL, V, V2, K, st, esc, ic, md, wd, gap, plus, today, ended, state, span, T2, load, loadO, save, rpc, pull, net, trips, toast, byId, go, redraw, sheet, shut, fit, seg, pager, hook, chip, order, faved, blank, person, cur: () => cur, boot() { route(); addEventListener('hashchange', route); } });
 })();

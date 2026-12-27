@@ -5,16 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light only">
 <title>日本資訊站</title>
-<meta name="claude:search" content="日本資訊站試用版：給台灣旅客看的東京旅遊與購物情報網站，每則附原始來源與查證日期。有日本人和台灣人在聊什麼的話題區。可以查近期活動、限定店、交通與退稅，看商品日幣價格和店家新年營業時間，登記自己哪幾天在日本、可不可以聊、願不願意幫買，並看人數統計。亮色、大圖插畫、富士山與東京街景首頁，手機下方有五個分頁。">
+<meta name="claude:search" content="日本資訊站：給台灣旅客看的東京旅遊與購物情報網站，每則附原始來源與查證日期。有日本人和台灣人在聊什麼的話題區。可以查近期活動、限定店、交通與退稅，看商品日幣價格和店家新年營業時間，登記自己哪幾天在日本、可不可以聊、願不願意幫買，並看人數統計。亮色、大圖插畫、富士山與東京街景首頁，可以排自己的每日行程、看地圖、行事曆、要帶和要買的清單、記事，並檢查有沒有漏掉。手機下方有五個分頁。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=1227">
 </head>
 <body>
 <header id="bar"><div>
   <a class="logo" href="#home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#1f56b5"/><circle cx="20" cy="17" r="9" fill="#ff7f5a"/><path d="M4 34 16 17q4-4 8 0l12 17z" fill="#fff"/><path d="M0 28v0a12 12 0 0 0 12 12h16a12 12 0 0 0 12-12q-20 6-40 0z" fill="#8fd0f2"/></svg><b>日本資訊站</b></a>
   <nav id="topnav" aria-label="主選單"></nav>
+  <nav id="tools" aria-label="工具"></nav>
 </div></header>
 <main id="view" tabindex="-1"><p class="boot">日本資訊站載入中</p></main>
 <footer id="foot"><div>
@@ -24,11 +25,16 @@
   <p class="fine">內容依公開來源整理，摘要由 AI 協助。商品名稱屬於各品牌，本站與各品牌、店家沒有合作關係。插圖為本站自製，商品實際樣子請點來源看官方頁。</p>
 </div></footer>
 <nav id="tabs" aria-label="分頁"></nav>
+<dialog id="sheet"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="config.js"></script>
-<script src="data.js"></script>
-<script src="talk.js"></script>
-<script src="art.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=1227"></script>
+<script src="data.js?v=1227"></script>
+<script src="talk.js?v=1227"></script>
+<script src="art.js?v=1227"></script>
+<script src="geo.js?v=1227"></script>
+<script src="app.js?v=1227"></script>
+<script src="chat.js?v=1227"></script>
+<script src="plan.js?v=1227"></script>
+<script>JPA.boot()</script>
 </body>
 </html>
