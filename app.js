@@ -111,9 +111,9 @@ const MUST = ['taxfree', 'powerbank', 'twcustoms', 'twmeat'];
 const V = {
   home() {
     pull();
-    const T = today(), live = D.infos.filter(x => !ended(x) && !MUST.includes(x.id)), now = order(live.filter(x => x.to)), top = byId(live, 'hatsumode') || now[0];
-    const alert = ['k-keisei', 'k-snow'].map(i => byId(live, i)).filter(Boolean);
-    const rest = ['illumi', 'k-chiipoke', 'nyetrain', 'junji', 'tdrny', 'chiipop', 'gransta'].map(i => byId(live, i)).filter(Boolean).concat(now).filter((x, i, a) => x !== top && !alert.includes(x) && a.indexOf(x) === i).slice(0, 2);
+    const T = today(), live = D.infos.filter(x => !ended(x) && !MUST.includes(x.id)), now = order(live.filter(x => x.to)), top = byId(live, 'hatsumode') || now[0] || live[0];
+    const alert = live.filter(x => x.alert).sort((a, b) => a.checked < b.checked ? 1 : -1).slice(0, 3), fresh = live.filter(x => x.added && x.added >= plus(T, -3)).sort((a, b) => a.added < b.added ? 1 : -1);
+    const rest = fresh.concat(['illumi', 'k-chiipoke', 'nyetrain', 'junji', 'tdrny', 'chiipop', 'gransta'].map(i => byId(live, i)).filter(Boolean)).concat(now).filter((x, i, a) => x !== top && !alert.includes(x) && a.indexOf(x) === i).slice(0, 2);
     const ev = {}; const add = (d, t, h) => { if (d > T && d <= plus(T, 45)) (ev[d] ??= []).push([t, h]); };
     D.infos.forEach(x => x.frm && !['hatsuuri', 'toyosu', 'takashimaya', 'nyetrain', 'tds25', 'shibuya', 'pikachu', 'k-snow', 'k-bigsight', 'k-akafuku', 'd-cosmetokyo'].includes(x.id) && add(x.frm, x.title.replace(/，?\s*1\/22 開賣$/, '').replace(/ 1\/4 起全館關閉.*/, ' 全館關閉'), '#info-' + x.id));
     add('2026-12-31', '跨年夜 JR 通宵', '#info-nyetrain'); add('2027-01-01', '原宿 @cosme TOKYO 10 點開', '#info-d-cosmetokyo'); add('2027-01-02', '伊勢丹、三越等百貨開賣', '#info-hatsuuri'); add('2027-01-05', '豐洲市場新年開市', '#info-toyosu'); add('2027-01-12', '迪士尼海洋 25 週年最後一波商品', '#info-tds25');
@@ -132,7 +132,7 @@ ${days.length ? `<section class="band cream">${hd('接下來的日子')}<ol clas
     const f = st.f.info, l = D.infos.filter(x => FL.info.topic.ok(x, f.topic) && FL.info.area.ok(x, f.area) && (!st.fav.info || faved(x.id))), T = today(), live = l.filter(x => !ended(x)), always = x => !x.to && !(x.frm > T);
     const G = [['on', '進行中', live.filter(x => x.to && !(x.frm > T))], ['soon', '快開始', live.filter(x => x.frm > T)], ['must', '行前必看', live.filter(always)]], off = l.filter(ended);
     const g = G.find(a => a[0] === st.grp && a[2].length) || G.find(a => a[2].length) || G[0];
-    return `<div class="ph"><img class="cv" src="img/c_info.jpg" alt=""><h1>東京情報</h1><p>每則都有來源和查證日。</p>${seg('info', [['info', '東京情報'], ['talk', '大家在聊']])}${fbar('info')}</div><div class="body">${live.length ? `<div class="grp">${G.map(a => `<button type="button" data-grp="${a[0]}" aria-pressed="${a === g}"${a[2].length ? '' : ' disabled'}><b>${a[2].length}</b>${a[1]}</button>`).join('')}</div>${pager('info-' + g[0], order(g[2]), 6, card, 'cards', '則')}` : `<div class="none"><b>${st.fav.info ? '收藏裡沒有符合的情報' : '這個條件沒有情報'}</b><p>${st.fav.info ? '打開情報，按「收藏」就會放在這裡。' : '換一個分類或地區再看看。'}</p><button type="button" class="btn s" data-clear="info">清掉條件</button></div>`}${off.length ? `<details class="old"><summary>已結束 ${off.length} 則</summary><div class="cards">${off.map(card).join('')}</div></details>` : ''}</div>`;
+    return `<div class="ph"><img class="cv" src="img/c_info.jpg" alt=""><h1>東京情報</h1><p>每則都有來源和查證日。最近更新 ${md(D.built)}。</p>${seg('info', [['info', '東京情報'], ['talk', '大家在聊']])}${fbar('info')}</div><div class="body">${live.length ? `<div class="grp">${G.map(a => `<button type="button" data-grp="${a[0]}" aria-pressed="${a === g}"${a[2].length ? '' : ' disabled'}><b>${a[2].length}</b>${a[1]}</button>`).join('')}</div>${pager('info-' + g[0], order(g[2]), 6, card, 'cards', '則')}` : `<div class="none"><b>${st.fav.info ? '收藏裡沒有符合的情報' : '這個條件沒有情報'}</b><p>${st.fav.info ? '打開情報，按「收藏」就會放在這裡。' : '換一個分類或地區再看看。'}</p><button type="button" class="btn s" data-clear="info">清掉條件</button></div>`}${off.length ? `<details class="old"><summary>已結束 ${off.length} 則</summary><div class="cards">${off.map(card).join('')}</div></details>` : ''}</div>`;
   },
   talk() {
     const l = secList(st.sec), on = l.filter(x => !ended(x)), off = l.filter(ended);
@@ -141,6 +141,14 @@ ${days.length ? `<section class="band cream">${hd('接下來的日子')}<ol clas
   find() {
     const row = (t, l) => `<h2 class="area">${t}</h2><div class="dir">${l.map(a => `<button type="button" data-jump="${esc(a[0])}" data-v="${esc(a[1])}"><span>${esc(a[2] || a[1])}</span><small>${a[3]}</small></button>`).join('')}</div>`, cnt = (k, f) => FL[k][f].opts().filter(o => o[0] !== '全部').map(o => [`${k}.${f}`, o[0], '', o[1]]);
     return `<div class="ph"><h1>找東西</h1><label class="find">${ic('find')}<input type="text" id="q" placeholder="例：吉伊卡哇、退稅、澀谷" aria-label="搜尋" autocomplete="off" enterkeyhint="search" value="${esc(st.q)}"></label></div><div class="body"><div id="res"></div><div id="dir"${st.q.trim() ? ' hidden' : ''}>${row('情報分類', cnt('info', 'topic'))}${row('商品分類', cnt('goods', 'cat'))}${row('店家分類', cnt('shops', 'cat'))}${row('店家在哪一區', cnt('shops', 'dist'))}${row('大家在聊', SEC.map(s => ['talk.sec', s[0], s[1], secList(s[0]).filter(x => !ended(x)).length]))}</div></div>`;
+  },
+  privacy() {
+    const s = (t, l) => `<section class="doc"><h2>${t}</h2>${l.map(x => `<p>${x}</p>`).join('')}</section>`;
+    return `<div class="ph"><h1>隱私說明</h1><p>我們收什麼、用在哪裡、怎麼刪。<span style="white-space:nowrap">更新日 2026/12/27。</span></p></div><div class="body">${V2 ? s('登入時', ['用 Google 登入，會收到你的帳號編號、顯示名稱和信箱。用 LINE 登入，會收到帳號編號和顯示名稱。我們拿不到你的密碼，也看不到你的聯絡人和對話。', '名稱和信箱只有站長看得到，用來處理糾紛。大家看到的是你自己取的暱稱。']) + s('姓名和手機', ['只有要幫買或請人買的人才需要填。', '只有站長看得到，只在處理跑單和糾紛時使用，不會給對方，也不會拿去行銷。']) + s('訊息和約定單', ['訊息只有你和對方看得到，保留 180 天。有人檢舉時，站長會看到那兩個人最近的 30 則對話。', '約定單、完成次數和評價會留著，讓大家知道對方可不可靠。']) : ''}${s('登記在日本的日子', ['暱稱、城市、地區、日期、可不可以聊和願不願意幫買是公開的，任何人都看得到。', V2 ? '行程結束後就不再顯示。' : 'LINE ID 可以不填，填了只有站長看得到。行程結束後就不再顯示。'])}${s('我的行程', [V2 ? '沒登入時只存在你的手機。登入後會備份到你的帳號，換手機才看得到。別人看不到。' : '只存在你自己的手機，我們看不到。清掉瀏覽器資料就會不見。'])}${s('會經過別的公司', ['網站放在 GitHub，資料存在 Supabase，字型來自 Google，地圖來自 OpenStreetMap。打開網站或地圖時，這些公司會收到你的網路位址。', '按「用名稱找位置」時，地點名稱會送到 OpenStreetMap 查。', '為了擋洗版，送出資料時會把網路位址轉成認不出來的代碼，一天內刪掉。', '本站沒有放廣告，也沒有追蹤你逛了什麼。'])}${s('查看、修改、刪除', [V2 ? '到「我的帳號」可以改暱稱、姓名和手機，也可以刪除帳號。刪除後，登記、訊息、行程備份、姓名和手機會一起刪掉。你寫過的評價會留著，名字改成「已刪除」。' : '到「誰在日本」找到自己的登記，按「刪除」就會刪掉。要用當初登記的那支手機。', ...(V2 ? ['站長確認過的跑單次數會保留，避免重新註冊就歸零。'] : []), ...(CF?.contact ? [`其他問題請寫信到 ${esc(CF.contact)}。`] : [])])}</div>`;
+  },
+  rules() {
+    const s = (t, l) => `<section class="doc"><h2>${t}</h2><ul class="pts">${l.map(x => `<li>${x}</li>`).join('')}</ul></section>`;
+    return `<div class="ph"><h1>使用規則</h1><p>用這個網站前，請先看過。</p></div><div class="body">${s('這個網站做什麼', ['整理東京的旅遊和購物情報，讓同時在日本的人互相交流。', '本站不收款、不賣東西、不經手商品，也不保證交易會成功。', '名單和幫買意願都是本人自己填的，本站沒有查證身分。'])}${s('保護自己', ['先不要付款，也不要給別人證件、卡號、密碼、住址。', '見面約在白天、人多的公共場所。', '18 歲以下請先跟家長說，不要自己跟網友見面。', '東西的價格、數量和怎麼付款，買之前先講清楚。'])}${s('不可以做的事', ['詐騙、騷擾、罵人、假冒別人、洗廣告。', '請人代買或代帶藥品、菸酒、仿冒品，或其他違法、禁止帶進台灣的東西。', '幫陌生人帶密封、不知道裡面是什麼的包裹。', '在暱稱、地區或評價裡放電話、LINE 和網址。'])}${V2 ? s('約定單和跑單', ['雙方都按同意才算約好。', '交貨前三天內才取消，會記「臨時取消」。', '約好的日子過了，對方沒出現也沒說，隔天起可以回報跑單。站長會看約定單並聽雙方說法，確認後才公開次數。', '跑單兩次就不能再約。覺得判錯了，可以傳訊息給站長，判錯會改回來。']) + s('評價', ['約定單完成後 60 天內可以評，一張單評一次。', '罵人、放個資或跟交易無關的評價，站長會隱藏。', '站長改過的評價會標示「站長修改過」。']) : ''}${s('情報內容', ['依公開來源整理，有 AI 協助摘要，每則都附來源和查證日。', '日期、價格和貨量會變，出發前請點來源再確認。', '免稅、入境、能不能帶回台灣，以政府公告為準。', '藥妝只整理消息，不是醫療建議。'])}${s('違反的話', ['站長可以隱藏登記或停用帳號。遇到詐騙，請保留對話並撥 165 反詐騙專線。'])}</div>`;
   },
   goods() { return shopPage('goods'); },
   shops() { return shopPage('shops'); },
@@ -167,7 +175,7 @@ ${s.all.length ? `<div class="act" style="margin-top:26px"><a class="btn red" hr
 ${f.will === '願意' || f.will === '看情況' ? `<fieldset class="fd"><legend>可以幫買哪些<small>可以選好幾個</small></legend>${pick('kinds', KINDS.map(c => [c, c]), 1)}</fieldset>` : ''}
 <p class="note">現在只登記意願，還沒有開放接單，也沒有付款功能。</p></div>
 ${V2 ? '' : `<div class="step"><h2>怎麼聯絡你</h2><div class="fd"><label for="jLine">LINE ID<small>可不填</small></label><input type="text" id="jLine" maxlength="40" autocomplete="off" value="${esc(f.line)}"></div><p class="note">${CF ? '不會出現在名單上，只有站長看得到，需要聯絡你時才用。' : '不會出現在名單上，目前只存在這支手機。'}</p></div>`}
-<div class="step"><h2>確認後送出</h2><p class="priv">${CF ? `名單是公開的，任何人都看得到你的暱稱、城市、地區、日期，和可不可以聊、願不願意幫買。${V2 ? '選「可以聊」的話，其他人可以在站內傳訊息給你。願意幫買要先留姓名和手機，只有站長看得到。' : 'LINE ID 不會公開。'}行程結束後就不再顯示。` : '名單會顯示你的暱稱、城市、地區、日期，和可不可以聊、願不願意幫買。' + LOCAL}</p><label class="ck"><input type="checkbox" id="jOk"${f.ok ? ' checked' : ''}><span>我同意在這個網站${CF ? '公開' : ''}顯示以上資料，之後可以${V2 ? '登入後' : CF ? '用這支手機' : '自己'}修改或刪除。</span></label><p class="msg" id="jMsg" role="alert"></p><button class="btn red" type="submit" id="jSend">${f.id ? '儲存修改' : '送出登記'}</button></div></form></div>`;
+<div class="step"><h2>確認後送出</h2><p class="priv">${CF ? `名單是公開的，任何人都看得到你的暱稱、城市、地區、日期，和可不可以聊、願不願意幫買。${V2 ? '選「可以聊」的話，其他人可以在站內傳訊息給你。願意幫買要先留姓名和手機，只有站長看得到。' : 'LINE ID 不會公開。'}行程結束後就不再顯示。` : '名單會顯示你的暱稱、城市、地區、日期，和可不可以聊、願不願意幫買。' + LOCAL}</p><p class="note">送出代表你看過<a href="#rules">使用規則</a>和<a href="#privacy">隱私說明</a>。</p><label class="ck"><input type="checkbox" id="jOk"${f.ok ? ' checked' : ''}><span>我同意在這個網站${CF ? '公開' : ''}顯示以上資料，之後可以${V2 ? '登入後' : CF ? '用這支手機' : '自己'}修改或刪除。</span></label><p class="msg" id="jMsg" role="alert"></p><button class="btn red" type="submit" id="jSend">${f.id ? '儲存修改' : '送出登記'}</button></div></form></div>`;
   }
 };
 const SEC = [['jp', '日本人在聊'], ['tw', '台灣人在聊'], ['app', '用什麼軟體'], ['tokyo', '東京'], ['drug', '藥妝']];
@@ -239,7 +247,7 @@ async function submit() {
 }
 
 /* ---- 換頁 ---- */
-const NAV = [['home', '首頁'], ['info', '情報'], ['goods', '商品店家'], ['plan', '我的行程'], ['people', '交流']], TAB = { talk: 'info', shops: 'goods', join: 'people', msg: 'people', me: '', deals: '', find: '', admin: '' };
+const NAV = [['home', '首頁'], ['info', '情報'], ['goods', '商品店家'], ['plan', '我的行程'], ['people', '交流']], TAB = { talk: 'info', shops: 'goods', join: 'people', msg: 'people', me: '', privacy: '', rules: '', deals: '', find: '', admin: '' };
 const pos = {}; let cur = '', silent = 0;
 const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
 const paint = h => {
@@ -277,12 +285,13 @@ const setF = (k, v) => { const [a, b] = k.split('.'); if (k === 'talk.sec') st.s
 const link = (n, i) => `<a href="#${n[0]}" data-t="${n[0]}">${i ? ic(n[0]) : ''}<span>${n[1]}</span></a>`;
 $('#tabs').innerHTML = NAV.map(n => link(n, 1)).join(''); $('#topnav').innerHTML = NAV.map(n => link(n)).join('');
 $('#tools').innerHTML = `<a href="#find" aria-label="搜尋">${ic('find')}</a>${V2 ? `<a href="#msg" aria-label="我的訊息">${ic('msg')}<i class="dot" id="mdot" hidden></i></a><a href="#me" aria-label="我的帳號">${ic('me')}<i class="dot" id="mtodo" hidden></i></a>` : ''}`;
-$('#footnav').innerHTML = [['find', '找東西'], ...NAV.slice(1), ['talk', '大家在聊'], ['join', '登記行程'], ...(V2 ? [['me', '我的帳號']] : []), ['info-emergency', '緊急電話']].map(n => link(n)).join('');
+$('#footnav').innerHTML = [['find', '找東西'], ...NAV.slice(1), ['talk', '大家在聊'], ['join', '登記行程'], ...(V2 ? [['me', '我的帳號']] : []), ['info-emergency', '緊急電話'], ['rules', '使用規則'], ['privacy', '隱私說明']].map(n => link(n)).join('') + '<button type="button" data-install="1">加到手機桌面</button>';
 
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (hook.click.some(f => f(d, b, e))) return;
-  if (d.close) shut();
+  if (d.install) install();
+  else if (d.close) shut();
   else if (d.sheet) optSheet(d.sheet);
   else if (d.set) { setF(d.set, d.v); shut(); redraw(); }
   else if (d.jump) { const [a, f] = d.jump.split('.'); if (st.f[a]) { for (const k in st.f[a]) if (k !== 'sort') st.f[a][k] = '全部'; if (a in st.fav) st.fav[a] = 0; } setF(d.jump, d.v); go(a); }
@@ -317,6 +326,15 @@ const center = () => { const t = document.activeElement; if (!isField(t) || t.cl
 document.addEventListener('focusin', e => { if (!isField(e.target)) return; if (/INPUT|TEXTAREA/.test(e.target.tagName)) document.body.classList.add('typing'); if (e.target.id !== 'q') setTimeout(center, 320); });
 document.addEventListener('focusout', () => setTimeout(() => { if (!/INPUT|TEXTAREA/.test(document.activeElement?.tagName) || document.activeElement.type === 'checkbox') document.body.classList.remove('typing'); }, 60));
 window.visualViewport?.addEventListener('resize', () => { fit(); if (document.activeElement?.id !== 'q') center(); });
+/* ---- 加到手機桌面 ---- */
+let ask = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; });
+const install = () => {
+  if (matchMedia('(display-mode:standalone)').matches || navigator.standalone) return toast('已經在桌面上了');
+  if (ask) { ask.prompt(); ask = null; return; }
+  const u = navigator.userAgent, ios = /iPhone|iPad/.test(u) || (/Mac/.test(u) && navigator.maxTouchPoints > 1), app = /\bLine\/|FBAN|FBAV|Instagram|Barcelona|Threads/i.test(u);
+  const l = app ? ['先點右上角的選單', `選「用${ios ? ' Safari' : '瀏覽器'}開啟」`, '打開後再按一次「加到手機桌面」'] : ios ? ['點畫面下方或右上角的「分享」圖示', '往下找「加入主畫面」', '點右上角的「加入」'] : ['點瀏覽器右上角的選單', '選「加到主畫面」或「安裝應用程式」', '點「新增」'];
+  sheet('加到手機桌面', `<ol class="how">${l.map((x, i) => `<li><span class="no">${i + 1}</span>${x}</li>`).join('')}</ol>${ios && !app ? `<p class="note">iPhone 桌面版和 Safari 的資料是分開的。${V2 ? '在桌面版登入同一個帳號，行程就會回來。' : '之前在 Safari 排的行程不會帶過去，建議先加到桌面再開始排。'}</p>` : ''}`);
+};
 function snap() {}
 Object.assign(A, { ERR, $, $$, D, TK, ALL, V, V2, K, st, esc, ic, md, wd, gap, plus, today, ended, state, span, T2, load, loadO, save, rpc, pull, net, trips, toast, byId, go, redraw, sheet, shut, fit, seg, pager, hook, chip, order, faved, blank, person, cur: () => cur, boot() { route(); addEventListener('hashchange', route); } });
 })();

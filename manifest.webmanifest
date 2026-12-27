@@ -1,0 +1,30 @@
+{
+ "name": "日本資訊站",
+ "short_name": "日本資訊站",
+ "description": "最新活動、限定店、退稅和交通，每則都附來源。還能排自己的行程，找同時在日本的人聊。",
+ "lang": "zh-Hant-TW",
+ "id": "/japan-info/",
+ "start_url": "/japan-info/",
+ "scope": "/japan-info/",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "icons": [
+  {
+   "src": "img/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "img/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "img/icon-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
