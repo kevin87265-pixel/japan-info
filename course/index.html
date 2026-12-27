@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日本代購實戰課</title>
+<meta name="description" content="從找客、報價、採買到出貨、對帳，用同一團代購從頭教到尾。課程籌備中，報名尚未開放。">
+<meta name="color-scheme" content="light only">
+<meta property="og:type" content="website">
+<meta property="og:title" content="日本代購實戰課">
+<meta property="og:description" content="從找客、報價、採買到出貨、對帳，用同一團代購從頭教到尾。課程籌備中，報名尚未開放。">
+<meta property="og:url" content="https://kevin87265-pixel.github.io/japan-info/course/">
+<meta property="og:image" content="https://kevin87265-pixel.github.io/japan-info/course/plan.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme: only light;
+  --bg:#F4F6FB; --panel:#FFFFFF; --ink:#16213A; --sub:#5B6781; --line:#DCE3EE;
+  --navy:#1B2A52; --accent:#F28C28; --accent-soft:#FFF1E0; --good:#1E9E7A; --warn-soft:#FFF5D6;
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16.5px;line-height:1.75;-webkit-text-size-adjust:100%;padding-bottom:84px}
+h1,h2,h3{margin:0;line-height:1.3;text-wrap:balance}
+p,li,span,b,summary,div{text-wrap:pretty;line-break:strict}
+p{margin:0}
+a{color:inherit}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px}
+.page{display:none}.page.on{display:block}
+section{padding:34px 0 6px}
+.eyebrow{font-size:13px;font-weight:900;letter-spacing:.14em;color:var(--accent)}
+.h2{font-size:27px;font-weight:900;margin-top:4px}
+.lead{color:var(--sub);margin-top:8px}
+.card{background:var(--panel);border-radius:20px;padding:18px;box-shadow:0 2px 10px rgba(27,42,82,.06)}
+.stack{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+ul.dot{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px}
+.soon{display:inline-block;background:var(--warn-soft);color:#7A5400;font-weight:700;font-size:14px;border-radius:8px;padding:1px 8px}
+.tbc{background:var(--warn-soft);color:#7A5400;font-weight:700;border-radius:6px;padding:0 6px}
+/* 頁首與選單 */
+.draft{background:var(--warn-soft);color:#7A5400;font-size:14px;font-weight:700;text-align:center;padding:8px 16px}
+header.top{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line)}
+header.top .in{max-width:640px;margin:0 auto;padding:10px 18px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:900;font-size:17px;color:var(--navy);text-decoration:none}
+.menu-btn{border:0;background:var(--navy);color:#fff;padding:7px 16px;font-size:15px;font-weight:900;border-radius:999px}
+.menu{display:none;position:fixed;inset:0;z-index:40;background:var(--bg);padding:14px 18px;overflow:auto}
+.menu.on{display:block}
+.menu .hd{display:flex;justify-content:space-between;align-items:center;max-width:604px;margin:0 auto 16px}
+.menu nav{max-width:604px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.menu nav a{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:16px 18px;text-decoration:none;font-weight:900;font-size:19px;box-shadow:0 2px 10px rgba(27,42,82,.06)}
+.menu nav a i{font-style:normal;flex:none;width:36px;height:36px;border-radius:12px;background:var(--accent-soft);color:#A85A08;display:grid;place-items:center;font-size:15px}
+.menu nav a small{display:block;font-size:14px;font-weight:500;color:var(--sub)}
+/* 主視覺 */
+.hero{background:#FFF8F1;padding:30px 0 0;overflow:hidden}
+.hero.plain{padding-bottom:26px}
+.hero .tag{display:inline-block;background:var(--navy);color:#fff;font-size:13px;font-weight:900;letter-spacing:.12em;padding:5px 13px;border-radius:999px}
+.hero h1{font-size:34px;font-weight:900;margin-top:16px;color:var(--navy)}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{color:#4A5672;margin-top:14px;font-size:17px}
+.hero img{display:block;width:100%;max-width:640px;margin:18px auto 0;height:auto}
+.pic{display:block;width:100%;height:auto;border-radius:20px;margin:6px 0 18px;background:#FFF8F1}
+.cta{display:flex;flex-direction:column;gap:10px;margin-top:24px}
+.btn{display:block;text-align:center;text-decoration:none;font-weight:900;font-size:18px;padding:15px;border-radius:16px;border:0;width:100%}
+.btn.pri{background:var(--accent);color:#fff}
+.btn.sec{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn.off{background:#E4E9F5;color:#6B7692}
+/* 路線 */
+.route{position:relative;margin-top:18px;display:flex;flex-direction:column}
+.stop{display:flex;gap:14px;position:relative;padding-bottom:18px}
+.stop::before{content:"";position:absolute;left:19px;top:40px;bottom:0;border-left:3px dashed #B9C4DA}
+.stop.last{padding-bottom:0}.stop.last::before{display:none}
+.stop .n{flex:none;width:40px;height:40px;border-radius:50%;background:var(--panel);border:3px solid var(--navy);color:var(--navy);font-weight:900;font-size:18px;display:grid;place-items:center;z-index:1}
+.stop.jp .n{background:var(--accent);border-color:var(--accent);color:#fff}
+.stop b{font-size:18px;display:block;line-height:1.5;padding-top:4px}
+.stop span{font-size:15px;color:var(--sub)}
+.where{font-size:15px;font-weight:900;letter-spacing:.1em;color:var(--navy);margin:14px 0 10px}
+.where.jp{color:var(--accent)}
+.myth{display:flex;flex-direction:column;gap:6px}
+.myth .x{font-size:13px;font-weight:900;letter-spacing:.1em;color:#8A96B0}
+.myth .say{font-size:19px;font-weight:900;color:#5B6781;text-decoration:line-through;text-decoration-color:var(--accent);text-decoration-thickness:2px}
+.myth .real{color:#3A4660}.myth .real b{color:var(--navy)}
+.yes{border-top:6px solid var(--good)}.no{border-top:6px solid #8A96B0}
+.card h3{font-size:19px;font-weight:900;margin-bottom:10px}
+.letter{display:flex;flex-direction:column;gap:12px}
+.letter .q{border-left:4px solid var(--accent);padding-left:14px;font-weight:700;color:var(--navy)}
+/* 登機證方案 */
+.pass{background:var(--panel);border-radius:20px;box-shadow:0 4px 16px rgba(27,42,82,.09);overflow:hidden}
+.pass .top{background:var(--navy);color:#fff;padding:10px 18px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:900;letter-spacing:.12em}
+.pass.b .top{background:var(--accent)}.pass.c .top{background:var(--good)}
+.pass .mid{padding:16px 18px 14px}
+.pass .name{font-size:22px;font-weight:900}
+.pass .desc{color:var(--sub);font-size:15.5px;margin-top:4px}
+.pass .tear{position:relative;border-top:3px dashed var(--line);margin:0 18px}
+.pass .tear::before,.pass .tear::after{content:"";position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:var(--bg)}
+.pass .tear::before{left:-31px}.pass .tear::after{right:-31px}
+.pass .stub{padding:14px 18px 16px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.pass .stub .k{font-size:12.5px;font-weight:900;letter-spacing:.1em;color:var(--sub)}
+.pass .stub .price{font-size:34px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.pass .stub .price small{font-size:15px;color:var(--sub);margin-right:4px}
+.pass .stub .to{font-size:14px;font-weight:700;color:var(--sub);text-align:right}
+.pass details{border-top:1px solid var(--line)}
+.pass summary,details.faq summary{list-style:none;cursor:pointer;padding:14px 18px;font-weight:900;display:flex;justify-content:space-between;gap:12px;font-size:16.5px}
+.pass summary{color:var(--navy)}
+summary::-webkit-details-marker{display:none}
+.pass summary::after,details.faq summary::after{content:"＋";font-size:20px;flex:none;color:var(--sub)}
+.pass details[open] summary::after,details.faq[open] summary::after{content:"－"}
+.pass .more{padding:0 18px 18px;display:flex;flex-direction:column;gap:14px;font-size:15.5px}
+.lab{font-size:13px;font-weight:900;color:var(--sub);letter-spacing:.06em;margin-bottom:4px}
+.it{padding:9px 0;border-bottom:1px solid var(--line)}
+.it:last-child{border-bottom:0;padding-bottom:0}.it:first-child{padding-top:0}
+.it b{display:block}
+.it span{font-size:14.5px;color:var(--sub)}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0;padding-bottom:0}.row:first-child{padding-top:0}
+.row b{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:18px}
+.row span small{display:block;color:var(--sub);font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tools span{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:6px 13px;font-size:15px;font-weight:700}
+.how{display:flex;gap:14px;align-items:flex-start}
+.how .n{flex:none;width:44px;height:44px;border-radius:14px;background:var(--accent-soft);color:#A85A08;font-weight:900;font-size:20px;display:grid;place-items:center}
+.how b{font-size:18px;display:block}
+.how span{color:var(--sub);font-size:15.5px}
+.who{display:flex;gap:14px;align-items:flex-start}
+.who .av{flex:none;width:54px;height:54px;border-radius:16px;background:var(--navy);color:#fff;font-weight:900;font-size:13px;display:grid;place-items:center;text-align:center;line-height:1.2}
+.who.b .av{background:var(--accent)}
+.who b{font-size:19px;display:block}
+.who span{color:var(--sub);font-size:15.5px}
+details.faq{background:var(--panel);border-radius:18px;box-shadow:0 2px 10px rgba(27,42,82,.06)}
+details.faq summary{padding:16px 18px;font-size:17px}
+details.faq summary small{display:block;font-size:14px;font-weight:500;color:var(--sub)}
+details.faq .ans{padding:0 18px 18px;color:#3A4660;display:flex;flex-direction:column;gap:10px}
+details.faq ol{margin:0;padding-left:1.4em}
+details.faq ol li{padding:2px 0}
+.hw{background:var(--accent-soft);border-radius:12px;padding:10px 12px;font-size:15px}
+.hw b{color:#A85A08}
+.fine{font-size:14px;color:var(--sub)}
+.end{background:var(--navy);color:#fff;border-radius:24px;padding:26px 20px;text-align:center;margin:34px 0 20px}
+.end h2{font-size:24px;font-weight:900}
+.end p{color:#D3DBEE;margin:8px 0 18px}
+.end .btn.off{background:rgba(255,255,255,.14);color:#fff}
+footer{padding:10px 0 20px;font-size:14px;color:var(--sub)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);z-index:20;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+.bar .in{max-width:640px;margin:0 auto;padding:0 18px;display:flex;align-items:center;gap:12px}
+.bar .t{flex:1;min-width:0;line-height:1.3}
+.bar .t small{display:block;font-size:13px;color:var(--sub);font-weight:700}
+.bar .t b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+.bar a{flex:none;background:var(--accent);color:#fff;font-weight:900;font-size:16px;padding:12px 18px;border-radius:14px;text-decoration:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="draft">課程籌備中・報名尚未開放</div>
+<header class="top"><div class="in"><a class="brand" href="#home">日本代購實戰課</a><button class="menu-btn" id="openMenu">選單</button></div></header>
+<div class="menu" id="menu"><div class="hd"><span class="brand">日本代購實戰課</span><button class="menu-btn" id="closeMenu">關閉</button></div>
+<nav>
+<a href="#home"><i>1</i><span>首頁<small>誰在教、一團的九關</small></span></a>
+<a href="#course"><i>2</i><span>課程內容<small>入門九段、正課五章</small></span></a>
+<a href="#plans"><i>3</i><span>方案費用<small>三個方案各包含什麼</small></span></a>
+<a href="#camp"><i>4</i><span>東京實戰<small>五天行程與費用</small></span></a>
+<a href="#join"><i>5</i><span>報名流程<small>從登記到開始上課</small></span></a>
+<a href="#faq"><i>6</i><span>常見問題<small>報名前常被問到的事</small></span></a>
+</nav></div>
+
+<!-- 首頁 -->
+<div class="page on" id="p-home">
+<header class="hero"><div class="wrap">
+  <span class="tag">日本代購實戰課</span>
+  <h1>從找到第一位客人，<br>到把這一團<em>結清</em></h1>
+  <p>我把自己做日本代購的方法，照實際發生的順序整理成一門課。找客、報價、採買、出貨、對帳，每一步都用同一團示範。</p>
+  <div class="cta"><a class="btn pri" href="#plans">看三個方案</a><a class="btn sec" href="#course">看課程內容</a></div>
+</div>
+<img src="hero.jpg" alt="拉著行李箱、提著購物袋，在東京街頭對著手機核對訂單的女生" width="731" height="806">
+</header>
+<main class="wrap">
+<section>
+  <div class="eyebrow">先說清楚</div>
+  <h2 class="h2">誰在教、教什麼</h2>
+  <div class="stack"><div class="card letter">
+    <p>我做電商出身，2026 年 11 月開始做日本代購，到現在飛了三趟。一起教的朋友做代購七年，選品和日本現場主要由這位朋友負責。</p>
+    <p>去日本採買其實只占其中幾天。回台灣之後的入單、分貨、包貨、對帳，花的時間更多，也最容易出錯。</p>
+    <p>所以這門課大部分在講台灣這一端：客人從哪裡來、一件要賣多少才不賠、錢什麼時候出去什麼時候回來。</p>
+    <p class="q">課程不會讓你一夜致富，也沒有一份照抄就能賺的店家名單。我教的是每一步怎麼做、怎麼算，遇到狀況怎麼判斷。</p>
+  </div></div>
+</section>
+<section>
+  <div class="eyebrow">常見誤會</div>
+  <h2 class="h2">開始之前，先拆三個誤會</h2>
+  <div class="stack">
+    <div class="card myth"><span class="x">誤會 1</span><span class="say">接單一百萬，就是賺二十萬</span><p class="real"><b>喊單、買到、出貨、收到錢是四個數字。</b>缺貨、限購、取消都會讓它們差很多。</p></div>
+    <div class="card myth"><span class="x">誤會 2</span><span class="say">代購是無本生意</span><p class="real"><b>不預收的話，貨款要自己先墊。</b>卡費繳款日和平台撥款日沒排好，帳面有賺也可能付不出卡費。</p></div>
+    <div class="card myth"><span class="x">誤會 3</span><span class="say">日本便宜，帶回來就賣得掉</span><p class="real"><b>要先看台灣賣多少、好不好寄。</b>運費、包材、材積和包貨時間，都會吃掉價差。</p></div>
+  </div>
+</section>
+<section>
+  <div class="eyebrow">一團的全貌</div>
+  <h2 class="h2">一團代購，要過九關</h2>
+  <p class="lead">課程用同一團從頭走到尾，每一關都看得到實際長什麼樣子。</p>
+  <div class="route">
+    <div class="where">在台灣</div>
+    <img class="pic" src="plan.jpg" alt="出發前在家用筆電和手機整理訂單、算報價" width="961" height="806">
+    <div class="stop"><span class="n">1</span><div><b>找客、開群</b><span>去哪裡找會買的人，怎麼接進自己的群</span></div></div>
+    <div class="stop"><span class="n">2</span><div><b>選品、測需求</b><span>台日比價、看檔期，先確認有人要</span></div></div>
+    <div class="stop"><span class="n">3</span><div><b>報價</b><span>匯率、運費、包材算進去，知道賣幾件才打平</span></div></div>
+    <div class="stop"><span class="n">4</span><div><b>備資金</b><span>要先墊多少貨款，卡費和回款怎麼排</span></div></div>
+    <div class="stop last"><span class="n">5</span><div><b>出發準備</b><span>機票、住宿、行李、自駕證件</span></div></div>
+    <div class="where jp">在日本</div>
+    <img class="pic" src="shop.jpg" alt="在日本批發賣場對著手機清單，從貨架拿商品放進提籃" width="961" height="806">
+    <div class="stop jp last"><span class="n">6</span><div><b>現場採買</b><span>排動線、拍照報價，遇到限購和缺貨怎麼辦</span></div></div>
+    <div class="where">回台灣</div>
+    <img class="pic" src="pack.jpg" alt="回台灣後在桌前包貨裝箱，旁邊是筆電上的帳務圖表和收據" width="961" height="806">
+    <div class="stop"><span class="n">7</span><div><b>入單</b><span>把每一筆對到每一位客人</span></div></div>
+    <div class="stop"><span class="n">8</span><div><b>出貨、收款</b><span>包材、材積、超商或宅配、運費怎麼收</span></div></div>
+    <div class="stop last"><span class="n">9</span><div><b>盤點、對帳</b><span>剩貨怎麼處理，這一團到底留下多少</span></div></div>
+  </div>
+</section>
+<section>
+  <div class="eyebrow">界線</div>
+  <h2 class="h2">這門課不做的事</h2>
+  <div class="stack"><div class="card no"><ul class="dot">
+    <li>不保證獲利、回本或銷量</li>
+    <li>不教規避店家限購、場地規定或平台規則</li>
+    <li>不在東京迪士尼樂園內做採購教學，園方不允許以轉售為目的購買</li>
+    <li>稅務與通關只講流程和該找誰問，實際以主管機關與專業人士說明為準</li>
+  </ul></div></div>
+</section>
+<section>
+  <div class="eyebrow">兩位講師</div>
+  <h2 class="h2">兩個人一起教</h2>
+  <div class="stack">
+    <div class="card who"><span class="av">選品<br>現場</span><div><b>七年代購經驗的買手 <span class="soon">姓名待公布</span></b><span>負責選品、路線、批發資源，也是東京實戰的主教練。</span></div></div>
+    <div class="card who b"><span class="av">流程<br>算帳</span><div><b>電商出身的經營者 <span class="soon">姓名待公布</span></b><span>2026 年 11 月起做日本代購。負責把流程、成本和資金講清楚。</span></div></div>
+  </div>
+</section>
+<div class="end"><h2>先從入門課開始</h2><p>NT$1,000，聽完一趟完整的代購，再決定下一步。</p><a class="btn pri" href="#join">看報名流程</a></div>
+</main>
+</div>
+
+<!-- 課程內容 -->
+<div class="page" id="p-course">
+<header class="hero plain"><div class="wrap"><span class="tag">課程內容</span><h1>用同一團，<br>從頭教到<em>尾</em></h1><p>入門課先看全貌。線上正課五章、三十六支影片，每一章都要交出自己那一團的表單。</p></div></header>
+<main class="wrap">
+<section>
+  <div class="eyebrow">入門實戰分享｜NT$1,000</div>
+  <h2 class="h2">九段，講完一趟東京代購</h2>
+  <div class="stack"><div class="card" id="introList"></div></div>
+  <p class="lead">上課形式與場次：<span class="tbc">待公布</span></p>
+</section>
+<section>
+  <div class="eyebrow">線上正課｜NT$60,000</div>
+  <h2 class="h2">五章，約九小時</h2>
+  <p class="lead">點開每一章，看每支影片的主題和這章要交的作業。</p>
+  <div class="stack" style="gap:10px" id="mainList"></div>
+</section>
+<section>
+  <div class="eyebrow">帶走的表單</div>
+  <h2 class="h2">每章做完，都有一份自己的表</h2>
+  <div class="tools"><span>首團選品表</span><span>招募貼文</span><span>收單規則</span><span>報價試算表</span><span>資金排程表</span><span>出發檢查表</span><span>採購動線</span><span>現場報價稿</span><span>採買與缺貨表</span><span>客單核對表</span><span>包貨清單</span><span>收款紀錄</span><span>庫存表</span><span>損益與回款表</span><span>下團調整清單</span></div>
+</section>
+<section>
+  <div class="eyebrow">上課之外</div>
+  <h2 class="h2">正課學員可以用的資源</h2>
+  <div class="stack"><div class="card">
+    <div class="it"><b>跟我們拿貨開團</b><span>還沒有自己的貨源，可以先拿我們的貨在線上開團。條件：<span class="tbc">待公布</span></span></div>
+    <div class="it"><b>學員群的第一手情報</b><span>我們正在賣什麼、哪些有反應，會在學員群說。期限：<span class="tbc">待公布</span></span></div>
+    <div class="it"><b>帶你申請批店</b><span>不出國也能開團的做法，從申請資格開始講。</span></div>
+    <div class="it"><b>集運支援</b><span>怎麼寄、找誰寄、費用怎麼算。範圍：<span class="tbc">待公布</span></span></div>
+    <div class="it"><b>棄單互助</b><span>客人棄單的貨，學員和講師的群組互相幫忙賣。規則：<span class="tbc">待公布</span></span></div>
+    <div class="it"><b>一對一諮詢</b><span>次數與時間：<span class="tbc">待公布</span></span></div>
+  </div></div>
+</section>
+<section>
+  <div class="eyebrow">選修</div>
+  <h2 class="h2">另外兩門，可以之後再加</h2>
+  <div class="stack"><div class="card">
+    <div class="it"><b>AI 實作選修</b><span>同一批資料，人工做一次、用 AI 做一次，比較上架、入單、統計各省多少時間。價格：<span class="tbc">待公布</span></span></div>
+    <div class="it"><b>自媒體選修</b><span>一天完成一支商品短片。師資與價格：<span class="tbc">待公布</span></span></div>
+  </div></div>
+  <div class="cta"><a class="btn pri" href="#plans">看方案費用</a></div>
+</section>
+</main>
+</div>
+
+<!-- 方案費用 -->
+<div class="page" id="p-plans">
+<header class="hero plain"><div class="wrap"><span class="tag">方案費用</span><h1>三個方案，<br>各自包含<em>什麼</em></h1><p>價格是目前規劃的金額。標黃色的項目還在確認，確定後會更新在這一頁。</p></div></header>
+<main class="wrap">
+<section style="padding-top:8px"><div class="stack">
+  <div class="pass">
+    <div class="top"><span>入門</span><span>九段內容</span></div>
+    <div class="mid"><div class="name">入門實戰分享</div><div class="desc">用一趟真實的東京代購，講完從開團到結算的流程、成本與風險，聽完判斷自己要不要做。</div></div>
+    <div class="tear"></div>
+    <div class="stub"><div><div class="k">費用</div><div class="price"><small>NT$</small>1,000</div></div><div class="to"><span class="soon">形式與場次待公布</span></div></div>
+    <details><summary>包含</summary><div class="more"><ul class="dot"><li>九段內容，講完一趟東京代購</li><li>現場問答</li></ul></div></details>
+    <details><summary>不包含</summary><div class="more"><ul class="dot"><li>個別商品的貨源情報</li><li>正課的表單範本、學員群、諮詢</li></ul></div></details>
+  </div>
+  <div class="pass b">
+    <div class="top"><span>線上</span><span>約 9 小時・5 章</span></div>
+    <div class="mid"><div class="name">線上正課</div><div class="desc">用同一團從頭做到尾，每章做完都有可以直接拿去用的表單。不出國也能照著開第一團。</div></div>
+    <div class="tear"></div>
+    <div class="stub"><div><div class="k">費用</div><div class="price"><small>NT$</small>60,000</div></div><div class="to">影片＋表單<br>諮詢＋學員群</div></div>
+    <details><summary>包含</summary><div class="more"><ul class="dot"><li>五章、三十六支影片，約九小時</li><li>每章的教材範本與表單</li><li>批店申請，以及批發、集運資源的使用方式</li><li>學員群 <span class="soon">期限待公布</span></li><li>一對一諮詢 <span class="soon">次數待公布</span></li></ul></div></details>
+    <details><summary>不包含</summary><div class="more"><ul class="dot"><li>東京實戰</li><li>AI、自媒體選修</li><li>你自己的進貨貨款與運費</li></ul></div></details>
+  </div>
+  <div class="pass c">
+    <div class="top"><span>線上＋東京</span><span>5 天・3 天實作</span></div>
+    <div class="mid"><div class="name">線上＋東京實戰</div><div class="desc">線上正課全部內容，再到東京現場做一次。你自己做，老師在旁邊看、當場修正。</div></div>
+    <div class="tear"></div>
+    <div class="stub"><div><div class="k">費用</div><div class="price"><small>NT$</small>85,000</div></div><div class="to">機票自理<br><span class="soon">梯次待公布</span></div></div>
+    <details><summary>包含</summary><div class="more"><ul class="dot"><li>線上正課的全部內容</li><li>東京五天行程，其中三天現場實作</li><li>小組輪流做拍照連線、記單、採買</li></ul></div></details>
+    <details><summary>不包含</summary><div class="more"><ul class="dot"><li>機票</li><li>個人採買貨款、午餐、個人消費</li><li>住宿、當地交通、早晚餐 <span class="soon">待公布</span></li></ul></div></details>
+    <details><summary>金額怎麼算</summary><div class="more"><div>
+      <div class="row"><span>線上正課</span><b>60,000</b></div>
+      <div class="row"><span>之後才加購東京實戰</span><b>32,800</b></div>
+      <div class="row"><span>分開買合計</span><b>92,800</b></div>
+      <div class="row"><span>一開始選套裝</span><b>85,000</b></div>
+      <div class="row"><span>省下</span><b>7,800</b></div></div></div></details>
+  </div>
+</div></section>
+<section>
+  <div class="eyebrow">怎麼選</div>
+  <h2 class="h2">四個情況，對應哪個方案</h2>
+  <div class="stack" style="gap:10px">
+    <details class="faq"><summary>我還不確定要不要做代購</summary><div class="ans"><p>先上入門課。它的用途是讓你看清楚要花多少時間、要墊多少錢，再決定。</p></div></details>
+    <details class="faq"><summary>我想做，但短期內不會飛日本</summary><div class="ans"><p>線上正課就夠。第一章有不出國、用批貨方式開團的做法。</p></div></details>
+    <details class="faq"><summary>我想去現場，但沒有自己跑過</summary><div class="ans"><p>選線上加東京實戰。先把線上五章看完再出發，現場才有東西可以練。</p></div></details>
+    <details class="faq"><summary>可以先上正課，之後再加實戰嗎</summary><div class="ans"><p>可以，加購是 NT$32,800。一開始就選套裝會便宜 7,800。</p></div></details>
+  </div>
+</section>
+<section>
+  <div class="eyebrow">付款與退費</div>
+  <h2 class="h2">還在確認的事</h2>
+  <div class="stack"><div class="card"><ul class="dot">
+    <li>付款方式 <span class="soon">待公布</span></li>
+    <li>取消、改期、退費辦法 <span class="soon">待公布</span></li>
+    <li>實戰營梯次、名額、開班人數 <span class="soon">待公布</span></li>
+  </ul><p class="fine" style="margin-top:12px">這幾項確定之前不會開放報名，也不會收任何費用。</p></div></div>
+  <div class="cta"><a class="btn pri" href="#join">看報名流程</a></div>
+</section>
+</main>
+</div>
+
+<!-- 東京實戰 -->
+<div class="page" id="p-camp">
+<header class="hero plain"><div class="wrap"><span class="tag">東京實戰</span><h1>五天，<br>在現場做<em>一次</em></h1><p>線上課看過流程，到現場換你自己做。三天實作，每天結束都要交出當天的東西。</p></div></header>
+<main class="wrap">
+<section>
+  <div class="eyebrow">行程</div>
+  <h2 class="h2">每一天做什麼、交什麼</h2>
+  <img class="pic" style="margin-top:18px" src="shop.jpg" alt="在日本批發賣場對著手機清單，從貨架拿商品放進提籃" width="961" height="806">
+  <div class="card" id="dayList"></div>
+  <p class="lead fine">實際拜訪的店家和路線，會依營業狀況與當天安排調整。</p>
+</section>
+<section>
+  <div class="eyebrow">規則</div>
+  <h2 class="h2">現場的幾條規矩</h2>
+  <div class="stack"><div class="card"><ul class="dot">
+    <li>採購練習在允許商業採買的批店與合作商家進行，不進東京迪士尼樂園採購</li>
+    <li>每個人有採買上限，先講好預算和品項限制才出發</li>
+    <li>缺貨要先回報，客人同意才換貨或退款</li>
+    <li>不保證特定商品有庫存、有價差，或一定買得到</li>
+  </ul></div></div>
+</section>
+<section>
+  <div class="eyebrow">費用</div>
+  <h2 class="h2">包含與不包含</h2>
+  <div class="stack">
+    <div class="card"><div class="row"><span>套裝價<small>含線上正課</small></span><b>NT$85,000</b></div><div class="row"><span>已上正課，加購實戰</span><b>NT$32,800</b></div></div>
+    <div class="card no"><h3>不包含</h3><ul class="dot"><li>機票</li><li>個人採買貨款、午餐、個人消費</li></ul></div>
+    <div class="card"><h3>待公布</h3><ul class="dot"><li>住宿、當地交通、早晚餐是否包含</li><li>梯次日期、名額、最低開班人數</li><li>取消與改期辦法</li></ul></div>
+  </div>
+  <div class="cta"><a class="btn pri" href="#join">看報名流程</a></div>
+</section>
+</main>
+</div>
+
+<!-- 報名流程 -->
+<div class="page" id="p-join">
+<header class="hero plain"><div class="wrap"><span class="tag">報名流程</span><h1>從登記，<br>到開始<em>上課</em></h1><p>正課金額不小，所以不放直接付款的按鈕。先上入門課、聊過一次，確定適合再報名。</p></div></header>
+<main class="wrap">
+<section style="padding-top:8px"><div class="stack">
+  <div class="card how"><span class="n">1</span><div><b>候補登記</b><span>留下聯絡方式。入門課場次確定後，會先通知登記的人。</span></div></div>
+  <div class="card how"><span class="n">2</span><div><b>上入門課</b><span>NT$1,000。聽完整個流程，現場可以提問。</span></div></div>
+  <div class="card how"><span class="n">3</span><div><b>申請正課</b><span>填一份簡單的申請：有沒有在賣東西、想做到什麼程度、能投入多少時間。</span></div></div>
+  <div class="card how"><span class="n">4</span><div><b>通話十五分鐘</b><span>確認課程內容符合你要的。不適合會直接跟你說。</span></div></div>
+  <div class="card how"><span class="n">5</span><div><b>選方案、付款</b><span>線上正課，或線上加東京實戰。付款與退費辦法 <span class="soon">待公布</span></span></div></div>
+  <div class="card how"><span class="n">6</span><div><b>開始上課</b><span>看影片、交每章作業、加入學員群。報套裝的人另外排東京梯次。</span></div></div>
+</div>
+<div class="cta"><a class="btn off" id="signup" href="#join">候補登記即將開放</a></div>
+</section>
+<section>
+  <div class="eyebrow">報名前</div>
+  <h2 class="h2">先確認這兩件事</h2>
+  <div class="stack" style="gap:10px">
+    <details class="faq"><summary><span>時間<small>你每週能空出多少時間</small></span></summary><div class="ans"><p>影片約九小時，加上每章作業。開團之後，統計訂單、回客人訊息、包貨都要時間。課程會教你估一團大概要花多少工時。</p></div></details>
+    <details class="faq"><summary><span>期待<small>上完課不等於一定賺錢</small></span></summary><div class="ans"><p>課程教流程、算法和判斷方式。結果會因為客群、選品、成本和你實際做了多少而不同。</p></div></details>
+  </div>
+</section>
+</main>
+</div>
+
+<!-- 常見問題 -->
+<div class="page" id="p-faq">
+<header class="hero plain"><div class="wrap"><span class="tag">常見問題</span><h1>報名前，<br>常被問到的<em>事</em></h1><p>找不到答案的，之後可以在候補登記時一起問。</p></div></header>
+<main class="wrap">
+<section style="padding-top:8px"><div class="stack" style="gap:10px" id="faqList"></div></section>
+<section>
+  <div class="eyebrow">聲明</div>
+  <h2 class="h2" style="font-size:21px">請先看過</h2>
+  <div class="fine" style="margin-top:12px"><ul class="dot" id="discList"></ul></div>
+</section>
+</main>
+</div>
+
+<div class="wrap"><footer>日本代購實戰課｜課程籌備中，內容與金額以正式公告為準。</footer></div>
+<div class="bar"><div class="in"><div class="t"><small>入門實戰分享</small><b>NT$1,000</b></div><a href="#join">報名流程</a></div></div>
+<script>
+/* 報名連結：填入網址後，按鈕會自動變成可以點 */
+const SIGNUP_URL='';
+const SIGNUP_TEXT='我要候補登記';
+const INTRO=[
+ ['為什麼做代購、為什麼是日本','先看這門生意在賺什麼。'],
+ ['出發前，第一篇貼文怎麼來一百張單','找客和開團的實際做法。'],
+ ['出發怎麼安排','機票、住宿、行李額度。'],
+ ['現場採買','一天的動線和遇到的狀況。'],
+ ['統計、報價與稅務','一件要賣多少，稅要注意什麼。'],
+ ['入單','把各處的訂單歸到每位客人。'],
+ ['回台出貨','分貨、包貨、寄件。'],
+ ['盤點、對帳與資金','這一趟實際留下多少。'],
+ ['成績與兩條路','自己飛，或是不出國用批貨做。']
+];
+const MAIN=[
+ {t:'找客、選品與開團', h:'2 小時',
+  v:['代購賣的是什麼：客人為什麼不自己買','台日比價怎麼查','季節與檔期：冬季、聖誕、年底到一月福袋','測需求：調查文怎麼寫，票選和貼圖不算訂單','找客：IG、Threads、LINE 社群的發文方式','建群與群規：截單、付款、缺貨、退款、交期','收單入口：LINE 記事本、賣貨便、蝦皮各適合什麼','不飛怎麼開團：批店申請、買手、跟團批貨'],
+  hw:'首團選品表、招募貼文、收單規則'},
+ {t:'報價、資金與出發準備', h:'2 小時',
+  v:['報價公式：匯率、重量、包材、平台費','倍率不等於毛利：0.20 到 0.30 怎麼看','打平線：這一團要賣幾件才不賠','資金：墊款上限、信用卡額度、繳款日與撥款日','機票、里程與行李額度怎麼比','住宿、租車、通訊：東京與沖繩','自駕證件：少哪一張、當天怎麼辦','平日與假日的採買排程'],
+  hw:'報價試算表、資金排程表、出發檢查表、採買主線與備線'},
+ {t:'現場採購與連線', h:'2 小時',
+  v:['排動線：營業時間、樓層、停車、車程、備案','現場拍照報價與連線','限購、缺貨、排隊：什麼時候該放棄','許願品要不要接','採購統計：已買、缺貨、待買','缺貨回報：客人同意才換貨或退款','店員日文清單與退稅櫃台','手提還是集運：實重、材積、時效、禁運品'],
+  hw:'採購動線、現場報價稿、採買與缺貨表'},
+ {t:'入單、出貨與收款', h:'1 小時 45 分',
+  v:['入單：把不同來源的單歸到每位客人','改單、重複喊單、同名客人','分貨與核對：買到的數量不夠分怎麼辦','包材與材積：娃娃、玻璃、大件與異形品','超商或宅配，運費怎麼收','收款：貨到付款、轉帳、對帳','商行、公司、會計師與申報的入口'],
+  hw:'客單核對表、包貨清單、收款紀錄'},
+ {t:'盤點、對帳與復盤', h:'1 小時 15 分',
+  v:['盤點：跑單與剩貨','現貨再開團與降價原則','對帳：實收、退款、貨款、旅費、物流、包材、平台費','淨結果、工時與每小時收益','下一團：留什麼、砍什麼、先驗證什麼'],
+  hw:'庫存表、損益與回款表、下團調整清單'}
+];
+const DAYS=[
+ ['抵達與分組','交通與行李安排、分組，對過每個人的預算和品項限制。','每人有採買上限和小組角色'],
+ ['跑批店與合作商家','做台日比價、選品、現場報價。','說出一項值得接、一項不該接的原因'],
+ ['連線與採買輪替','拍照連線、記單、採買三個角色輪流做，演練缺貨與替代。','完成連線報價和截單後的缺貨回報'],
+ ['結算與分貨','採買結算，分出集運和手提，排回款。','採買核對表、打包與回款計畫'],
+ ['返程','行前核對。','行李分流、待寄項目、各自負責什麼都清楚']
+];
+const FAQ=[
+ ['完全沒經驗可以上嗎','可以。入門課就是給還在評估的人，先看懂流程和會遇到的成本，再決定要不要做。'],
+ ['入門課和線上正課差在哪','入門課是聽一趟完整的案例，知道全貌。正課是每一步拆開教，並且要交出你自己那一團的表單。'],
+ ['一定要飛日本嗎','不一定。正課會教不出國、用批貨方式先開團的做法。扣完成本可能倒貼的話，不需要硬飛。'],
+ ['上完課就能賺錢嗎','不保證。課程教的是流程、算法和判斷方式，結果會因為每個人的客群、選品、成本和執行而不同。'],
+ ['會給店家名單或貨源嗎','正課包含批店申請，以及批發、集運資源的使用方式。入門課不提供個別商品的貨源情報。'],
+ ['學員之間會不會搶客人','每個人的客群和選品不同。課程也會教怎麼找自己的品類，避開大家都在搶的限量品。'],
+ ['稅務和發票會教嗎','會講什麼時候要開始處理、該找誰問。實際稅率與申報方式，依你的營業型態向會計師確認。'],
+ ['東京實戰會去迪士尼採買嗎','不會。園方不允許以轉售為目的購買。採購練習在允許商業採買的批店與合作商家進行。'],
+ ['東京實戰包含機票住宿嗎','機票自理。住宿、當地交通、餐食是否包含：<span class="tbc">待公布</span>'],
+ ['可以只報東京實戰嗎','東京實戰要搭配線上正課。已經上過正課的人可以加購，NT$32,800。'],
+ ['正課影片可以看多久','<span class="tbc">待公布</span>'],
+ ['可以退費嗎','取消、改期、退費辦法：<span class="tbc">待公布</span>。確定之前不會開放報名。']
+];
+const DISC=['課程內容為講師個人經驗與教學，不構成獲利、回本或銷量的保證。','課堂上的試算數字為示範用假設，不代表實際成績。','稅務、通關、食品與化妝品輸入、平台規則等，以主管機關現行規定與專業人士說明為準。','課程不教授規避店家限購、場地規定或平台規則的做法。','實戰營實際拜訪的店家與路線會依營業狀況調整，不保證特定商品的庫存、售價或一定買得到。'];
+
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+$('#introList').innerHTML=INTRO.map((x,i)=>`<div class="it"><b>${i+1}　${x[0]}</b><span>${x[1]}</span></div>`).join('');
+$('#mainList').innerHTML=MAIN.map((c,i)=>`<details class="faq"><summary><span>第 ${i+1} 章　${c.t}<small>${c.h}，${c.v.length} 支影片</small></span></summary><div class="ans"><ol>${c.v.map(v=>`<li>${v}</li>`).join('')}</ol><p class="hw"><b>這章要交</b>　${c.hw}</p></div></details>`).join('');
+$('#dayList').innerHTML=DAYS.map((d,i)=>`<div class="it"><b>第 ${i+1} 天　${d[0]}</b><span>${d[1]}<br>當天要交：${d[2]}</span></div>`).join('');
+$('#faqList').innerHTML=FAQ.map(f=>`<details class="faq"><summary>${f[0]}</summary><div class="ans"><p>${f[1]}</p></div></details>`).join('');
+$('#discList').innerHTML=DISC.map(d=>`<li>${d}</li>`).join('');
+if(SIGNUP_URL){const b=$('#signup');b.href=SIGNUP_URL;b.textContent=SIGNUP_TEXT;b.classList.remove('off');b.classList.add('pri');b.target='_blank';b.rel='noopener';$('.draft').textContent='入門課候補登記開放中';}
+const PAGES=['home','course','plans','camp','join','faq'];
+function route(){let h=(location.hash||'#home').slice(1); if(!PAGES.includes(h)) h='home';
+ $$('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+h)); $('#menu').classList.remove('on'); window.scrollTo(0,0);}
+window.addEventListener('hashchange',route); route();
+$('#openMenu').onclick=()=>$('#menu').classList.add('on');
+$('#closeMenu').onclick=()=>$('#menu').classList.remove('on');
+$$('#menu a').forEach(a=>a.addEventListener('click',()=>{ if(a.getAttribute('href')===location.hash) route(); }));
+</script>
+</body>
+</html>
