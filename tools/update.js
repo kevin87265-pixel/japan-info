@@ -16,7 +16,7 @@ const TOPIC = [...new Set(D.infos.map(x => x.topic))], TTOPIC = [...new Set(T.it
 const arg = process.argv.slice(2);
 if (arg[0] === '--todo') {
   const live = all().filter(x => !end(x) || end(x) >= today);
-  console.log(`今天 ${today}（東京）。情報 ${D.infos.filter(x => !end(x) || end(x) >= today).length} 則、話題 ${T.items.filter(x => !end(x) || end(x) >= today).length} 則還有效。`);
+  console.log(`今天 ${today}（東京）。情報 ${D.infos.filter(x => !end(x) || end(x) >= today).length} 則、話題 ${T.items.filter(x => !end(x) || end(x) >= today).length} 則還有效。匯率 ${D.rate?.v}（${D.rate?.at}，${D.rate?.name}）。`);
   console.log('\n最久沒重查（請開來源重看，內容沒變也要在 fix 更新 checked）：'); live.sort((a, b) => a.checked < b.checked ? -1 : 1).slice(0, 6).forEach(x => console.log(`- ${x.id}｜${x.checked}｜${x.title}｜${x.src[0].url}`));
   console.log('\n三天內到期：'); live.filter(x => end(x) && end(x) <= plus(today, 3)).forEach(x => console.log(`- ${x.id}｜${end(x)}｜${x.title}`));
   console.log('\n情報分類：' + TOPIC.join('、') + '\n話題分類：' + TTOPIC.join('、') + '\n插圖（art）：' + ART.join(' ') + '\n店家 id：' + D.places.map(p => p.id + '=' + p.name).join('、') + '\n地區寫法：' + [...new Set(D.infos.map(x => x.area))].join('、'));
@@ -47,6 +47,7 @@ const add = (l, talk) => (l || []).forEach(x => {
 if ((N.infos || []).length + (N.talk || []).length > 12) err.push('一天最多新增 12 則');
 add(N.infos, 0); add(N.talk, 1);
 (N.fix || []).forEach(p => { const x = all().find(y => y.id === p.id); if (!x) return bad(p, '找不到這一則'); Object.keys(p).forEach(k => OK.includes(k) && k !== 'sec' || bad(p, '不能改 ' + k)); if (!isD(p.checked)) bad(p, 'fix 要附新的 checked'); Object.assign(x, p); check(x, T.items.includes(x), 1); });
+if (N.rate) { const r = N.rate, was = D.rate?.v; if (typeof r.v !== 'number' || r.v < .12 || r.v > .35 || (was && Math.abs(r.v / was - 1) > .06)) err.push('匯率不對勁：' + r.v + '（上次 ' + was + '），請換一家銀行再對一次'); else if (!isD(r.at) || r.at > today || r.at < plus(today, -6) || !/^https:/.test(r.url || '') || !r.name) err.push('匯率要有 at 日期（6 天內）、name 銀行、url'); else D.rate = { v: r.v, at: r.at, name: r.name, url: r.url }; }
 const old = plus(today, -14), drop = new Set((N.drop || []).filter(i => { if (KEEP.includes(i)) { err.push(i + ' 是首頁固定的，不能刪'); return 0; } return 1; })); if (drop.size > 5) err.push('一天最多刪 5 則');
 all().forEach(x => { if (end(x) && end(x) < old && !KEEP.includes(x.id)) drop.add(x.id); });
 D.infos = D.infos.filter(x => !drop.has(x.id)); T.items = T.items.filter(x => !drop.has(x.id));
@@ -59,4 +60,5 @@ if (!arg.includes('--dry')) {
   fs.writeFileSync(f('data.js'), `window.JP = ${js(D)};\n`); fs.writeFileSync(f('talk.js'), read('talk.js').split('\n').filter(l => l.startsWith('//')).join('\n') + `\nwindow.JPTALK = ${js(T)};\n`);
   const v = Date.now().toString(36); fs.writeFileSync(f('index.html'), read('index.html').replace(/((?:data|talk)\.js)\?v=\w+/g, `$1?v=${v}`));
 }
+if (!arg.includes('--dry')) console.log('獨立網址 ' + require('./pages.js')() + ' 頁');
 console.log(`${arg.includes('--dry') ? '檢查通過（沒寫入）' : '寫好了'}：新增 ${(N.infos || []).length} 則情報、${(N.talk || []).length} 則話題，更新 ${(N.fix || []).length} 則，清掉 ${drop.size} 則。`);
