@@ -25,7 +25,7 @@ const save = (k, v) => { mem[k] = v; try { localStorage.setItem(K[k], JSON.strin
 
 /* ---- 共用名單。config.js 沒填就是試看版，登記只存這支手機 ---- */
 const CF = window.JPCFG || null, V2 = !!CF?.v2, net = { list: null, at: 0, bad: false, busy: null };
-const ERR = { consent: '要先勾選同意，才能送出。', nick: '暱稱要 1 到 20 個字。', area: '地區太長了，30 個字以內。', link: '暱稱和地區不能放網址、電話或 LINE。', cities: '請選至少一個城市。', date: '日期不對，請再看一次。行程最長 400 天，長住請勾「長住日本」。', chat: '請選可不可以聊。', will: '請選願不願意幫買。', kinds: '幫買類型不對，請重選。', line: 'LINE ID 太長了，40 個字以內。', slow: '送出太多次了，請過一小時再試。', busy: '今天登記的人太多，請明天再試。', owner: '這筆登記找不到了，可能已經刪除。', official: '暱稱不能用站長、客服、官方這類字。', key: '這組代碼不對，或帳號已經刪除。', banned: '這個帳號已被停用。', trips: '最多同時登記 5 趟，請先刪掉舊的。', body: '訊息要 1 到 500 個字。', gone: '對方已經離開，不能傳訊息了。', blocked: '現在不能傳訊息給這個人。', fast: '傳太快了，等一下再傳。', nochat: '對方沒有開放聊天。', many: '今天已經找了 10 個新的人，明天再找其他人。', waitreply: '對方還沒回，先等他回覆再傳。', reason: '請選原因。', plan: '行程內容太多，存不下了，請刪掉一些。', admin: '這一頁只有站長看得到。' };
+const ERR = { consent: '要先勾選同意，才能送出。', nick: '暱稱要 1 到 20 個字。', area: '地區太長了，30 個字以內。', link: '暱稱和地區不能放網址、電話或 LINE。', cities: '請選至少一個城市。', date: '日期不對，請再看一次。行程最長 400 天，長住請勾「長住日本」。', chat: '請選可不可以聊。', will: '請選願不願意幫買。', kinds: '幫買類型不對，請重選。', line: 'LINE ID 太長了，40 個字以內。', slow: '送出太多次了，請過一小時再試。', busy: '今天登記的人太多，請明天再試。', owner: '這筆登記找不到了，可能已經刪除。', official: '暱稱不能用站長、客服、官方這類字。', key: '登入過期了，請再登入一次。', banned: '這個帳號已被停用。', trips: '最多同時登記 5 趟，請先刪掉舊的。', body: '訊息要 1 到 500 個字。', gone: '對方已經離開，不能傳訊息了。', blocked: '現在不能傳訊息給這個人。', fast: '傳太快了，等一下再傳。', nochat: '對方沒有開放聊天。', many: '今天已經找了 10 個新的人，明天再找其他人。', waitreply: '對方還沒回，先等他回覆再傳。', reason: '請選原因。', plan: '行程內容太多，存不下了，請刪掉一些。', admin: '這一頁只有站長看得到。', login: '登入沒有成功，請再試一次。', expired: '登入過期了，請再登入一次。', linked: '這個 Google 或 LINE 已經綁在別的帳號，或你已經綁過了。', real: '要先留真實姓名和手機。', rname: '姓名要 2 到 40 個字，不能有數字。', rphone: '手機號碼不對。台灣寫 09 開頭 10 碼，國外前面加 + 和國碼。', rused: '這支手機已經有別的帳號在用。', rlock: '有進行中的約定單，完成後才能改資料。', talkfirst: '對方回過你訊息後，才能開約定單。', deal: '這張約定單不能這樣改，請重新整理再看。', dealday: '日期已經過了，請重新開一張。', deals: '等回覆的約定單太多了，先收回幾張。', flaked: '你有兩次跑單紀錄，不能再約。有誤會請傳訊息給站長。', notyet: '約好的日子還沒過，隔天才能回報。', opendeal: '還有進行中的約定單，處理完才能刪帳號。' };
 async function rpc(fn, body) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
   try {
@@ -100,7 +100,7 @@ const AV = ['#1f56b5', '#d8432a', '#17805a', '#7a4bb8', '#b0680a', '#0f7f8c'];
 const person = t => {
   const here = t.start <= today(), n = [...t.nick].reduce((a, c) => a + c.charCodeAt(0), 0);
   return `<article class="pe"><span class="av" style="background:${AV[n % AV.length]}" aria-hidden="true">${esc([...t.nick][0])}</span><div><h3>${esc(t.nick)}${t.admin ? ' <span class="tg hot">站長</span>' : ''}${CF && own(t.id) ? ' <span class="tg soon">我的登記</span>' : ''}</h3><p class="wh">${esc(t.cities.join('、'))}${t.area ? `<span class="note">　${esc(t.area)}</span>` : ''}</p><p class="note">${t.stay ? '長住日本' : `${md(t.start)} 到 ${md(t.end)}`}</p>
-<div class="tgs"><span class="tg ${here ? 'hot' : 'soon'}">${here ? '現在在日本' : '即將出發'}</span>${t.chat ? '<span class="tg of">可以聊</span>' : ''}${t.buy ? `<span class="tg on">${t.will === '看情況' ? '幫買看情況' : '願意幫買'}</span>` : ''}</div>
+<div class="tgs"><span class="tg ${here ? 'hot' : 'soon'}">${here ? '現在在日本' : '即將出發'}</span>${t.chat ? '<span class="tg of">可以聊</span>' : ''}${t.buy ? `<span class="tg on">${t.will === '看情況' ? '幫買看情況' : '願意幫買'}</span>` : ''}${A.chips?.(t.score) || ''}</div>
 ${t.buy && t.kinds.length ? `<p class="note" style="margin-top:7px">可以幫買：${esc(t.kinds.join('、'))}</p>` : ''}
 ${!CF || own(t.id) ? `<div class="act"><button type="button" class="btn s" data-edit="${esc(t.id)}">修改</button><button type="button" class="btn s" data-del="${esc(t.id)}">刪除</button></div>` : V2 && t.chat && t.uid ? `<div class="act"><button type="button" class="btn s go" data-chat="${esc(t.uid)}">${ic('msg')}傳訊息</button></div>` : ''}</div></article>`;
 };
@@ -167,7 +167,7 @@ ${s.all.length ? `<div class="act" style="margin-top:26px"><a class="btn red" hr
 ${f.will === '願意' || f.will === '看情況' ? `<fieldset class="fd"><legend>可以幫買哪些<small>可以選好幾個</small></legend>${pick('kinds', KINDS.map(c => [c, c]), 1)}</fieldset>` : ''}
 <p class="note">現在只登記意願，還沒有開放接單，也沒有付款功能。</p></div>
 ${V2 ? '' : `<div class="step"><h2>怎麼聯絡你</h2><div class="fd"><label for="jLine">LINE ID<small>可不填</small></label><input type="text" id="jLine" maxlength="40" autocomplete="off" value="${esc(f.line)}"></div><p class="note">${CF ? '不會出現在名單上，只有站長看得到，需要聯絡你時才用。' : '不會出現在名單上，目前只存在這支手機。'}</p></div>`}
-<div class="step"><h2>確認後送出</h2><p class="priv">${CF ? `名單是公開的，任何人都看得到你的暱稱、城市、地區、日期，和可不可以聊、願不願意幫買。${V2 ? '選「可以聊」的話，其他人可以在站內傳訊息給你，不用給 LINE。' : 'LINE ID 不會公開。'}行程結束後就不再顯示。` : '名單會顯示你的暱稱、城市、地區、日期，和可不可以聊、願不願意幫買。' + LOCAL}</p><label class="ck"><input type="checkbox" id="jOk"${f.ok ? ' checked' : ''}><span>我同意在這個網站${CF ? '公開' : ''}顯示以上資料，之後可以${CF ? '用這支手機' : '自己'}修改或刪除。</span></label><p class="msg" id="jMsg" role="alert"></p><button class="btn red" type="submit" id="jSend">${f.id ? '儲存修改' : '送出登記'}</button></div></form></div>`;
+<div class="step"><h2>確認後送出</h2><p class="priv">${CF ? `名單是公開的，任何人都看得到你的暱稱、城市、地區、日期，和可不可以聊、願不願意幫買。${V2 ? '選「可以聊」的話，其他人可以在站內傳訊息給你。願意幫買要先留姓名和手機，只有站長看得到。' : 'LINE ID 不會公開。'}行程結束後就不再顯示。` : '名單會顯示你的暱稱、城市、地區、日期，和可不可以聊、願不願意幫買。' + LOCAL}</p><label class="ck"><input type="checkbox" id="jOk"${f.ok ? ' checked' : ''}><span>我同意在這個網站${CF ? '公開' : ''}顯示以上資料，之後可以${V2 ? '登入後' : CF ? '用這支手機' : '自己'}修改或刪除。</span></label><p class="msg" id="jMsg" role="alert"></p><button class="btn red" type="submit" id="jSend">${f.id ? '儲存修改' : '送出登記'}</button></div></form></div>`;
   }
 };
 const SEC = [['jp', '日本人在聊'], ['tw', '台灣人在聊'], ['app', '用什麼軟體'], ['tokyo', '東京'], ['drug', '藥妝']];
@@ -220,13 +220,15 @@ async function submit() {
   if (!f.chat) return bad('請選可不可以聊。', '[data-pick=chat]');
   if (!f.will) return bad('請選願不願意幫買。', '[data-pick=will]');
   if (!f.ok) return bad('要先勾選同意，才能送出。', '#jOk');
+  if (V2 && !A.me) return A.need(() => { if (cur !== 'join') go('join'); submit(); });
+  if (V2 && f.will !== '不幫買' && !A.info?.real) return A.needReal(() => submit());
   const l = load('trips'), old = l.find(t => t.id === f.id) || {};
   const rec = { ...old, id: f.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 7), nick: f.nick.trim(), city: f.cities[0], cities: f.cities, area: f.area.trim(), start: f.start, end: f.stay ? '2099-12-31' : f.end, stay: f.stay, chat: f.chat === '1', will: f.will, kinds: f.will === '不幫買' ? [] : f.kinds, line: f.line.trim(), consentAt: Date.now(), at: old.at || Date.now() };
   if (CF) {
     const b = $('#jSend'), txt = b.textContent, me = own(f.id), p = { nick: rec.nick, cities: rec.cities, area: rec.area, start: rec.start, end: rec.end, stay: rec.stay, chat: rec.chat, will: rec.will, kinds: rec.kinds, line: rec.line, consent: true };
     sending = true; b.disabled = true; b.textContent = '送出中';
     try {
-      if (V2) { if (!A.me) A.setMe(await rpc('jpi_signup', { p_nick: rec.nick })); await rpc('jpi_trip_save', { p_key: A.me.key, p_id: f.id || null, p }); A.me.nick = rec.nick; save('me', A.me); }
+      if (V2) { await rpc('jpi_trip_save', { p_key: A.me.key, p_id: f.id || null, p }); A.me.nick = rec.nick; save('me', A.me); }
       else if (me) { await rpc('jpi_edit', { p_id: me.id, p_key: me.key, p }); save('mine', load('mine').map(m => m.id === me.id ? { ...m, line: rec.line } : m)); }
       else { const r = await rpc('jpi_join', { p }); save('mine', [...load('mine'), { id: r.id, key: r.key, line: rec.line }]); }
     } catch (e) { sending = false; b.disabled = false; b.textContent = txt; return bad(e.message); }
@@ -237,7 +239,7 @@ async function submit() {
 }
 
 /* ---- 換頁 ---- */
-const NAV = [['home', '首頁'], ['info', '情報'], ['goods', '商品店家'], ['plan', '我的行程'], ['people', '交流']], TAB = { talk: 'info', shops: 'goods', join: 'people', msg: 'people', me: '', find: '', admin: '' };
+const NAV = [['home', '首頁'], ['info', '情報'], ['goods', '商品店家'], ['plan', '我的行程'], ['people', '交流']], TAB = { talk: 'info', shops: 'goods', join: 'people', msg: 'people', me: '', deals: '', find: '', admin: '' };
 const pos = {}; let cur = '', silent = 0;
 const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
 const paint = h => {
@@ -262,7 +264,7 @@ function route() {
 }
 const redraw = () => { const y = scrollY, op = $$('details[open][id]', view).map(e => e.id); keep(); const r = paint(cur); if (!r) return; view.innerHTML = r[0]; op.forEach(i => { const e = document.getElementById(i); if (e) e.open = true; }); after(cur); scrollTo(0, y); };
 /* ---- 從下面滑出來的清單 ---- */
-const sheet = (title, html, cls) => { const d = $('#sheet'); d.className = cls || ''; d.innerHTML = `<div class="sh"><h2 tabindex="-1" autofocus>${esc(title)}</h2><button type="button" class="x" data-close="1" aria-label="關閉">${ic('close')}</button></div><div class="sc">${html}</div>`; if (!d.open) d.showModal(); fit(); return d; };
+const sheet = (title, html, cls) => { const d = $('#sheet'); document.body.append($('#toast')); d.className = cls || ''; d.innerHTML = `<div class="sh"><h2 tabindex="-1" autofocus>${esc(title)}</h2><button type="button" class="x" data-close="1" aria-label="關閉">${ic('close')}</button></div><div class="sc">${html}</div>`; if (!d.open) d.showModal(); fit(); return d; };
 const shut = () => $('#sheet').close();
 const fit = () => { const d = $('#sheet'), v = window.visualViewport; if (!d.open) return; const h = v ? v.height : innerHeight; d.style.setProperty('--sheet-h', Math.round(h) + 'px'); d.style.setProperty('--sheet-b', Math.max(0, Math.round(innerHeight - h - (v?.offsetTop || 0))) + 'px'); };
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') shut(); });
@@ -274,7 +276,7 @@ const optSheet = k => {
 const setF = (k, v) => { const [a, b] = k.split('.'); if (k === 'talk.sec') st.sec = v; else if (k === 'people.city') st.city = v; else st.f[a][b] = v; st.n = {}; };
 const link = (n, i) => `<a href="#${n[0]}" data-t="${n[0]}">${i ? ic(n[0]) : ''}<span>${n[1]}</span></a>`;
 $('#tabs').innerHTML = NAV.map(n => link(n, 1)).join(''); $('#topnav').innerHTML = NAV.map(n => link(n)).join('');
-$('#tools').innerHTML = `<a href="#find" aria-label="搜尋">${ic('find')}</a>${V2 ? `<a href="#msg" aria-label="我的訊息">${ic('msg')}<i class="dot" id="mdot" hidden></i></a><a href="#me" aria-label="我的帳號">${ic('me')}</a>` : ''}`;
+$('#tools').innerHTML = `<a href="#find" aria-label="搜尋">${ic('find')}</a>${V2 ? `<a href="#msg" aria-label="我的訊息">${ic('msg')}<i class="dot" id="mdot" hidden></i></a><a href="#me" aria-label="我的帳號">${ic('me')}<i class="dot" id="mtodo" hidden></i></a>` : ''}`;
 $('#footnav').innerHTML = [['find', '找東西'], ...NAV.slice(1), ['talk', '大家在聊'], ['join', '登記行程'], ...(V2 ? [['me', '我的帳號']] : []), ['info-emergency', '緊急電話']].map(n => link(n)).join('');
 
 document.addEventListener('click', e => {
@@ -316,5 +318,5 @@ document.addEventListener('focusin', e => { if (!isField(e.target)) return; if (
 document.addEventListener('focusout', () => setTimeout(() => { if (!/INPUT|TEXTAREA/.test(document.activeElement?.tagName) || document.activeElement.type === 'checkbox') document.body.classList.remove('typing'); }, 60));
 window.visualViewport?.addEventListener('resize', () => { fit(); if (document.activeElement?.id !== 'q') center(); });
 function snap() {}
-Object.assign(A, { $, $$, D, TK, ALL, V, V2, K, st, esc, ic, md, wd, gap, plus, today, ended, state, span, T2, load, loadO, save, rpc, pull, net, trips, toast, byId, go, redraw, sheet, shut, fit, seg, pager, hook, chip, order, faved, blank, person, cur: () => cur, boot() { route(); addEventListener('hashchange', route); } });
+Object.assign(A, { ERR, $, $$, D, TK, ALL, V, V2, K, st, esc, ic, md, wd, gap, plus, today, ended, state, span, T2, load, loadO, save, rpc, pull, net, trips, toast, byId, go, redraw, sheet, shut, fit, seg, pager, hook, chip, order, faved, blank, person, cur: () => cur, boot() { route(); addEventListener('hashchange', route); } });
 })();

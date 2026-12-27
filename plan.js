@@ -25,7 +25,7 @@ const same = (a, b) => JSON.stringify([...a.trips].sort((x, y) => x.id < y.id ? 
 let qt = 0, run = null; const on = () => A.V2 && A.me;
 const queue = () => { if (!on()) return; sync = '備份中'; stat(); clearTimeout(qt); qt = setTimeout(push, 1500); };
 const stat = () => { const e = $('#pst'); if (e) e.innerHTML = line(); };
-const line = () => on() ? esc(sync || '已備份到你的帳號') : A.V2 ? '只存在這支手機。<button type="button" class="lnk" data-c="sign">建立帳號備份</button>' : '行程存在這支手機。清掉瀏覽器資料或換手機就會不見。';
+const line = () => on() ? esc(sync || '已備份到你的帳號') : A.V2 ? '只存在這支手機。<button type="button" class="lnk" data-c="sign">登入備份</button>' : '行程存在這支手機。清掉瀏覽器資料或換手機就會不見。';
 const push = async () => {
   if (!on()) return true; clearTimeout(qt); if (run) { await run; } const k = A.me.key;
   run = (async () => {
