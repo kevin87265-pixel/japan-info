@@ -2,7 +2,8 @@
 //   node tools/update.js --todo          列出今天要重查和快到期的
 //   node tools/update.js 新增.json        檢查後寫進 data.js、talk.js（有任何錯就什麼都不寫）
 //   node tools/update.js 新增.json --dry  只檢查不寫
-// 新增.json：{ infos:[…], talk:[…], fix:[{id, 要改的欄位…, checked}], drop:["id"] }
+// 新增.json：{ infos:[…], talk:[…], fix:[{id, 要改的欄位…, checked}], drop:["id"], untmp:["id"] }
+// untmp：拿掉情報、話題或店家上的臨時提醒（tmp）。過期的，或連到的那則（tmp.also）已經解除警報、結束、刪掉的，會自動拿掉。
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const R = path.join(__dirname, '..'), f = n => path.join(R, n), read = n => fs.readFileSync(f(n), 'utf8');
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo' }).format(new Date());
@@ -10,6 +11,8 @@ const plus = (s, n) => new Date(Date.parse(s + 'T00:00:00Z') + n * 864e5).toISOS
 const w = {}; w.window = w; vm.createContext(w); for (const n of ['data.js', 'talk.js', 'art.js']) vm.runInContext(read(n) + (n === 'art.js' ? ';window.__art=Art.keys' : ''), w);
 const D = JSON.parse(JSON.stringify(w.JP)), T = JSON.parse(JSON.stringify(w.JPTALK)), ART = [...w.__art];
 const all = () => [...D.infos, ...T.items], end = x => x.until || x.to || '';
+const withTmp = () => [...all(), ...D.places].filter(x => x.tmp);
+const tmpOver = t => { if (t.until && t.until < today) return true; if (!t.also) return false; const y = all().find(z => z.id === t.also); return !y || !y.alert || !!(end(y) && end(y) < today); };
 // 首頁固定用到的，不會自動清掉
 const KEEP = ['taxfree', 'powerbank', 'twcustoms', 'twmeat', 'emergency', 'p-jp', 'p-tw'];
 const TOPIC = [...new Set(D.infos.map(x => x.topic))], TTOPIC = [...new Set(T.items.map(x => x.topic))], SEC = ['app', 'jp', 'tw', 'tokyo', 'drug'];
@@ -19,6 +22,7 @@ if (arg[0] === '--todo') {
   console.log(`今天 ${today}（東京）。情報 ${D.infos.filter(x => !end(x) || end(x) >= today).length} 則、話題 ${T.items.filter(x => !end(x) || end(x) >= today).length} 則還有效。匯率 ${D.rate?.v}（${D.rate?.at}，${D.rate?.name}）。`);
   console.log('\n最久沒重查（請開來源重看，內容沒變也要在 fix 更新 checked）：'); live.sort((a, b) => a.checked < b.checked ? -1 : 1).slice(0, 6).forEach(x => console.log(`- ${x.id}｜${x.checked}｜${x.title}｜${x.src[0].url}`));
   console.log('\n三天內到期：'); live.filter(x => end(x) && end(x) <= plus(today, 3)).forEach(x => console.log(`- ${x.id}｜${end(x)}｜${x.title}`));
+  const tm = withTmp(); if (tm.length) { console.log('\n掛著的臨時提醒（事情過了就把 id 放進 untmp:[] 拿掉）：'); tm.forEach(x => console.log(`- ${x.id}｜到 ${x.tmp.until || '沒寫'}｜${x.tmp.text}${tmpOver(x.tmp) ? '（下次上架會自動拿掉）' : ''}`)); }
   console.log('\n情報分類：' + TOPIC.join('、') + '\n話題分類：' + TTOPIC.join('、') + '\n插圖（art）：' + ART.join(' ') + '\n店家 id：' + D.places.map(p => p.id + '=' + p.name).join('、') + '\n地區寫法：' + [...new Set(D.infos.map(x => x.area))].join('、'));
   console.log('\n已經有的標題（不要重複）：'); all().forEach(x => console.log(`- ${x.id}｜${x.title}`)); process.exit();
 }
@@ -51,6 +55,8 @@ if (N.rate) { const r = N.rate, was = D.rate?.v; if (typeof r.v !== 'number' || 
 const old = plus(today, -14), drop = new Set((N.drop || []).filter(i => { if (KEEP.includes(i)) { err.push(i + ' 是首頁固定的，不能刪'); return 0; } return 1; })); if (drop.size > 5) err.push('一天最多刪 5 則');
 all().forEach(x => { if (end(x) && end(x) < old && !KEEP.includes(x.id)) drop.add(x.id); });
 D.infos = D.infos.filter(x => !drop.has(x.id)); T.items = T.items.filter(x => !drop.has(x.id));
+let cut = 0; const un = new Set(N.untmp || []); un.forEach(i => withTmp().some(x => x.id === i) || err.push(i + ' 沒有臨時提醒可以拿掉'));
+withTmp().forEach(x => { if (un.has(x.id) || tmpOver(x.tmp)) { delete x.tmp; cut++; } });
 const ids = new Set(all().map(x => x.id)); (N.infos || []).concat(N.talk || []).forEach(x => (x.also || []).forEach(i => ids.has(i) || bad(x, 'also 裡沒有這一則：' + i))); all().forEach(x => { if (x.also) x.also = x.also.filter(i => ids.has(i)); });
 if (D.infos.filter(x => !end(x) || end(x) >= today).length < 10) err.push('有效的情報少於 10 則，不對勁，先不要動');
 if (err.length) { console.log('沒有寫入，請修正：\n' + err.map(e => '- ' + e).join('\n')); process.exit(1); }
@@ -61,4 +67,4 @@ if (!arg.includes('--dry')) {
   const v = Date.now().toString(36); fs.writeFileSync(f('index.html'), read('index.html').replace(/((?:data|talk)\.js)\?v=\w+/g, `$1?v=${v}`));
 }
 if (!arg.includes('--dry')) console.log('獨立網址 ' + require('./pages.js')() + ' 頁');
-console.log(`${arg.includes('--dry') ? '檢查通過（沒寫入）' : '寫好了'}：新增 ${(N.infos || []).length} 則情報、${(N.talk || []).length} 則話題，更新 ${(N.fix || []).length} 則，清掉 ${drop.size} 則。`);
+console.log(`${arg.includes('--dry') ? '檢查通過（沒寫入）' : '寫好了'}：新增 ${(N.infos || []).length} 則情報、${(N.talk || []).length} 則話題，更新 ${(N.fix || []).length} 則，清掉 ${drop.size} 則，拿掉臨時提醒 ${cut} 個。`);
