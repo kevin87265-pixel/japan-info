@@ -96,6 +96,8 @@ const uniq = l => new Set(l.map(t => t.nick)).size;
 const stat = () => { const T = today(), all = trips(), here = all.filter(t => t.start <= T), soon = all.filter(t => t.start > T && t.start <= plus(T, 30)), act = [...here, ...soon]; return { all, act, here: uniq(here), soon: uniq(soon), chat: uniq(act.filter(t => t.chat)), buy: uniq(act.filter(t => t.buy)) }; };
 const wait = () => CF && !net.list;
 const nums = s => `<div class="nums">${[['現在在日本', s.here], ['30 天內會去', s.soon], ['可以聊', s.chat], ['願意幫買', s.buy]].map(a => `<div><b>${wait() ? '－' : a[1]}<small>人</small></b><span>${a[0]}</span></div>`).join('')}</div>`;
+const empty = s => !s.here && !s.soon && !s.chat && !s.buy && (!wait() || net.bad);
+const invite = () => `<div class="inv"><b>名單剛開始，來當前幾個</b><ul><li>${ic('plan')}<span>寫下哪幾天在日本</span></li><li>${ic('msg')}<span>${V2 ? '同一段時間在日本的人，可以直接傳訊息' : '站內聊天準備中，開放後就能互相傳訊息'}</span></li><li>${ic('goods')}<span>想幫人買東西，也可以先寫上去</span></li></ul></div>`;
 const LOCAL = CF ? '名單是大家自己填的，本站沒有查證身分。見面、付款前請自己多確認。' : '試用版：登記只存在這支手機，別人和站長都還看不到。接上共用資料庫後才會彼此看到。';
 const AV = ['#1f56b5', '#d8432a', '#17805a', '#7a4bb8', '#b0680a', '#0f7f8c'];
 const person = t => {
@@ -127,7 +129,7 @@ ${alert.length ? `<section class="band alert"><h2>出門前先注意</h2>${alert
 <section class="band">${hd('新品和限定商品', '#goods', '看全部')}<div class="goods">${g.slice(0, 4).map(item).join('')}</div><p class="note" style="margin-top:18px">日圓含稅價。現場有沒有貨，目前都還不知道。${D.items.some(i => i.img) ? '' : '圖是示意插圖，不是商品照。'}</p></section>
 <section class="band pink">${hd('大家在聊', '#talk', '看全部')}<div class="two">${[['jp', '日本人'], ['tw', '台灣人']].map(k => `<div class="tk ${k[0]}"><h2>${k[1]}</h2><div class="cards one">${hotTalk(k[0]).slice(0, 1).map(card).join('') || '<p class="note">新話題整理中</p>'}</div></div>`).join('')}</div></section>
 ${days.length ? `<section class="band cream">${hd('接下來的日子')}<ol class="days">${days.map(d => `<li><time datetime="${d}">${md(d)}<small>星期${wd(d)}</small></time><div>${ev[d].slice(0, 4).map(e => `<a href="${e[1]}">${T2(e[0])}</a>`).join('')}</div></li>`).join('')}</ol></section>` : ''}
-<section class="band ppl">${hd('誰在日本', '#people', '看名單')}${nums(s)}<p class="note">${LOCAL}</p><a class="btn w" href="#join">登記我在日本的日子</a></section>`;
+<section class="band ppl">${hd('誰在日本', '#people', '看名單')}${empty(s) ? invite() + '<div style="height:18px"></div>' : `${nums(s)}<p class="note">${LOCAL}</p>`}<a class="btn w" href="#join">登記我在日本的日子</a></section>`;
   },
   info() {
     const f = st.f.info, l = D.infos.filter(x => FL.info.topic.ok(x, f.topic) && FL.info.area.ok(x, f.area) && (!st.fav.info || faved(x.id))), T = today(), live = l.filter(x => !ended(x)), always = x => !x.to && !(x.frm > T);
@@ -145,12 +147,13 @@ ${days.length ? `<section class="band cream">${hd('接下來的日子')}<ol clas
   },
   privacy() {
     const s = (t, l) => `<section class="doc"><h2>${t}</h2>${l.map(x => `<p>${x}</p>`).join('')}</section>`;
-    return `<div class="ph"><h1>隱私說明</h1><p>我們收什麼、用在哪裡、怎麼刪。<span style="white-space:nowrap">更新日 2026/12/27。</span></p></div><div class="body">${V2 ? s('登入時', ['用 Google 登入，會收到你的帳號編號、顯示名稱和信箱。用 LINE 登入，會收到帳號編號和顯示名稱。我們拿不到你的密碼，也看不到你的聯絡人和對話。', '名稱和信箱只有站長看得到，用來處理糾紛。大家看到的是你自己取的暱稱。']) + s('姓名和手機', ['只有要幫買或請人買的人才需要填。', '只有站長看得到，只在處理跑單和糾紛時使用，不會給對方，也不會拿去行銷。']) + s('訊息和約定單', ['訊息只有你和對方看得到，保留 180 天。有人檢舉時，站長會看到那兩個人最近的 30 則對話。', '約定單、完成次數和評價會留著，讓大家知道對方可不可靠。']) + s('需求牆', ['你貼的東西、數量、預算、日期、怎麼拿和暱稱是公開的，任何人都看得到。', '過了日期或你自己收掉後就不再顯示。']) : ''}${s('登記在日本的日子', ['暱稱、城市、地區、日期、可不可以聊和願不願意幫買是公開的，任何人都看得到。', V2 ? '行程結束後就不再顯示。' : 'LINE ID 可以不填，填了只有站長看得到。行程結束後就不再顯示。'])}${s('我的行程', [V2 ? '沒登入時只存在你的手機。登入後會備份到你的帳號，換手機才看得到。別人看不到。' : '只存在你自己的手機，我們看不到。清掉瀏覽器資料就會不見。', '用連結分享行程時，內容就寫在那串連結裡，不會存到我們這邊。拿到連結的人都看得到，沒辦法收回。'])}${s('會經過別的公司', ['網站放在 GitHub，資料存在 Supabase，字型來自 Google，地圖來自 OpenStreetMap。打開網站或地圖時，這些公司會收到你的網路位址。', '按「用名稱找位置」時，地點名稱會送到 OpenStreetMap 查。', '為了擋洗版，送出資料時會把網路位址轉成認不出來的代碼，一天內刪掉。', '本站沒有放廣告，也沒有追蹤你逛了什麼。'])}${s('查看、修改、刪除', [V2 ? '到「我的帳號」可以改暱稱、姓名和手機，也可以刪除帳號。刪除後，登記、訊息、行程備份、姓名和手機會一起刪掉。你寫過的評價會留著，名字改成「已刪除」。' : '到「誰在日本」找到自己的登記，按「刪除」就會刪掉。要用當初登記的那支手機。', ...(V2 ? ['站長確認過的跑單次數會保留，避免重新註冊就歸零。'] : []), ...(CF?.contact ? [`其他問題請寫信到 ${esc(CF.contact)}。`] : [])])}</div>`;
+    return `<div class="ph"><h1>隱私說明</h1><p>我們收什麼、用在哪裡、怎麼刪。<span style="white-space:nowrap">更新日 2026/12/29。</span></p></div><div class="body">${V2 ? s('登入時', ['用 Google 登入，會收到你的帳號編號、顯示名稱和信箱。用 LINE 登入，會收到帳號編號和顯示名稱。我們拿不到你的密碼，也看不到你的聯絡人和對話。', '名稱和信箱只有站長看得到，用來處理糾紛。大家看到的是你自己取的暱稱。']) + s('姓名和手機', ['只有要幫買或請人買的人才需要填。', '只有站長看得到，只在處理跑單和糾紛時使用，不會給對方，也不會拿去行銷。']) + s('訊息和約定單', ['訊息只有你和對方看得到，保留 180 天。有人檢舉時，站長會看到那兩個人最近的 30 則對話。', '約定單、完成次數和評價會留著，讓大家知道對方可不可靠。']) + s('需求牆', ['你貼的東西、數量、預算、日期、怎麼拿和暱稱是公開的，任何人都看得到。', '過了日期或你自己收掉後就不再顯示。']) : ''}${s('登記在日本的日子', ['暱稱、城市、地區、日期、可不可以聊和願不願意幫買是公開的，任何人都看得到。', V2 ? '行程結束後就不再顯示。' : 'LINE ID 可以不填，填了只有站長看得到。行程結束後就不再顯示。'])}${s('我的行程', [V2 ? '沒登入時只存在你的手機。登入後會備份到你的帳號，換手機才看得到。別人看不到。' : '只存在你自己的手機，我們看不到。清掉瀏覽器資料就會不見。', '用連結分享行程時，內容就寫在那串連結裡，不會存到我們這邊。拿到連結的人都看得到，沒辦法收回。'])}${s('會經過別的公司', ['網站放在 GitHub，資料存在 Supabase，字型來自 Google，地圖來自 OpenStreetMap。打開網站或地圖時，這些公司會收到你的網路位址。', '按「用名稱找位置」時，地點名稱會送到 OpenStreetMap 查。', '為了擋洗版，送出資料時會把網路位址轉成認不出來的代碼，一天內刪掉。', '本站沒有放廣告，也不會記錄你是誰、逛了什麼。', '我們會數每天大約幾個人來、每一頁被看幾次、從哪個平台來，只有次數，分不出是哪個人。'])}${s('查看、修改、刪除', [V2 ? '到「我的帳號」可以改暱稱、姓名和手機，也可以刪除帳號。刪除後，登記、訊息、行程備份、姓名和手機會一起刪掉。你寫過的評價會留著，名字改成「已刪除」。' : '到「誰在日本」找到自己的登記，按「刪除」就會刪掉。要用當初登記的那支手機。', ...(V2 ? ['站長確認過的跑單次數會保留，避免重新註冊就歸零。'] : []), ...(CF?.contact ? [`其他問題請寫信到 ${esc(CF.contact)}。`] : [])])}</div>`;
   },
   rules() {
     const s = (t, l) => `<section class="doc"><h2>${t}</h2><ul class="pts">${l.map(x => `<li>${x}</li>`).join('')}</ul></section>`;
     return `<div class="ph"><h1>使用規則</h1><p>用這個網站前，請先看過。</p></div><div class="body">${s('這個網站做什麼', ['整理東京的旅遊和購物情報，讓同時在日本的人互相交流。', '本站不收款、不賣東西、不經手商品，也不保證交易會成功。', '名單和幫買意願都是本人自己填的，本站沒有查證身分。'])}${s('保護自己', ['先不要付款，也不要給別人證件、卡號、密碼、住址。', '見面約在白天、人多的公共場所。', '18 歲以下請先跟家長說，不要自己跟網友見面。', '東西的價格、數量和怎麼付款，買之前先講清楚。'])}${s('不可以做的事', ['詐騙、騷擾、罵人、假冒別人、洗廣告。', '請人代買或代帶藥品、菸酒、仿冒品，或其他違法、禁止帶進台灣的東西。', '幫陌生人帶密封、不知道裡面是什麼的包裹。', '在暱稱、地區或評價裡放電話、LINE 和網址。'])}${V2 ? s('約定單和跑單', ['雙方都按同意才算約好。', '交貨前三天內才取消，會記「臨時取消」。', '約好的日子過了，對方沒出現也沒說，隔天起可以回報跑單。站長會看約定單並聽雙方說法，確認後才公開次數。', '跑單兩次就不能再約。覺得判錯了，可以傳訊息給站長，判錯會改回來。']) + s('評價', ['約定單完成後 60 天內可以評，一張單評一次。', '罵人、放個資或跟交易無關的評價，站長會隱藏。', '站長改過的評價會標示「站長修改過」。']) : ''}${s('情報內容', ['依公開來源整理，有 AI 協助摘要，每則都附來源和查證日。', '日期、價格和貨量會變，出發前請點來源再確認。', '免稅、入境、能不能帶回台灣，以政府公告為準。', '藥妝只整理消息，不是醫療建議。'])}${s('違反的話', ['站長可以隱藏登記或停用帳號。遇到詐騙，請保留對話並撥 165 反詐騙專線。'])}</div>`;
   },
+  stats() { return `<div class="ph"><h1>網站人數</h1><p>只有次數，不記是誰。打開過這頁的手機不會算進去。</p></div><div class="body"><div id="sts">${stHtml()}</div></div>`; },
   goods() { return shopPage('goods'); },
   shops() { return shopPage('shops'); },
   people() {
@@ -158,7 +161,7 @@ ${days.length ? `<section class="band cream">${hd('接下來的日子')}<ol clas
     const s = stat(), cs = CITY.filter(c => s.all.some(t => t.cities.includes(c)));
     if (st.city !== '全部' && !cs.includes(st.city)) st.city = '全部';
     const cnt = cs.map(c => [c, uniq(s.act.filter(t => t.cities.includes(c)))]).filter(c => c[1]).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...cnt.map(c => c[1]));
-    return `<div class="ph lt"><img class="cv" src="img/c_people.jpg" alt=""><h1>誰在日本</h1><p>暱稱、城市和日期，由本人自己填。</p>${V2 ? seg('people', A.SEG3) : ''}<div style="margin-top:18px">${nums(s)}</div><p class="note" style="margin-top:12px">可以聊、願意幫買，只算現在在日本和 30 天內會去的人。願意幫買是本人自填，沒有驗證。</p><p class="warn">${LOCAL}</p></div>
+    return `<div class="ph lt"><img class="cv" src="img/c_people.jpg" alt=""><h1>誰在日本</h1><p>暱稱、城市和日期，由本人自己填。</p>${V2 ? seg('people', A.SEG3) : ''}<div style="margin-top:18px">${empty(s) ? invite() : nums(s) + '<p class="note" style="margin-top:12px">可以聊、願意幫買，只算現在在日本和 30 天內會去的人。願意幫買是本人自填，沒有驗證。</p>'}</div><p class="warn">${LOCAL}</p></div>
 <div class="body">${cnt.length ? `<h2 class="area">各城市人數</h2><div class="bars">${cnt.map(c => `<div><span>${esc(c[0])}</span><i><u style="width:${c[1] / mx * 100}%"></u></i><span>${c[1]} 人</span></div>`).join('')}</div><p class="note" style="margin-top:8px">去兩個城市的人，兩邊都會算到。</p>` : ''}
 ${s.all.length ? `<div class="act" style="margin-top:26px"><a class="btn red" href="#join">登記行程</a></div><h2 class="area" style="margin-top:28px">名單</h2><div class="fbar" style="margin:0 0 16px"><button type="button" class="fb${st.city === '全部' ? '' : ' on'}" data-sheet="people.city"><small>城市</small><b>${esc(st.city)}</b>${ic('down')}</button></div>${pager('per-' + st.city, s.all.filter(t => st.city === '全部' || t.cities.includes(st.city)), 10, person, 'per', '人')}` : wait() ? `<div class="none"><b>${net.bad ? '現在讀不到名單' : '名單讀取中'}</b>${net.bad ? '<p>可能是網路不穩，等一下再試。</p><button type="button" class="btn" data-retry="1">再讀一次</button>' : ''}</div>` : `<div class="none"><b>還沒有人登記</b><p>填暱稱、城市和日期就可以。</p><a class="btn" href="#join">登記行程</a></div>`}</div>`;
   },
@@ -248,7 +251,7 @@ async function submit() {
 }
 
 /* ---- 換頁 ---- */
-const NAV = [['home', '首頁'], ['info', '情報'], ['goods', '商品店家'], ['plan', '我的行程'], ['people', '交流']], TAB = { talk: 'info', shops: 'goods', join: 'people', msg: 'people', me: '', privacy: '', rules: '', wants: 'people', deals: '', find: '', admin: '' };
+const NAV = [['home', '首頁'], ['info', '情報'], ['goods', '商品店家'], ['plan', '我的行程'], ['people', '交流']], TAB = { talk: 'info', shops: 'goods', join: 'people', msg: 'people', me: '', privacy: '', rules: '', wants: 'people', stats: '', deals: '', find: '', admin: '' };
 const pos = {}; let cur = '', silent = 0;
 const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
 const paint = h => {
@@ -260,7 +263,14 @@ const paint = h => {
   if (h === 'chat' || !Object.hasOwn(V, h)) return null;
   return [V[h](), TAB[h] ?? h];
 };
-const after = h => { if (h === 'find') results(); hook.show.forEach(f => f(h)); };
+let sts = null;
+const PN = { home: '首頁', info: '情報列表', talk: '大家在聊', goods: '商品列表', shops: '店家', plan: '我的行程', people: '誰在日本', wants: '需求牆', join: '登記行程', find: '找東西', trip: '朋友分享的行程', other: '其他頁' }, SN = { threads: '脆', line: 'LINE', fb: 'FB', ig: 'IG', google: 'Google 搜尋', web: '其他網站', direct: '直接打開或看不出來' };
+const pname = p => { const [, k, i] = /^(info|item|shop)-(.+)$/.exec(p) || []; return PN[p] || (k === 'info' ? byId(ALL, i)?.title : k === 'item' ? byId(D.items, 'i-' + i)?.name : byId(D.places, i)?.name) || '已下架的內容'; };
+const stHtml = () => { if (!sts || sts.bad) return `<div class="none"><b>${sts ? '現在讀不到，等一下再試' : '讀取中'}</b></div>`; const d = sts.days, t = d.at(-1), y = d.at(-2), w = d.slice(-7).reduce((s, x) => s + x.n, 0), mx = Math.max(1, ...d.map(x => x.n)), bar = (l, n, m, u) => `<div><span>${l}</span><i><u style="width:${n / m * 100}%"></u></i><span>${n} ${u}</span></div>`, sm = Math.max(1, ...sts.src.map(x => x.n));
+  return `<div class="lt"><div class="nums">${[['今天', t.n], ['昨天', y.n], ['近 7 天加起來', w], ['登記行程', sts.trips]].map(n => `<div><b>${n[1]}<small>人</small></b><span>${n[0]}</span></div>`).join('')}</div></div><p class="note" style="margin-top:12px">同一支手機一天算一次，換瀏覽器會重算，所以是大約的人數。</p><h2 class="area">近 14 天</h2><div class="bars">${d.map(x => bar(md(x.d), x.n, mx, '人')).join('')}</div><h2 class="area">從哪裡來<small>近 7 天</small></h2>${sts.src.length ? `<div class="bars wide">${sts.src.map(x => bar(SN[x.s] || x.s, x.n, sm, '人')).join('')}</div>` : '<p class="note">還沒有資料。</p>'}<h2 class="area">最多人看<small>近 7 天</small></h2>${sts.top.length ? `<ol class="rank">${sts.top.map((x, i) => `<li><span class="no">${i + 1}</span><b>${T2(pname(x.p))}</b><small>${x.v} 次</small></li>`).join('')}</ol>` : '<p class="note">還沒有資料。</p>'}`; };
+const after = h => {
+  if (h === 'stats') { try { localStorage.jpinfo_nocount = 1; } catch {} rpc('jpi_stats').then(r => { sts = r; }, () => { sts = { bad: 1 }; }).then(() => { const b = $('#sts'); if (b) b.innerHTML = stHtml(); }); }
+  else window.JPHIT?.(/^(home|info|talk|goods|shops|plan|people|wants|join|find)$/.test(h) || /^(info|item|shop)-[a-z0-9-]+$/.test(h) ? h : h.startsWith('trip-') ? 'trip' : 'other'); if (h === 'find') results(); hook.show.forEach(f => f(h)); };
 const hook = { click: [], change: [], input: [], submit: [], show: [], leave: [] };
 function route() {
   if (cur) pos[cur] = scrollY;

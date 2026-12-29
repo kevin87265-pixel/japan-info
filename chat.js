@@ -31,7 +31,9 @@ const enter = async (p, t, nick) => {
   const link = pend?.link ? K() : '', r = await post({ p, t, nick: nick || '', link });
   if (r.new) { pend = { p, t }; const [a] = [r.name || '']; sheet('第一次來，取個暱稱', `<form data-f="sign"><div class="fd"><label for="sN">暱稱</label><input type="text" id="sN" maxlength="20" autocomplete="off" placeholder="不用真名"></div><p class="note">${TERMS} 站長會留你登入帳號的名稱${p === 'google' ? '和信箱' : ''}，只用來處理糾紛，不會公開。</p><p class="msg" role="alert"></p><button class="btn" type="submit">加入會員</button></form>`); return; }
   pend = null; if (r.linked) { shut(); toast('綁定好了'); await tick(); redraw(); return; }
-  A.setMe(r); const g = nx; nx = null; shut(); toast('登入好了'); await tick(); if (g) g(); else redraw();
+  A.setMe(r); const g = nx; nx = null; shut(); toast('登入好了');
+  const old = A.load('mine').filter(m => m.key); if (old.length) { let n = 0; for (const m of old) try { if (await rpc('jpi_claim', { p_key: K(), p_id: m.id, p_old: m.key })) n++; } catch {} save('mine', []); if (n) { A.pull(true); toast('之前登記的行程接回來了'); } }
+  await tick(); if (g) g(); else redraw();
 };
 const back = () => { try { sessionStorage.jpinfo_back = JSON.stringify({ h: location.hash, form: A.st.form, link: !!pend?.link, at: Date.now() }); } catch {} };
 const line = async () => { await script('https://static.line-scdn.net/liff/edge/2/sdk.js'); const L = window.liff; await L.init({ liffId: CF.liff }); return L; };
