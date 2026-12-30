@@ -148,7 +148,8 @@ const geoFind = async b => {
 };
 const fresh = (t, o) => stopSheet({ id: rid(), tid: t.id, d: day(t), t: '', name: '', note: '', ...o });
 let nxt = null; const needTrip = f => { const t = trip(); if (t) return f(t); nxt = f; sheet('先開一趟行程', tform()); };
-const memoSheet = m => sheet(m ? '記事' : '寫一則', `<form data-f="memo" data-id="${m?.id || ''}"><div class="fd"><textarea id="mB" rows="8" maxlength="3000" aria-label="內容" placeholder="第一行會當標題">${esc(m?.body || '')}</textarea></div><button class="btn" type="submit">儲存</button></form>${m ? `<button type="button" class="lnk red" data-rmmemo="${m.id}">刪掉這則</button>` : ''}`, 'tall');
+const mk = m => 'm:' + (m?.id || trip()?.id || '');
+const memoSheet = m => sheet(m ? '記事' : '寫一則', `<form data-f="memo" data-id="${m?.id || ''}"><div class="fd"><textarea id="mB" rows="8" maxlength="3000" aria-label="內容" placeholder="第一行會當標題">${esc(A.DR.get(mk(m)) || m?.body || '')}</textarea></div><button class="btn" type="submit">儲存</button></form>${m ? `<button type="button" class="lnk red" data-rmmemo="${m.id}">刪掉這則</button>` : ''}`, 'tall');
 
 /* ---- 匯出 ---- */
 const ics = t => {
@@ -193,7 +194,7 @@ hook.click.push((d, b) => {
   if (d.tobuy) { needTrip(t => { if (t.list.some(i => i.ref === d.tobuy)) return toast('已經在要買清單裡了'); t.list.push({ id: rid(), g: BUY, t: byId(D.items, d.tobuy).name, ok: 0, ref: d.tobuy }); put(t); toast(`加到「${t.name}」的要買清單`); }); return true; }
   if (d.rm) { t.list = t.list.filter(i => i.id !== d.rm); put(t); redraw(); return true; }
   if ('memo' in d) { memoSheet(byId(t.memo, d.memo)); return true; }
-  if (d.rmmemo) { if (sure(b, '再按一次刪掉')) { t.memo = t.memo.filter(m => m.id !== d.rmmemo); put(t); shut(); redraw(); } return true; }
+  if (d.rmmemo) { if (sure(b, '再按一次刪掉')) { const i = t.memo.findIndex(m => m.id === d.rmmemo), o = t.memo[i]; t.memo = t.memo.filter(m => m !== o); A.DR.set('m:' + d.rmmemo); put(t); shut(); redraw(); toast('刪掉了', () => { const n = P.trips.find(x => x.id === t.id); if (!n) return; n.memo.splice(i, 0, o); put(n); redraw(); toast('拿回來了'); }); } return true; }
   if (d.trip) { setS({ cur: d.trip }); dy = null; undo = null; shut(); redraw(); return true; }
   if (d.see) { const c = check(t)[+d.see - 1]; tb = c.tab; if (c.d != null) dy = c.d; shut(); redraw(); return true; }
   switch (d.p) {
@@ -202,7 +203,7 @@ hook.click.push((d, b) => {
     case 'rest': rest = !rest; redraw(); break;
     case 'geo': geoFind(b); break;
     case 'noloc': E.lat = E.lng = null; $('#eL').innerHTML = locHtml(); break;
-    case 'rmstop': if (sure(b, '再按一次刪掉')) { t.stops = t.stops.filter(s => s.id !== E.id); put(t); shut(); redraw(); toast('刪掉了'); } break;
+    case 'rmstop': if (sure(b, '再按一次刪掉')) { const i = t.stops.findIndex(s => s.id === E.id), o = t.stops[i]; t.stops = t.stops.filter(s => s !== o); put(t); shut(); redraw(); toast('刪掉了', () => { const n = P.trips.find(x => x.id === t.id); if (!n) return; n.stops.splice(i, 0, o); put(n); redraw(); toast('拿回來了'); }); } break;
     case 'check': { const c = check(t); sheet('有沒有漏掉', c.length ? `<div class="ops">${c.map((x, i) => `<button type="button" data-see="${i + 1}"><span>${esc(x.x)}</span>${x.note ? `<small>${esc(x.note)}</small>` : ''}</button>`).join('')}</div>` : '<p>班機、住宿、每天行程和要帶的東西都有了。出發前一天再看一次。</p>'); break; }
     case 'menu': sheet(t.name, `<div class="ops"><button type="button" data-p="edit"><span>改名稱和日期</span></button><button type="button" data-p="link"><span>用連結分享這趟</span><small>對方打開就能看，也能存成自己的</small></button><button type="button" data-p="share"><span>複製整趟行程文字</span><small>貼到 LINE 直接看</small></button><button type="button" data-p="reg"><span>登記到「誰在日本」</span><small>日期會先幫你填好</small></button>${P.trips.length > 1 ? sorted().filter(x => x !== t).map(x => `<button type="button" data-trip="${x.id}"><span>換到：${esc(x.name)}</span><small>${md(x.start)} 到 ${md(x.end)}</small></button>`).join('') : ''}<button type="button" data-p="new"><span>再開一趟</span></button><button type="button" data-p="rmtrip" class="red">刪掉這趟</button></div>`); break;
     case 'edit': sheet('改名稱和日期', tform(t)); break;
@@ -212,7 +213,7 @@ hook.click.push((d, b) => {
     case 'mklink': b.disabled = true; pack(t, $('#lkN').checked).then(s => { const u = location.origin + location.pathname + '#trip-' + s; shut(); if (u.length > 4000) toast('地點很多，連結會很長，有些 App 可能貼不完整'); A.share(t.name, `${t.name}（${md(t.start)} 到 ${md(t.end)}）`, u); }, () => { b.disabled = false; toast('這支手機做不出連結，請改用複製文字'); }); break;
     case 'keep': { if (P.trips.length >= 20) { toast('最多 20 趟，先刪掉舊的'); break; } const s = SH.trip, n = { id: rid(), name: s.name, start: s.start, end: s.end, stops: s.stops.map(x => ({ ...x, id: rid() })), list: GR.flatMap(([g, l]) => l.map(x => ({ id: rid(), g, t: x, ok: 0 }))), memo: [] }; P.trips.push(n); setS({ cur: n.id }); tb = '行程'; dy = null; put(n); toast('存成你的行程了'); go('plan'); break; }
     case 'share': Promise.resolve(navigator.clipboard?.writeText(text(t)) ?? Promise.reject()).then(() => { shut(); toast('複製好了'); }, () => sheet('長按文字選取', `<pre class="cpy">${esc(text(t))}</pre>`)); break;
-    case 'rmtrip': if (sure(b, '再按一次，整趟刪掉')) { P.del[t.id] = now(); P.trips = P.trips.filter(x => x !== t); setS({ cur: '' }); dy = null; put(); shut(); redraw(); toast('刪掉了'); } break;
+    case 'rmtrip': if (sure(b, '再按一次，整趟刪掉')) { P.del[t.id] = now(); P.trips = P.trips.filter(x => x !== t); setS({ cur: '' }); dy = null; put(); shut(); redraw(); toast('整趟刪掉了', () => { delete P.del[t.id]; P.trips.push(t); setS({ cur: t.id }); dy = null; put(t); redraw(); toast('拿回來了'); }); } break;
     case 'ics': { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics(t)], { type: 'text/calendar;charset=utf-8' })); a.download = 'japan-trip.ics'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast('下載好後點開就能加入'); break; }
     default: return false;
   }
@@ -224,7 +225,7 @@ hook.change.push(e => {
   if (e.dataset.ok) { const t = trip(), i = byId(t.list, e.dataset.ok); i.ok = e.checked ? 1 : 0; put(t); setTimeout(redraw, rest ? 350 : 0); return true; }
   if (e.id === 'eT') { const t = byId(P.trips, e.value); E.tid = t.id; $('#eD').innerHTML = dayOp(days(t), refOf(E.ref) && E.ref.startsWith('info:') ? fitDay(t, refOf(E.ref)) : ''); return true; }
 });
-hook.input.push(e => { if (e.id === 'pQ') $('#pR').innerHTML = pickHtml(e.value); });
+hook.input.push(e => { if (e.id === 'mB') A.DR.set(mk(byId(trip().memo, e.form.dataset.id)), e.value); if (e.id === 'pQ') $('#pR').innerHTML = pickHtml(e.value); });
 hook.submit.push(f => {
   const k = f.dataset.f, er = x => { $('.msg', f).textContent = x; };
   if (k === 'trip') {
@@ -240,7 +241,7 @@ hook.submit.push(f => {
     if (A.cur() === 'plan') { dy = s.d; redraw(); } toast(E.old ? '改好了' : `排進「${t.name}」${s.d ? md(s.d) : ''}`); return true;
   }
   if (k === 'item') { const i = $('input', f), t = trip(), v = i.value.trim(); if (v) { t.list.push({ id: rid(), g: GR[+f.dataset.g][0], t: v, ok: 0 }); put(t); const g = f.dataset.g; redraw(); $(`form[data-g="${g}"] input`)?.focus({ preventScroll: true }); } return true; }
-  if (k === 'memo') { const t = trip(), v = $('#mB').value.trim(), m = byId(t.memo, f.dataset.id); if (v) { if (m) Object.assign(m, { body: v, u: now() }); else t.memo.push({ id: rid(), body: v, u: now() }); put(t); } shut(); redraw(); return true; }
+  if (k === 'memo') { const t = trip(), v = $('#mB').value.trim(), m = byId(t.memo, f.dataset.id); A.DR.set(mk(m)); if (v) { if (m) Object.assign(m, { body: v, u: now() }); else t.memo.push({ id: rid(), body: v, u: now() }); put(t); } shut(); redraw(); return true; }
 });
 $('#view').addEventListener('toggle', e => { const m = /^g-(\d)$/.exec(e.target.id || ''); if (m) setS({ ['o' + m[1]]: e.target.open }); }, true);
 hook.show.push(h => { if (h === 'plan' && tb === '地圖' && trip()) drawMap(); });

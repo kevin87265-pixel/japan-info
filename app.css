@@ -237,3 +237,8 @@ button.tg{border:0;cursor:pointer;position:relative}button.tg::after{content:"";
 .seg.s6{grid-template-columns:repeat(3,1fr);max-width:620px;gap:4px;padding:4px}
 .tip{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;border-radius:18px;background:var(--cream);padding:14px 16px;margin:0 0 16px;color:var(--ink);text-decoration:none;font-size:15.500px;line-height:1.5}.tip svg{width:24px;height:24px}.tip b{display:block;font-size:17px}.tip .btn{white-space:nowrap}
 @media(max-width:420px){.tip{grid-template-columns:24px 1fr}.tip .btn{grid-column:2;justify-self:start}}
+
+#toast{display:flex;align-items:center;gap:14px}#toast button{border:0;background:none;color:#ffd35c;font:inherit;font-weight:900;padding:10px 8px;margin:-10px -10px -10px 0;min-height:44px;cursor:pointer}
+.crumb{display:flex;flex-wrap:wrap;gap:0 8px;font-size:15.500px;margin:0 0 10px;color:var(--sub)}.crumb a{color:var(--blue);font-weight:700;text-decoration:none;padding:10px 0}.crumb span{padding:10px 0}
+.ck{padding:8px 0}
+.days li>div>a{padding-block:9px}
