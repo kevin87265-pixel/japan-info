@@ -12,6 +12,9 @@ const IC = {
   talk: 'M4.500 6.500a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.500 3.500v-3.500a2 2 0 0 1-2-2zM8.500 9h7M8.500 12.500h4.500',
   warn: 'M12 4.5 21 19.500H3zM12 10v4.500M12 17v.200',
   yen: 'M7 5l5 7 5-7M12 12v7M8 12.500h8M8 15.500h8',
+  plane: 'M12 3c.800 0 1.300.900 1.300 2v4.200l7.200 4.300v2l-7.200-2.200v4l2.200 1.700v1.500L12 19.500l-3.500 1v-1.500l2.200-1.700v-4L3.500 15.500v-2l7.200-4.300V5c0-1.100.500-2 1.300-2z', bed: 'M3.500 18.500v-12M3.500 14.500h17v4M20.500 14.500V12a3 3 0 0 0-3-3h-6.500v5.500M5.300 11a1.800 1.800 0 1 0 3.600 0 1.800 1.800 0 1 0-3.600 0',
+  phone: 'M6.500 4h3l1.500 4-2 1.500a11 11 0 0 0 5.500 5.500l1.500-2 4 1.500v3a1.500 1.500 0 0 1-1.500 1.500C10.500 19 5 13.500 5 5.500A1.500 1.500 0 0 1 6.500 4z', key: 'M4.500 15.500a3.500 3.500 0 1 0 7 0 3.500 3.500 0 1 0-7 0M10.500 13l8.500-8.500M16 7.500l2.500 2.500M13.500 10l2 2',
+  wifi: 'M4 9.500a12 12 0 0 1 16 0M6.800 12.800a8 8 0 0 1 10.400 0M9.500 16a4 4 0 0 1 5 0M12 19v.200', door: 'M6.500 20.500v-16h11v16M4 20.500h16M14 12.500v.200',
   coupon: 'M4 8.500a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1.500a2 2 0 0 0 0 4v1.500a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V14a2 2 0 0 0 0-4zM9.500 14.500l5-5M9.700 10v.200M14.300 14v.200',
   join: 'M5 19l1-4L16.500 4.500l3 3L9 18zM14.500 6.500l3 3', find: 'M4.500 10.500a6 6 0 1 0 12 0 6 6 0 1 0-12 0M15 15l5 5', heart: 'M12 19.500s-7.500-4.600-7.500-9.900A4 4 0 0 1 12 7.700a4 4 0 0 1 7.500 1.900c0 5.300-7.500 9.900-7.500 9.900z', back: 'M14.500 5.500 8 12l6.500 6.500', copy: 'M9 9h10v11H9zM15 9V4H5v11h4',
   plan: 'M5 6.500h14v13H5zM5 10.500h14M8.500 4v4M15.500 4v4M8.500 14h3M8.500 16.800h6', msg: 'M4.500 6h15v11h-9l-4 3v-3h-2zM8 10h8M8 13h5', me: 'M8.300 8.500a3.700 3.700 0 1 0 7.400 0 3.700 3.700 0 1 0-7.400 0M5 19.500c.600-3.600 3.400-5.500 7-5.500s6.400 1.900 7 5.500',
@@ -375,5 +378,5 @@ function snap() {}
 hook.input.push(t => { if (/^(nB|nR)$/.test(t.id)) DR.set(t.id, t.value); });
 hook.submit.push(f => { if (f.dataset.f !== 'contact') return; const m = $('.msg', f), b = $('button[type=submit]', f); if ($('#nB').value.trim().length < 5) { m.textContent = '請多寫幾個字，至少 5 個字。'; return true; } b.disabled = true; m.textContent = '';
   rpc('jpi_contact', { p_body: $('#nB').value, p_reply: $('#nR').value, p_key: A.me?.key || '' }).then(() => { DR.set('nB'); DR.set('nR'); f.outerHTML = '<div class="none"><b>收到了，謝謝</b><p>有留聯絡方式的話，站長會視情況回覆你。</p><a class="btn" href="#home">回首頁</a></div>'; scrollTo(0, 0); }, e => { m.textContent = e.message; b.disabled = false; }); return true; });
-Object.assign(A, { toList, DR, install, ERR, $, $$, D, TK, ALL, V, V2, K, st, esc, ic, md, wd, gap, plus, today, ended, state, span, T2, load, loadO, save, rpc, pull, net, trips, toast, share, twd, RT, byId, go, redraw, sheet, shut, fit, seg, pager, hook, chip, order, faved, blank, person, cur: () => cur, boot() { route(); addEventListener('hashchange', route); } });
+Object.assign(A, { IC, toList, DR, install, ERR, $, $$, D, TK, ALL, V, V2, K, st, esc, ic, md, wd, gap, plus, today, ended, state, span, T2, load, loadO, save, rpc, pull, net, trips, toast, share, twd, RT, byId, go, redraw, sheet, shut, fit, seg, pager, hook, chip, order, faved, blank, person, cur: () => cur, boot() { route(); addEventListener('hashchange', route); } });
 })();
