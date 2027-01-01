@@ -318,7 +318,7 @@ $('#bar .logo').insertAdjacentHTML('beforebegin', `<button type="button" id="bac
 const upBtn = () => { $('#up').hidden = scrollY < 900; }; let upT = 0; addEventListener('scroll', () => { if (!upT) upT = requestAnimationFrame(() => { upT = 0; upBtn(); }); }, { passive: true });
 $('#tabs').innerHTML = NAV.map(n => link(n, 1)).join(''); $('#topnav').innerHTML = NAV.map(n => link(n)).join('');
 $('#tools').innerHTML = `<a href="#find" aria-label="搜尋">${ic('find')}</a>${V2 ? `<a href="#msg" aria-label="我的訊息">${ic('msg')}<i class="dot" id="mdot" hidden></i></a><a href="#me" aria-label="我的帳號">${ic('me')}<i class="dot" id="mtodo" hidden></i></a>` : ''}`;
-$('#footnav').innerHTML = [['find', '找東西'], ...NAV.slice(1), ['coupon', '優惠券'], ['talk', '大家在聊'], ['join', '登記行程'], ...(V2 ? [['me', '我的帳號']] : []), ['info-emergency', '緊急電話'], ['contact', '聯絡站長'], ['promo', '幫忙推廣'], ['rules', '使用規則'], ['privacy', '隱私說明']].map(n => link(n)).join('') + '<a href="p/">全部情報目錄</a>' + '<button type="button" data-install="1">加到手機桌面</button>';
+$('#footnav').innerHTML = [['find', '找東西'], ...NAV.slice(1), ['coupon', '優惠券'], ['talk', '大家在聊'], ['join', '登記行程'], ...(V2 ? [['me', '我的帳號']] : []), ['info-emergency', '緊急電話'], ['contact', '聯絡站長'], ['promo', '幫忙推廣'], ['rules', '使用規則'], ['privacy', '隱私說明']].map(n => link(n)).join('') + '<a href="card/">刷哪張信用卡</a><a href="p/">全部情報目錄</a>' + '<button type="button" data-install="1">加到手機桌面</button>';
 
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;

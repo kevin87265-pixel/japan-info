@@ -748,13 +748,13 @@ window.CARD_DATA = {
       note: "御璽卡年費 1,800、白金卡 1,500，首年免。",
       r: { tw_general: [{ m: 40 }], ov_store: [{ m: 30, t: "國外實體店" }], ov_online: [{ m: 40 }] } },
     { id: "es_star_t", fam: "es_sx", fname: "星宇聯名卡", tier: "鈦金", bank: "玉山", name: "星宇聯名卡（鈦金卡）", kind: "mile", unit: "星宇哩程", status: "old",
-      note: "國內幾元 1 哩還沒查到。",
-      r: { ov_store: [{ m: 20, t: "國外消費", q: 1 }] } },
+      note: "年費 500。",
+      r: { tw_general: [{ m: 28, t: "國內消費" }], ov_store: [{ m: 20, t: "國外消費" }], ov_online: [{ m: 20, t: "國外消費（網站是否比照，待確認）", q: 1 }] } },
     { id: "es_star_b", fam: "es_sx", fname: "星宇聯名卡", tier: "商務鈦金", bank: "玉山", name: "星宇聯名卡（商務鈦金卡）", kind: "mile", unit: "星宇哩程", status: "old",
-      note: "國內幾元 1 哩還沒查到。",
+      note: "年費 1,200。國內幾元 1 哩還沒查到。",
       r: { ov_store: [{ m: 15, t: "國外消費", q: 1 }] } },
     { id: "es_star_e", fam: "es_sx", fname: "星宇聯名卡", tier: "世界之極", bank: "玉山", name: "星宇聯名卡（世界之極卡）", kind: "mile", unit: "星宇哩程", status: "old",
-      note: "國內幾元 1 哩還沒查到。",
+      note: "邀請制，年費 100,000。國內幾元 1 哩還沒查到。",
       r: { ov_store: [{ m: 10, t: "國外消費", q: 1 }] } }
   ]
 };
