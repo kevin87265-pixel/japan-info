@@ -290,7 +290,7 @@ function route() {
   $$('#tabs a,#topnav a').forEach(a => a.dataset.t === r[1] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const bk = hist.length > 1 && hist[hist.length - 2] === h; if (bk) hist.pop(); else if (hist[hist.length - 1] !== h) hist.push(h);
   document.documentElement.style.setProperty('--barh', barH() + 'px');
-  const bb = $('#back'); bb.hidden = NAV.some(n => n[0] === h); bb.dataset.up = r[1] && r[1] !== h ? r[1] : 'home';
+  const bb = $('#back'); bb.hidden = NAV.some(n => n[0] === h) || ['talk', 'shops', 'wants', 'msg'].includes(h); bb.dataset.up = r[1] && r[1] !== h ? r[1] : 'home';
   after(h);
   scrollTo(0, same || silent || bk ? pos[h] || 0 : 0); silent = 0; upBtn();
 }

@@ -110,14 +110,14 @@ const sel = (a, k, q) => live().filter(c => (!a || c.at[a]) && (!k || c.cat === 
 const pick = () => { const q = s.q.trim(); return sel(cur(), s.cat, !s.area && areaOf(q) ? '' : q); };
 const fb = (k, t, v) => `<button type="button" class="fb${v ? ' on' : ''}" data-cpsh="${k}"><small>${t}</small><b>${esc(v || '全部')}</b>${ic('down')}</button>`;
 const bar = () => fb('area', '地區', cur()) + fb('cat', '類別', s.cat);
-const card = (c, a) => `<article class="cp" id="cp-${c.id}"><header><div><h3>${esc(c.name)}</h3><small>${c.cat}${c.until ? '・用到 ' + c.until.replace(/-0?/g, '/') : ''}</small></div><b class="cpx">${esc(c.max)}</b></header>
+const card = (c, a, open) => `<details class="cp" id="cp-${c.id}"${open ? ' open' : ''}><summary><span><b class="cpn1">${esc(c.name)}</b><small>${c.cat}${a && c.at[a] && c.at[a] !== 1 ? '・' + esc(c.at[a]) : ''}</small></span><b class="cpx">${esc(c.max)}</b>${ic('down')}</summary>
 <ul class="cpt">${c.tiers.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-${a && c.at[a] ? `<p class="cpa">${ic('people')}<span>${esc(a)}：${c.at[a] === 1 ? '這一區有店' : esc(c.at[a])}</span></p>` : `<p class="cpa">${ic('people')}<span>${Object.keys(c.at).join('、')}有店</span></p>`}
 <a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">打開優惠券</a>
-<details class="cpd"><summary>不能折的東西和注意事項</summary><p><b>不能折：</b>${esc(c.no)}</p><ul>${c.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="note">${c.until ? '用到 ' + c.until.replace(/-0?/g, '/') : esc(c.unt)}・${md(c.checked)} 查證・來源 ${esc(c.src)}</p></details></article>`;
+<p class="cpa">${ic('people')}<span>${Object.keys(c.at).join('、')}有店</span></p>
+<div class="cpd"><p><b>不能折：</b>${esc(c.no)}</p><ul>${c.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="note">${c.until ? '用到 ' + c.until.replace(/-0?/g, '/') : esc(c.unt)}・${md(c.checked)} 查證・來源 ${esc(c.src)}</p></div></details>`;
 const list = () => { const l = pick(), a = cur(), q = s.q.trim();
   const nm = !s.area && areaOf(q) ? '' : q, ti = [a, s.cat, nm && '「' + nm + '」'].filter(Boolean).map(esc).join('・');
-  return `${s.msg ? `<p class="warn">${esc(s.msg)}</p>` : ''}<h2 class="area">${ti ? ti + (a && !nm && !s.cat ? '用得到的' : '') : '全部'}<small>${l.length} 張</small></h2>${l.length ? `<div class="cps">${l.map(c => card(c, a)).join('')}</div>` : `<div class="none"><b>這裡還沒有整理到</b><p>換一個地區或類別，或直接看全部。</p><button type="button" class="btn s" data-cpall="1">看全部</button></div>`}`; };
+  return `${s.msg ? `<p class="warn">${esc(s.msg)}</p>` : ''}<h2 class="area">${ti ? ti + (a && !nm && !s.cat ? '用得到的' : '') : '全部'}<small>${l.length} 張</small></h2>${l.length ? `<div class="cps">${l.map(c => card(c, a, l.length <= 2)).join('')}</div>` : `<div class="none"><b>這裡還沒有整理到</b><p>換一個地區或類別，或直接看全部。</p><button type="button" class="btn s" data-cpall="1">看全部</button></div>`}`; };
 V.coupon = () => `<div class="ph"><h1>優惠券</h1><p>結帳前打開給店員看，退稅之外還能再折。都是店家給旅客的，不用錢、不用註冊。</p></div><div class="body cpw">
 <label class="find">${ic('find')}<input type="text" id="cpQ" placeholder="找店家或地名，例：松本清、新宿" aria-label="店家或地名" autocomplete="off" enterkeyhint="search" value="${esc(s.q)}"></label>
 <button type="button" class="btn w cpg" data-cpgeo="1">${ic('people')}用我現在的位置找</button>
