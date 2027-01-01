@@ -3,7 +3,7 @@
 (() => {
 'use strict';
 const A = window.JPA;
-const { $, esc, ic, md, toast, V, redraw, hook } = A;
+const { $, esc, ic, md, toast, V, redraw, hook, sheet } = A;
 const LJ = k => `https://livejapan.com/public/operation/coupon/${k}/zh-tw.html`, FJ = n => `https://www.fun-japan.jp/tw/light-coupons/${n}`;
 const C = [
   { id: 'donki', name: '唐吉訶德', jp: 'ドン・キホーテ', cat: '綜合', max: '再折 5% 或 7%', min: 11000,
@@ -101,12 +101,15 @@ const AR = [
 ];
 const today = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
 const live = () => C.filter(c => !c.until || c.until >= today());
-const s = { q: '', area: '', msg: '' };
+const s = { q: '', area: '', cat: '', msg: '' }, CATS = ['藥妝', '電器', '百貨', '綜合', '免稅店'];
 const low = t => t.trim().toLowerCase();
 const areaOf = q => { const w = low(q); return w ? AR.find(a => a[0] === q.trim() || a[0].includes(w) || w.includes(a[0]) || a[1].toLowerCase().split(' ').some(k => k === w || (w.length > 1 && (k.includes(w) || w.includes(k)))))?.[0] || '' : ''; };
 const hitC = (c, q) => { const w = low(q); return w.length > 0 && [c.name, c.jp, c.cat, c.id].some(t => t.toLowerCase().includes(w)); };
-const pick = () => { const l = live(); if (s.area) return l.filter(c => c.at[s.area]); const q = s.q.trim(); if (!q) return l; const a = areaOf(q); return a ? l.filter(c => c.at[a]) : l.filter(c => hitC(c, q)); };
 const cur = () => s.area || areaOf(s.q);
+const sel = (a, k, q) => live().filter(c => (!a || c.at[a]) && (!k || c.cat === k) && (!q || hitC(c, q)));
+const pick = () => { const q = s.q.trim(); return sel(cur(), s.cat, !s.area && areaOf(q) ? '' : q); };
+const fb = (k, t, v) => `<button type="button" class="fb${v ? ' on' : ''}" data-cpsh="${k}"><small>${t}</small><b>${esc(v || '全部')}</b>${ic('down')}</button>`;
+const bar = () => fb('area', '地區', cur()) + fb('cat', '類別', s.cat);
 const card = (c, a) => `<article class="cp" id="cp-${c.id}"><header><div><h3>${esc(c.name)}</h3><small>${esc(c.jp)}・${c.cat}</small></div><b class="cpx">${esc(c.max)}</b></header>
 <ul class="cpt">${c.tiers.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
 ${a && c.at[a] ? `<p class="cpa">${ic('people')}<span>${esc(a)}：${c.at[a] === 1 ? '這一區有店' : esc(c.at[a])}</span></p>` : `<p class="cpa">${ic('people')}<span>${Object.keys(c.at).join('、')}有店</span></p>`}
@@ -114,18 +117,21 @@ ${a && c.at[a] ? `<p class="cpa">${ic('people')}<span>${esc(a)}：${c.at[a] === 
 <p class="note">${c.until ? '用到 ' + c.until.replace(/-0?/g, '/') : esc(c.unt)}・${md(c.checked)} 查證・來源 ${esc(c.src)}</p>
 <a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">打開優惠券</a></article>`;
 const list = () => { const l = pick(), a = cur(), q = s.q.trim();
-  return `${s.msg ? `<p class="warn">${esc(s.msg)}</p>` : ''}<h2 class="area">${a ? esc(a) + '用得到的' : q ? '「' + esc(q) + '」' : '全部'}<small>${l.length} 張</small></h2>${l.length ? `<div class="cps">${l.map(c => card(c, a)).join('')}</div>` : `<div class="none"><b>這裡還沒有整理到</b><p>換一個地名，或直接看全部。</p><button type="button" class="btn s" data-cpa="">看全部</button></div>`}`; };
+  const nm = !s.area && areaOf(q) ? '' : q, ti = [a, s.cat, nm && '「' + nm + '」'].filter(Boolean).map(esc).join('・');
+  return `${s.msg ? `<p class="warn">${esc(s.msg)}</p>` : ''}<h2 class="area">${ti ? ti + (a && !nm && !s.cat ? '用得到的' : '') : '全部'}<small>${l.length} 張</small></h2>${l.length ? `<div class="cps">${l.map(c => card(c, a)).join('')}</div>` : `<div class="none"><b>這裡還沒有整理到</b><p>換一個地區或類別，或直接看全部。</p><button type="button" class="btn s" data-cpall="1">看全部</button></div>`}`; };
 V.coupon = () => `<div class="ph"><h1>優惠券</h1><p>結帳前打開給店員看，退稅之外還能再折。都是店家給旅客的，不用錢、不用註冊。</p></div><div class="body cpw">
-<h2 class="area">你現在在哪裡</h2>
-<label class="find">${ic('find')}<input type="text" id="cpQ" placeholder="打地名或店名，例：新宿、松本清" aria-label="地名或店名" autocomplete="off" enterkeyhint="search" value="${esc(s.q)}"></label>
+<label class="find">${ic('find')}<input type="text" id="cpQ" placeholder="找店家或地名，例：松本清、新宿" aria-label="店家或地名" autocomplete="off" enterkeyhint="search" value="${esc(s.q)}"></label>
 <button type="button" class="btn w cpg" data-cpgeo="1">${ic('people')}用我現在的位置找</button>
-<div class="cpar">${AR.map(a => `<button type="button" data-cpa="${a[0]}" aria-pressed="${s.area === a[0]}">${a[0]}</button>`).join('')}</div>
+<div class="fbar" id="cpB">${bar()}</div>
 <div id="cpL">${list()}</div>
 <h2 class="area">用之前先知道</h2><ul class="cpn"><li>退稅和優惠券是兩件事。退稅是出境時退消費稅，優惠券是店家另外再折。<a href="#info-taxfree">退稅新制看這裡</a></li><li>一筆只能用一張，不能和其他折扣一起用。</li><li>付錢前就要給店員看，付完不能補。</li><li>只買幾千日圓：Bic Camera、多慶屋滿 5,000 就能折，百貨滿 1,000 到 3,000 就能折。唐吉訶德和藥妝店要滿 1 萬。</li><li>條碼在各家的優惠券頁面上，按「打開優惠券」會連過去。條件以那一頁和店員說的為準。</li><li>你的位置只在你的手機上比對，不會傳給我們。</li></ul></div>`;
-const paintL = () => { const b = $('#cpL'); if (b) b.innerHTML = list(); document.querySelectorAll('.cpar button').forEach(x => x.setAttribute('aria-pressed', x.dataset.cpa === s.area)); };
-hook.input.push(t => { if (t.id === 'cpQ') { s.q = t.value; s.area = ''; s.msg = ''; paintL(); } });
+const paintL = () => { const b = $('#cpL'); if (b) b.innerHTML = list(); const f = $('#cpB'); if (f) f.innerHTML = bar(); };
+hook.input.push(t => { if (t.id === 'cpQ') { s.q = t.value; if (areaOf(s.q)) s.area = ''; s.msg = ''; paintL(); } });
 hook.click.push((d, b) => {
-  if ('cpa' in d) { s.area = s.area === d.cpa ? '' : d.cpa; s.q = ''; s.msg = ''; const i = $('#cpQ'); if (i) i.value = ''; paintL(); return true; }
+  if (d.cpall) { s.area = s.cat = s.q = s.msg = ''; const i = $('#cpQ'); if (i) i.value = ''; paintL(); return true; }
+  if (d.cpsh) { const ar = d.cpsh === 'area', now = ar ? cur() : s.cat, q = !s.area && areaOf(s.q) ? '' : s.q.trim(), n = v => ar ? sel(v, s.cat, q).length : sel(cur(), v, q).length;
+    sheet(ar ? '地區' : '類別', `<div class="ops">${[['', '全部'], ...(ar ? AR.map(a => [a[0], a[0]]) : CATS.map(c => [c, c]))].map(o => `<button type="button" data-cpset="${d.cpsh}" data-v="${o[0]}" aria-pressed="${o[0] === now}"${n(o[0]) ? '' : ' disabled'}><span>${o[1]}</span><small>${n(o[0])} 張</small>${o[0] === now ? ic('check') : ''}</button>`).join('')}</div>`); return true; }
+  if (d.cpset) { if (d.cpset === 'area') { s.area = d.v; if (areaOf(s.q)) { s.q = ''; const i = $('#cpQ'); if (i) i.value = ''; } } else s.cat = d.v; s.msg = ''; $('dialog[open]')?.close(); paintL(); return true; }
   if (d.cpgeo) {
     if (!navigator.geolocation) { toast('這個瀏覽器不能讀位置，請直接點地名'); return true; }
     b.disabled = true;
@@ -138,6 +144,6 @@ hook.click.push((d, b) => {
 /* 給全站搜尋用：打地名或店名，先跳出用得到的優惠券 */
 window.JPCP = q => { const w = q.trim(); if (!w) return ''; const a = areaOf(w), l = live().filter(c => a ? c.at[a] : hitC(c, w)); if (!l.length) return '';
   return `<a class="cph" href="#coupon" data-cpgo="${esc(a || w)}" data-cpk="${a ? 'a' : 'q'}">${ic('coupon')}<span><b>${a ? esc(a) + '用得到的優惠券' : '優惠券'} ${l.length} 張</b><small>${l.slice(0, 3).map(c => c.name).join('、')}${l.length > 3 ? '…' : ''}</small></span></a>`; };
-document.addEventListener('click', e => { const t = e.target.closest('[data-cpgo]'); if (!t) return; if (t.dataset.cpk === 'a') { s.area = t.dataset.cpgo; s.q = ''; } else { s.q = t.dataset.cpgo; s.area = ''; } s.msg = ''; }, true);
+document.addEventListener('click', e => { const t = e.target.closest('[data-cpgo]'); if (!t) return; if (t.dataset.cpk === 'a') { s.area = t.dataset.cpgo; s.q = ''; } else { s.q = t.dataset.cpgo; s.area = ''; } s.cat = ''; s.msg = ''; }, true);
 A.couponN = () => live().length;
 })();
