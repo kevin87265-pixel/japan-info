@@ -1,0 +1,448 @@
+/* 刷哪張 — 資料檔（第 2 版格式）。每月更新只改這個檔。
+   每張卡 r[情境代號] = 一串「回饋項目」，網頁會把使用者「拿得到的項目」加起來。
+   一個項目的欄位：
+     p    = 這一項給幾 %（現金或點數）
+     m    = 這一項是每幾元給 1 哩（哩程卡用；多項會相加，例如兩個 m:18 等於 9 元 1 哩）
+     need = 要符合什麼才算進去。寫這張卡 opts 裡的代號（使用者自己勾「我有」），
+            或寫 "bday"（使用者設定的生日月等於這個月）。可以是一個字串或陣列（全部都要符合）
+     sw   = 要先切到哪個方案（只提醒，不擋計算）
+     cap  = 這一項最多算到刷多少元（台幣）；超過的部分這一項不給
+     t    = 一句白話說明；u = 期限；q: 1 = 還沒查到當年度正式公告（畫面標「待確認」）
+   卡片欄位：opts = 使用者可以勾的個人狀態 {代號: 白話說明}；status: "old" = 整張卡還是去年的資料。
+   scenarios：fb = 這張卡沒有這個情境時，改看哪個情境；os: 1 = 國外交易（會另收 1.5% 手續費）。
+   merchants：打字搜尋用。m = 店名關鍵字（小寫），k = 輔助字（日本、官網…），sc = 對到哪個情境，tip = 提醒。 */
+window.CARD_DATA = {
+  updated: "2027/01/02",
+  nextCheck: "2027/02/02",
+  feePct: 1.5,
+  changes: [
+    "國泰 CUBE 卡：7-11 改切「台塑家」、全聯改切「全支付」才有 2%；Booking、Airbnb、淘寶今年沒有加碼了。",
+    "國泰 CUBE 卡：3/1 起每月可以拿加碼的額度變少（信用額度再加 20 萬，原本是加 50 萬）。",
+    "富邦 J 卡：日本、韓國、泰國 3% 不限額，確定延到 2027 年底；再加 3% 的登錄活動先到 3/31。",
+    "台新 Richart 卡：七個方案延到 2027 年底，國外最高 3.3% 不變。",
+    "中信 LINE Pay 卡：國外店裡刷 2.8% 延到 2027 年底；登錄加碼先到 3/31。",
+    "玉山星宇卡：2027 的規則銀行還沒公告，這裡先放 2026 的數字。",
+    "這次新增 25 張卡（滙豐、凱基、陽信、星展、樂天、遠東、華南、合庫、兆豐等），目前共 48 張，還會繼續補。",
+    "中信中油卡、秀泰卡：還沒查到 2027 的公告，先放 2026 的資料。"
+  ],
+  scenarios: [
+    { id: "jp_store", g: "日本", name: "日本店裡刷卡", os: 1, fb: "ov_store" },
+    { id: "jp_online", g: "日本", name: "日本的網站", os: 1, fb: "ov_online" },
+    { id: "jp_park", g: "日本", name: "迪士尼、環球影城", os: 1, fb: "jp_store" },
+    { id: "jp_suica", g: "日本", name: "手機儲值西瓜卡", os: 1 },
+    { id: "kt_store", g: "出國", name: "韓國、泰國店裡刷卡", os: 1, fb: "ov_store" },
+    { id: "ov_store", g: "出國", name: "其他國家店裡刷卡", os: 1, fb: "tw_general" },
+    { id: "ov_online", g: "出國", name: "其他國家的網站", os: 1, fb: "tw_general" },
+    { id: "flight", g: "出國", name: "買機票", fb: "tw_general" },
+    { id: "hotel", g: "出國", name: "訂房網訂住宿", fb: "tw_general" },
+    { id: "tw_general", g: "台灣", name: "一般刷卡" },
+    { id: "tw_online", g: "台灣", name: "蝦皮、momo 網購", fb: "tw_general" },
+    { id: "tw_food", g: "台灣", name: "餐廳、外送", fb: "tw_general" },
+    { id: "tw_dept", g: "台灣", name: "百貨公司", fb: "tw_general" },
+    { id: "tw_cvs", g: "台灣", name: "超商", fb: "tw_general" },
+    { id: "tw_px", g: "台灣", name: "全聯", fb: "tw_general" },
+    { id: "costco", g: "台灣", name: "好市多", tip: "好市多店內刷卡只收富邦 Costco 聯名卡，其他卡不能刷。" },
+    { id: "gas", g: "台灣", name: "中油加油", fb: "tw_general" },
+    { id: "sub", g: "台灣", name: "AI、影音訂閱", fb: "tw_general" },
+    { id: "linepay", g: "台灣", name: "用 LINE Pay 付", fb: "tw_general" },
+    { id: "hsr", g: "台灣", name: "高鐵", fb: "tw_general" }
+  ],
+  merchants: [
+    { n: "日本 Apple 官網", m: ["apple", "蘋果"], k: ["日本", "官網", "網站", "線上", "網購"], sc: "jp_online", tip: "官網結帳不算店裡刷卡，所以店裡才有的加倍、加碼都拿不到。官網不一定收台灣發的卡（JCB 常刷不過），刷不過可以換 Visa 或萬事達，或改到日本直營店現場刷。", q: 1 },
+    { n: "日本 Apple 直營店（現場）", m: ["apple", "蘋果"], k: ["日本", "直營店", "門市", "現場", "店裡"], sc: "jp_store" },
+    { n: "台灣 Apple 官網、直營店", m: ["apple", "蘋果"], k: ["台灣", "官網", "直營店"], sc: "tw_general", tip: "選分期 0 利率的話，多數銀行就不給回饋了。" },
+    { n: "日本亞馬遜", m: ["amazon", "亞馬遜"], k: ["日本", "網站"], sc: "jp_online" },
+    { n: "日本樂天市場", m: ["樂天", "rakuten"], k: ["日本", "網站"], sc: "jp_online" },
+    { n: "ZOZOTOWN", m: ["zozo"], k: ["日本", "網站"], sc: "jp_online" },
+    { n: "Mercari、日本雅虎拍賣", m: ["mercari", "煤爐", "雅虎", "yahoo"], k: ["日本", "網站"], sc: "jp_online" },
+    { n: "日本迪士尼官網、App 買票或點餐", m: ["迪士尼", "disney"], k: ["官網", "app", "網站", "線上", "買票", "門票"], sc: "jp_online", tip: "在官網或 App 付款算網路交易；銀行有時不認成樂園，加碼不一定有。", q: 1 },
+    { n: "東京迪士尼（園區現場）", m: ["迪士尼", "disney"], k: ["日本", "東京", "現場", "園區", "樂園"], sc: "jp_park" },
+    { n: "大阪環球影城（現場）", m: ["環球", "usj"], k: ["日本", "大阪", "現場"], sc: "jp_park" },
+    { n: "日本藥妝店（松本清、大國、SUNDRUG）", m: ["藥妝", "松本清", "大國", "sundrug", "鶴羽", "cosmos"], k: ["日本"], sc: "jp_store" },
+    { n: "唐吉訶德", m: ["唐吉", "驚安", "donki", "don quijote"], k: ["日本"], sc: "jp_store" },
+    { n: "Bic Camera、Yodobashi、電器行", m: ["bic", "yodobashi", "友都八喜", "電器"], k: ["日本"], sc: "jp_store" },
+    { n: "UNIQLO、GU（日本門市）", m: ["uniqlo", "gu", "優衣庫"], k: ["日本", "門市"], sc: "jp_store" },
+    { n: "日本百貨、Outlet", m: ["百貨", "outlet", "大丸", "高島屋", "伊勢丹", "阪急", "parco", "lumine"], k: ["日本"], sc: "jp_store" },
+    { n: "日本超商、超市", m: ["lawson", "羅森", "超市", "aeon", "永旺", "maruetsu"], k: ["日本"], sc: "jp_store" },
+    { n: "日本餐廳", m: ["燒肉", "拉麵", "壽司", "居酒屋"], k: ["日本", "餐廳"], sc: "jp_store" },
+    { n: "日本機場免稅店", m: ["免稅", "ana festa", "anafesta", "羽田", "成田", "關西機場"], k: ["日本", "機場"], sc: "jp_store" },
+    { n: "西瓜卡、PASMO、ICOCA 儲值", m: ["西瓜卡", "suica", "pasmo", "icoca", "交通卡"], k: ["儲值", "日本"], sc: "jp_suica" },
+    { n: "PayPay 掃碼", m: ["paypay"], k: ["日本"], sc: "jp_store", tip: "用台灣的全支付、街口掃 PayPay 不收 1.5% 手續費，常比直接刷卡划算；這頁只排信用卡。" },
+    { n: "韓國店裡刷卡", m: ["韓國", "首爾", "釜山"], k: [], sc: "kt_store" },
+    { n: "泰國店裡刷卡", m: ["泰國", "曼谷"], k: [], sc: "kt_store" },
+    { n: "中國大陸掃碼（支付寶、微信）", m: ["支付寶", "微信", "大陸", "中國", "上海"], k: ["掃碼"], sc: "ov_online", tip: "掃碼不算店裡面對面刷卡，國外加倍通常拿不到。" },
+    { n: "淘寶", m: ["淘寶", "taobao"], k: [], sc: "ov_online" },
+    { n: "華航、長榮、星宇官網買機票", m: ["機票", "華航", "長榮", "星宇", "航空"], k: ["官網"], sc: "flight" },
+    { n: "Trip.com、Agoda、Klook、KKday", m: ["trip", "agoda", "klook", "kkday", "訂房"], k: [], sc: "hotel" },
+    { n: "Booking.com、Airbnb", m: ["booking", "airbnb"], k: [], sc: "hotel", tip: "國泰 CUBE 卡今年在 Booking、Airbnb 沒有加碼了。" },
+    { n: "蝦皮、momo、PChome、酷澎", m: ["蝦皮", "momo", "pchome", "酷澎", "coupang"], k: [], sc: "tw_online" },
+    { n: "餐廳、Uber Eats、foodpanda", m: ["餐廳", "uber eats", "ubereats", "foodpanda", "熊貓", "外送", "麥當勞"], k: ["台灣"], sc: "tw_food" },
+    { n: "新光三越、SOGO、遠百等百貨", m: ["新光三越", "sogo", "遠百", "微風", "101", "漢神"], k: ["台灣"], sc: "tw_dept" },
+    { n: "7-11、全家、萊爾富", m: ["7-11", "711", "全家", "萊爾富", "超商"], k: ["台灣"], sc: "tw_cvs" },
+    { n: "全聯", m: ["全聯", "px"], k: [], sc: "tw_px" },
+    { n: "好市多", m: ["好市多", "costco"], k: [], sc: "costco" },
+    { n: "中油加油", m: ["加油", "中油"], k: [], sc: "gas" },
+    { n: "ChatGPT、Claude、Netflix、YouTube 等訂閱", m: ["chatgpt", "claude", "gemini", "netflix", "youtube", "spotify", "disney+", "訂閱"], k: [], sc: "sub" },
+    { n: "LINE Pay 付款", m: ["line pay", "linepay"], k: [], sc: "linepay" },
+    { n: "高鐵", m: ["高鐵"], k: [], sc: "hsr" },
+    { n: "日本的網站（其他）", m: [], k: ["日本", "官網", "網站", "網購", "線上"], need: ["日本"], sc: "jp_online" },
+    { n: "日本店裡刷卡（其他）", m: [], k: ["日本", "東京", "大阪", "沖繩", "京都", "北海道", "福岡"], sc: "jp_store" },
+    { n: "其他國家的網站", m: [], k: ["國外", "海外", "美國", "歐洲", "官網", "網站"], need: ["國外", "海外", "美國", "歐洲"], sc: "ov_online" },
+    { n: "其他國家店裡刷卡", m: [], k: ["國外", "海外", "美國", "歐洲", "香港", "新加坡"], sc: "ov_store" }
+  ],
+  cards: [
+    { id: "cube", bank: "國泰世華", name: "CUBE 卡", kind: "pts", unit: "小樹點",
+      opts: { lv2: "我用 CUBE App 繳卡費，或有設國泰帳戶自動扣繳" },
+      note: "每天只能選一個方案，刷之前先在 CUBE App 切好；沒切到對的方案只有 0.3%。",
+      r: {
+        tw_general: [{ p: 0.3, t: "沒有對應方案時的回饋" }],
+        ov_store: [{ p: 2, sw: "趣旅行", u: "2027/6/30" }, { p: 1, need: "lv2" }],
+        ov_online: [{ p: 0.3, t: "國外網站不在加碼名單裡", q: 1 }],
+        jp_park: [{ p: 2, sw: "趣旅行", u: "2027/6/30" }, { p: 1, need: "lv2" }, { p: 7, need: "bday", t: "生日當月改切「慶生月」，日本樂園 10%", q: 1 }],
+        jp_suica: [{ p: 2, sw: "趣旅行", t: "用 Apple 錢包儲值", u: "2027/6/30" }, { p: 1, need: "lv2" }],
+        flight: [{ p: 2, sw: "趣旅行", t: "限指定航空公司的官網或 App", u: "2027/6/30" }, { p: 1, need: "lv2" }],
+        hotel: [{ p: 2, sw: "趣旅行", t: "Agoda、Trip.com、Klook、KKday 有；Booking、Airbnb 沒有", u: "2027/6/30" }, { p: 1, need: "lv2" }],
+        tw_online: [{ p: 2, sw: "玩數位", t: "蝦皮、momo、PChome、酷澎", u: "2027/6/30" }, { p: 1, need: "lv2" }],
+        tw_food: [{ p: 2, sw: "樂饗購", t: "餐券不算", u: "2027/6/30" }, { p: 1, need: "lv2" }],
+        tw_dept: [{ p: 2, sw: "樂饗購", t: "限指定百貨，店中櫃不算", u: "2027/6/30" }, { p: 1, need: "lv2" }],
+        tw_cvs: [{ p: 2, sw: "台塑家", t: "7-11、全家、萊爾富", u: "2027/6/30" }],
+        tw_px: [{ p: 2, sw: "全支付", t: "要用全支付或 PX Pay 綁卡付，直接刷卡沒有", u: "2027/6/30" }],
+        gas: [{ p: 2, sw: "集精選", t: "限中油直營站", u: "2027/6/30" }],
+        sub: [{ p: 2, sw: "玩數位", t: "ChatGPT、Claude、Gemini、Netflix、YouTube 等", u: "2027/6/30" }, { p: 1, need: "lv2" }],
+        hsr: [{ p: 2, sw: "趣旅行", u: "2027/6/30" }, { p: 1, need: "lv2" }]
+      } },
+    { id: "ci_dz", bank: "中國信託", name: "華航聯名卡（鼎尊）", kind: "mile", unit: "華航哩程",
+      note: "年費 22,000。稅、罰單、管理費、電信費、分期都不給哩程。",
+      r: {
+        tw_general: [{ m: 18, t: "基本哩程" }],
+        ov_store: [{ m: 18, t: "基本哩程" }, { m: 18, t: "國外店裡面對面刷，加一倍" }, { m: 18, need: "bday", t: "生日當月在國外店裡刷，再加一倍" }],
+        ov_online: [{ m: 18, t: "網路交易、掃碼都不加倍，只有基本哩程" }],
+        jp_suica: [{ p: 0, t: "儲值類不給哩程", q: 1 }],
+        flight: [{ m: 18, t: "基本哩程" }, { m: 18, t: "限華航、華信官網買票，加一倍" }],
+        hotel: [{ m: 18, t: "基本哩程" }, { m: 18, t: "Agoda、Trip.com、Booking、Airbnb 等訂房平台，加一倍" }],
+        tw_cvs: [{ p: 0, t: "四大超商不給哩程" }],
+        tw_px: [{ p: 0, t: "全聯不給哩程" }]
+      } },
+    { id: "ci_cc", bank: "中國信託", name: "華航聯名卡（璀璨）", kind: "mile", unit: "華航哩程",
+      note: "年費 8,000。稅、罰單、管理費、電信費、分期都不給哩程。",
+      r: {
+        tw_general: [{ m: 20, t: "基本哩程" }],
+        ov_store: [{ m: 20, t: "基本哩程" }, { m: 20, t: "國外店裡面對面刷，加一倍" }, { m: 20, need: "bday", t: "生日當月在國外店裡刷，再加一倍" }],
+        ov_online: [{ m: 20, t: "網路交易、掃碼都不加倍，只有基本哩程" }],
+        jp_suica: [{ p: 0, t: "儲值類不給哩程", q: 1 }],
+        flight: [{ m: 20, t: "基本哩程" }, { m: 20, t: "限華航、華信官網買票，加一倍" }],
+        hotel: [{ m: 20, t: "基本哩程" }, { m: 20, t: "Agoda、Trip.com、Booking、Airbnb 等訂房平台，加一倍" }],
+        tw_cvs: [{ p: 0, t: "四大超商不給哩程" }],
+        tw_px: [{ p: 0, t: "全聯不給哩程" }]
+      } },
+    { id: "ci_sw", bank: "中國信託", name: "華航聯名卡（商務御璽）", kind: "mile", unit: "華航哩程",
+      note: "稅、罰單、管理費、電信費、分期都不給哩程。",
+      r: {
+        tw_general: [{ m: 30, t: "基本哩程" }],
+        ov_store: [{ m: 30, t: "基本哩程" }, { m: 30, t: "國外店裡面對面刷，加一倍" }, { m: 30, need: "bday", t: "生日當月在國外店裡刷，再加一倍" }],
+        ov_online: [{ m: 30, t: "網路交易、掃碼都不加倍，只有基本哩程" }],
+        jp_suica: [{ p: 0, t: "儲值類不給哩程", q: 1 }],
+        flight: [{ m: 30, t: "基本哩程" }, { m: 30, t: "限華航、華信官網買票，加一倍" }],
+        tw_cvs: [{ p: 0, t: "四大超商不給哩程" }],
+        tw_px: [{ p: 0, t: "全聯不給哩程" }]
+      } },
+    { id: "ci_line", bank: "中國信託", name: "LINE Pay 卡", kind: "pts", unit: "LINE 點數",
+      opts: { reg: "這一季我有搶到「海外實體加碼」登錄" },
+      r: {
+        tw_general: [{ p: 1, t: "基本回饋" }],
+        ov_store: [{ p: 1, t: "基本回饋" }, { p: 1.8, t: "國外店裡面對面刷", u: "2027/12/31" }, { p: 2.2, need: "reg", cap: 20454, t: "要搶登錄；每季最多 450 點", u: "2027/3/31" }],
+        ov_online: [{ p: 1, t: "國外網站只有基本回饋" }],
+        linepay: [{ p: 1, t: "基本回饋；指定店家另有活動" }]
+      } },
+    { id: "ci_cpc", bank: "中國信託", name: "中油聯名卡", kind: "pts", unit: "紅利點數", status: "old",
+      opts: { pre: "我會先在中油 Pay 儲值再加油（週一儲值滿 3,000）" },
+      note: "這張只適合加油。拿去國外或一般消費，回饋很少。",
+      r: {
+        tw_general: [{ p: 0.3, t: "一般消費的紅利很少", q: 1 }],
+        gas: [{ p: 0.8, t: "用中油 Pay 加油的紅利", q: 1 }, { p: 2, t: "中油會員點數", q: 1 }, { p: 4, need: "pre", cap: 10000, t: "先儲值的回饋", q: 1 }]
+      } },
+    { id: "ci_show", bank: "中國信託", name: "秀泰聯名卡", kind: "pts", unit: "紅利點數", status: "old",
+      note: "這張是看電影用的：秀泰影城現場買票平日 6 折、假日 8 折。刷卡回饋很少，這裡不排名。",
+      r: {} },
+    { id: "ci_uni", bank: "中國信託", name: "uniopen 聯名卡", kind: "pts", unit: "點數",
+      r: {
+        ov_store: [{ p: 3, t: "國外店裡刷，不用登錄", u: "2027/6/30" }, { p: 3, cap: 13333, t: "加碼每月最多 400 點", u: "2027/6/30" }],
+        ov_online: [{ p: 2, u: "2027/6/30" }]
+      } },
+    { id: "fb_costco", bank: "台北富邦", name: "Costco 聯名卡", kind: "pts", unit: "好多金",
+      opts: { reg: "這個月 1 日我有登錄「海外旅遊加碼」" },
+      note: "回饋是好多金，只能在好市多折抵。",
+      r: {
+        costco: [{ p: 2, t: "店內 2%；線上購物是 3%", u: "2027/12/31" }],
+        tw_general: [{ p: 1, t: "好市多以外的一般消費" }],
+        tw_cvs: [{ p: 0, t: "超商不給回饋" }],
+        tw_px: [{ p: 0, t: "全聯不給回饋" }],
+        ov_store: [{ p: 1, t: "基本回饋" }, { p: 4, need: "reg", cap: 15000, t: "每月 1 日要登錄；加碼每月最多 600 元", u: "2027/6/30" }],
+        ov_online: [{ p: 1, t: "國外網站只有基本回饋" }],
+        flight: [{ p: 1, t: "基本回饋" }, { p: 2, need: "reg", cap: 30000, t: "指定航空公司；和國外加碼共用每月 600 元", q: 1 }],
+        hotel: [{ p: 1, t: "基本回饋" }, { p: 2, need: "reg", cap: 30000, t: "指定訂房網；和國外加碼共用每月 600 元", q: 1 }]
+      } },
+    { id: "fb_j", bank: "台北富邦", name: "J 卡", kind: "cash", unit: "現金或 LINE 點數",
+      opts: { auto: "我有設富邦帳戶自動扣繳和電子帳單", reg: "這一季我有搶到「日韓泰加碼」登錄", regs: "我有登錄「交通卡加碼」" },
+      r: {
+        tw_general: [{ p: 0.5, t: "基本回饋" }, { p: 0.5, need: "auto" }],
+        jp_store: [{ p: 0.5, t: "基本回饋" }, { p: 2.5, need: "auto", u: "2027/12/31" }, { p: 3, need: "reg", cap: 33333, t: "要搶登錄、單筆滿 1,000 元；每季最多 1,000 元", u: "2027/3/31" }],
+        jp_online: [{ p: 0.5, t: "基本回饋" }, { p: 2.5, need: "auto", t: "日本網站也算", u: "2027/12/31" }],
+        kt_store: [{ p: 0.5, t: "基本回饋" }, { p: 2.5, need: "auto", u: "2027/12/31" }, { p: 3, need: "reg", cap: 33333, t: "要搶登錄、單筆滿 1,000 元；每季最多 1,000 元", u: "2027/3/31" }],
+        jp_suica: [{ p: 0.5, t: "基本回饋" }, { p: 2.5, need: "auto" }, { p: 7, need: "regs", cap: 2857, t: "用 Apple Pay 儲值單筆滿 2,000 元；每季最多 200 元", u: "2027/3/31" }],
+        ov_store: [{ p: 0.5, t: "基本回饋" }, { p: 0.5, need: "auto" }],
+        ov_online: [{ p: 0.5, t: "基本回饋" }, { p: 0.5, need: "auto" }]
+      } },
+    { id: "es_star", bank: "玉山", name: "星宇聯名卡（世界卡）", kind: "mile", unit: "星宇哩程", status: "old",
+      opts: { reg: "我有登錄「生日月加倍」" },
+      note: "年費 6,000。2027 的規則還沒公告，先放 2026 的。",
+      r: {
+        tw_general: [{ m: 20, t: "國內消費" }],
+        ov_store: [{ m: 10, t: "國外消費" }, { m: 10, need: ["bday", "reg"], t: "生日當月在國外店裡刷，要先登錄" }],
+        ov_online: [{ m: 10, t: "國外消費（網站是否比照，待確認）", q: 1 }],
+        flight: [{ m: 20, t: "基本哩程" }, { m: 20, t: "限星宇官網或 App 買票，加一倍" }]
+      } },
+    { id: "es_kuma", bank: "玉山", name: "熊本熊卡", kind: "cash", unit: "現金",
+      opts: { reg: "我今年有登錄「指定商店加碼」" },
+      r: {
+        jp_store: [{ p: 2.5, t: "日本一般消費", u: "2027/6/30" }, { p: 6, need: "reg", cap: 6666, t: "限指定商店；每期最多 400 元", u: "2027/3/31" }],
+        jp_online: [{ p: 2.5, q: 1 }],
+        jp_suica: [{ p: 2.5 }, { p: 6, need: "reg", cap: 6666, t: "交通卡儲值算指定通路；每期最多 400 元", q: 1 }]
+      } },
+    { id: "es_uni", bank: "玉山", name: "Unicard", kind: "pts", unit: "玉山點數",
+      opts: { auto: "我有設電子帳單和玉山帳戶自動扣繳", any: "我選「任意選」，而且有把日本選進去" },
+      r: {
+        tw_general: [{ p: 0.3, t: "基本回饋" }, { p: 0.7, need: "auto" }],
+        jp_store: [{ p: 0.3, t: "基本回饋" }, { p: 0.7, need: "auto" }, { p: 2.5, need: "any", cap: 40000, t: "加碼每月最多 1,000 點", u: "2027/6/30" }]
+      } },
+    { id: "es_ubear", bank: "玉山", name: "U Bear 卡", kind: "cash", unit: "現金",
+      opts: { auto: "我有設電子帳單和玉山帳戶自動扣繳" },
+      r: {
+        tw_general: [{ p: 1, t: "基本回饋" }],
+        tw_online: [{ p: 1, t: "基本回饋" }, { p: 1.5, cap: 7500, t: "網購加碼；每期最多刷 7,500", u: "2027/2/28" }, { p: 0.5, need: "auto", cap: 7500 }],
+        linepay: [{ p: 1, t: "基本回饋" }, { p: 1.5, cap: 7500, t: "行動支付加碼；和網購共用上限", u: "2027/2/28" }, { p: 0.5, need: "auto", cap: 7500 }],
+        sub: [{ p: 10, cap: 1000, t: "Netflix、ChatGPT、Gemini 等，要直接在原平台綁卡；每期最多 100 元", u: "2027/2/28" }]
+      } },
+    { id: "ub_jihe", bank: "聯邦", name: "吉鶴卡", kind: "cash", unit: "現金",
+      opts: { auto: "我有設聯邦帳戶自動扣繳並登錄", reg: "我有登錄「行動支付加碼」" },
+      r: {
+        tw_general: [{ p: 1 }, { p: 1, need: "auto", u: "2027/6/30" }],
+        jp_store: [{ p: 2.5, t: "日幣消費", u: "2027/6/30" }, { p: 1, need: "auto" }, { p: 2.5, need: "reg", cap: 24000, t: "用 Apple Pay 或 Google Pay 感應；每月最多 600 元" }],
+        jp_online: [{ p: 2.5, t: "日幣消費，網站也算", u: "2027/6/30" }],
+        ov_store: [{ p: 1, q: 1 }],
+        ov_online: [{ p: 1, q: 1 }]
+      } },
+    { id: "ub_lai", bank: "聯邦", name: "賴點卡", kind: "pts", unit: "LINE 點數",
+      opts: { eb: "我有辦電子帳單並綁 LINE Pay" },
+      r: {
+        ov_store: [{ p: 3, need: "eb" }],
+        ov_online: [{ p: 3, need: "eb" }]
+      } },
+    { id: "ub_lb", bank: "聯邦", name: "LINE Bank 聯名卡", kind: "cash", unit: "現金",
+      r: {
+        ov_store: [{ p: 2.5, u: "2027/7/31" }],
+        tw_online: [{ p: 1, q: 1 }, { p: 3, cap: 10000, t: "指定網購通路；每月最多 300 元", u: "2027/7/31", q: 1 }]
+      } },
+    { id: "ts_rich", bank: "台新", name: "Richart 卡", kind: "pts", unit: "台新點數",
+      opts: { auto: "我有設台新帳戶自動扣繳" },
+      note: "每天只能選一個方案，刷之前先在 App 切好。",
+      r: {
+        tw_general: [{ p: 0.3 }],
+        ov_store: [{ p: 1.3, sw: "玩旅刷", u: "2027/12/31" }, { p: 2, need: "auto" }],
+        ov_online: [{ p: 1.3, sw: "玩旅刷", t: "國外網站也算", u: "2027/12/31" }, { p: 2, need: "auto" }],
+        jp_suica: [{ p: 1.3, sw: "玩旅刷", t: "用 Apple 錢包儲值", u: "2027/12/31" }, { p: 2, need: "auto" }],
+        flight: [{ p: 1.3, sw: "玩旅刷", q: 1 }, { p: 2, need: "auto", q: 1 }],
+        hotel: [{ p: 1.3, sw: "玩旅刷", q: 1 }, { p: 2, need: "auto", q: 1 }],
+        tw_online: [{ p: 1.3, sw: "數趣刷", u: "2027/12/31" }, { p: 2, need: "auto" }],
+        tw_food: [{ p: 1.3, sw: "好饗刷", u: "2027/12/31" }, { p: 2, need: "auto" }],
+        tw_cvs: [{ p: 1.3, sw: "Pay 著刷", t: "用台新 Pay 付（7-11、全家）", u: "2027/12/31" }, { p: 2.5, need: "auto" }],
+        linepay: [{ p: 1.3, sw: "Pay 著刷", u: "2027/12/31" }, { p: 1, need: "auto" }],
+        gas: [{ p: 1.3, sw: "天天刷", t: "限中油直營站、全國加油站", u: "2027/12/31" }, { p: 2, need: "auto" }]
+      } },
+    { id: "sp_jcb", bank: "永豐", name: "現金回饋 JCB 卡", kind: "cash", unit: "現金",
+      opts: { auto: "我有設永豐帳戶自動扣繳（或當期刷滿 3,000）" },
+      r: {
+        jp_store: [{ p: 2, u: "2027/6/30" }, { p: 3, need: "auto", cap: 10000, t: "每期最多 300 元" }],
+        jp_online: [{ p: 2, t: "日本網站也算", u: "2027/6/30" }, { p: 3, need: "auto", cap: 10000, t: "每期最多 300 元" }],
+        tw_online: [{ p: 4, need: "auto", cap: 10000, t: "限特選網購通路", u: "2027/6/30", q: 1 }]
+      } },
+    { id: "sp_dual", bank: "永豐", name: "幣倍卡", kind: "cash", unit: "現金",
+      opts: { vip: "我是大戶或資產 10 萬以上，並設永豐自動扣繳和電子帳單" },
+      r: {
+        ov_store: [{ p: 2, u: "2027/6/30" }, { p: 4, need: "vip", cap: 20000, t: "加碼每期大約刷 2 萬" }],
+        ov_online: [{ p: 2, u: "2027/6/30" }]
+      } },
+    { id: "sp_dawho", bank: "永豐", name: "大戶卡", kind: "cash", unit: "現金",
+      opts: { auto: "我有設大戶帳戶自動扣繳和電子帳單", vip: "我是大戶等級（平均資產 30 萬）" },
+      r: {
+        tw_general: [{ p: 1, need: "auto", u: "2027/6/30" }, { p: 2.5, need: ["auto", "vip"], cap: 16000, t: "加碼每期最多 400 元" }],
+        ov_store: [{ p: 2, need: "auto", u: "2027/6/30" }, { p: 2.5, need: ["auto", "vip"], cap: 16000, t: "加碼每期最多 400 元" }],
+        ov_online: [{ p: 2, need: "auto", u: "2027/6/30" }, { p: 2.5, need: ["auto", "vip"], cap: 16000, t: "加碼每期最多 400 元" }]
+      } },
+    { id: "hsbc_cash", bank: "滙豐", name: "現金回饋御璽卡", kind: "cash", unit: "現金",
+      note: "不用登錄、不用切方案。",
+      r: {
+        tw_general: [{ p: 1.22, u: "2027/3/31" }],
+        ov_store: [{ p: 2.22, t: "歐盟和英國的實體店除外", u: "2027/3/31" }],
+        ov_online: [{ p: 2.22, u: "2027/3/31" }]
+      } },
+    { id: "dbs_eco", bank: "星展", name: "eco 永續卡", kind: "pts", unit: "現金積點",
+      r: {
+        tw_general: [{ p: 1 }],
+        ov_store: [{ p: 1 }, { p: 4, cap: 15000, t: "日本、韓國、泰國、新加坡、美洲、歐洲店裡刷，不用登錄；加碼每期大約刷 1.5 萬", u: "2027/12/31" }]
+      } },
+    { id: "kgi_eslite", bank: "凱基", name: "誠品聯名卡", kind: "cash", unit: "現金點",
+      opts: { auto: "我有設凱基帳戶自動扣繳" },
+      r: {
+        tw_general: [{ p: 2.3, need: "auto", cap: 20000, t: "每期最多刷 2 萬", u: "2027/6/30" }],
+        ov_store: [{ p: 2.3, need: "auto", cap: 20000, t: "每期最多刷 2 萬", u: "2027/6/30" }],
+        ov_online: [{ p: 2.3, need: "auto", cap: 20000, t: "每期最多刷 2 萬", u: "2027/6/30" }]
+      } },
+    { id: "kgi_buy", bank: "凱基", name: "魔 BUY 卡", kind: "cash", unit: "現金點",
+      opts: { reg: "這個月我有登錄，而且行動支付會刷滿 3,000" },
+      r: {
+        tw_general: [{ p: 0.7 }],
+        linepay: [{ p: 0.7 }, { p: 3.3, need: "reg", cap: 9090, t: "每月要登錄、行動支付滿 3,000；每月最多 300 點", q: 1 }]
+      } },
+    { id: "hsbc_live", bank: "滙豐", name: "Live+ 現金回饋卡", kind: "cash", unit: "現金積點",
+      opts: { auto: "我有設滙豐帳戶自動扣繳" },
+      note: "加碼看商店類別，用 LINE Pay、街口付可能不算，直接刷實體卡比較保險。",
+      r: {
+        tw_general: [{ p: 0.88 }],
+        tw_food: [{ p: 0.88 }, { p: 3, cap: 29600, t: "餐飲、購物、娛樂合計每期最多 888 點", u: "2027/3/31" }, { p: 1, need: "auto", cap: 20000 }],
+        tw_dept: [{ p: 0.88 }, { p: 3, cap: 29600, t: "餐飲、購物、娛樂合計每期最多 888 點", u: "2027/3/31" }, { p: 1, need: "auto", cap: 20000 }],
+        ov_store: [{ p: 0.88, t: "日本等地餐廳另有加碼" }]
+      } },
+    { id: "hsbc_travel", bank: "滙豐", name: "旅人無限卡", kind: "mile", unit: "旅人積分（可 1:1 換多家航空哩程）",
+      r: {
+        tw_general: [{ m: 18 }],
+        ov_store: [{ m: 10 }],
+        ov_online: [{ m: 10, q: 1 }]
+      } },
+    { id: "hsbc_diamond", bank: "滙豐", name: "匯鑽卡", kind: "cash", unit: "現金積點",
+      r: {
+        tw_online: [{ p: 3, cap: 66667, t: "限 momo、街口等指定通路", u: "2027/6/30" }],
+        hotel: [{ p: 3, cap: 66667, t: "限 Agoda 等指定通路", u: "2027/6/30" }],
+        gas: [{ p: 3, cap: 66667, t: "要綁街口支付付款", u: "2027/6/30" }]
+      } },
+    { id: "next_card", bank: "將來銀行", name: "大將卡", kind: "cash", unit: "現金",
+      opts: { dep: "我有符合將來銀行的存款條件" },
+      r: {
+        tw_general: [{ p: 1.5, need: "dep", u: "2027/3/31" }],
+        ov_store: [{ p: 2.5, need: "dep", u: "2027/3/31" }],
+        ov_online: [{ p: 2.5, need: "dep", u: "2027/3/31", q: 1 }]
+      } },
+    { id: "tbb_eco", bank: "台灣企銀", name: "永續生活卡", kind: "cash", unit: "現金",
+      opts: { hokii: "我有 Hokii 帳戶自動扣繳，而且當期帳單滿 6,000" },
+      r: {
+        tw_general: [{ p: 1.5, need: "hokii", cap: 35000, t: "每期最多刷 3.5 萬", u: "2027/12/31" }],
+        ov_store: [{ p: 2.5, need: "hokii", cap: 35000, t: "每期最多刷 3.5 萬", u: "2027/12/31" }],
+        ov_online: [{ p: 2.5, need: "hokii", cap: 35000, t: "每期最多刷 3.5 萬", u: "2027/12/31" }]
+      } },
+    { id: "scsb_minion", bank: "上海商銀", name: "小小兵回饋卡", kind: "cash", unit: "現金",
+      r: {
+        tw_general: [{ p: 1.234, cap: 81000, t: "每期回饋最多 1,000 元", u: "2027/12/31" }],
+        ov_store: [{ p: 2.234, cap: 44000, t: "每期回饋最多 1,000 元", u: "2027/12/31" }],
+        ov_online: [{ p: 2.234, cap: 44000, t: "每期回饋最多 1,000 元", u: "2027/12/31" }]
+      } },
+    { id: "sunny_jcb", bank: "陽信", name: "JCB 晶緻卡", kind: "pts", unit: "紅利點數",
+      r: {
+        tw_general: [{ p: 1 }],
+        linepay: [{ p: 1 }, { p: 4, cap: 7500, t: "綁 LINE Pay、街口、台灣 Pay、悠遊付；每月最多 300 點", u: "2027/6/30" }],
+        jp_store: [{ p: 3, t: "日本、韓國、泰國不限額", u: "2027/12/31" }],
+        jp_online: [{ p: 3, t: "日韓泰網站也算", u: "2027/12/31" }],
+        kt_store: [{ p: 3, u: "2027/12/31" }]
+      } },
+    { id: "sunny_visa", bank: "陽信", name: "VISA 曜晶卡", kind: "pts", unit: "紅利點數（6 個月到期）",
+      r: {
+        tw_general: [{ p: 0.6 }],
+        ov_store: [{ p: 3.1, u: "2027/12/31" }],
+        ov_online: [{ p: 3.1, t: "國外網站也算", u: "2027/12/31" }]
+      } },
+    { id: "ub_m", bank: "聯邦", name: "M 卡", kind: "cash", unit: "現金",
+      opts: { eb: "我有辦電子帳單" },
+      r: {
+        tw_general: [{ p: 0.5 }, { p: 0.5, need: "eb" }],
+        ov_store: [{ p: 1.5 }, { p: 1.5, need: "eb", u: "2027/12/31" }],
+        ov_online: [{ p: 1.5 }, { p: 1.5, need: "eb", u: "2027/12/31" }]
+      } },
+    { id: "hncb_life", bank: "華南", name: "享利樂活卡", kind: "cash", unit: "現金",
+      opts: { eb: "我有辦電子帳單" },
+      r: {
+        ov_store: [{ p: 2 }, { p: 0.5, need: "eb", u: "2027/3/31" }],
+        ov_online: [{ p: 2 }, { p: 0.5, need: "eb", u: "2027/3/31" }]
+      } },
+    { id: "hncb_inet", bank: "華南", name: "i 網購卡", kind: "cash", unit: "現金",
+      opts: { eb: "我有辦電子帳單並綁華南 LINE 通知" },
+      r: {
+        tw_online: [{ p: 2, need: "eb", cap: 10000, t: "單筆滿 300 元；每期最多刷 1 萬", u: "2027/6/30" }]
+      } },
+    { id: "dbs_aov", bank: "星展", name: "傳說對決聯名卡", kind: "pts", unit: "現金積點",
+      opts: { auto: "我有設星展帳戶自動扣繳" },
+      r: {
+        tw_general: [{ p: 1, need: "auto" }],
+        tw_online: [{ p: 1, need: "auto" }, { p: 9, need: "auto", cap: 5555, t: "蝦皮等指定通路；每月最多 500 點", u: "2027/6/30" }],
+        sub: [{ p: 1, need: "auto" }, { p: 9, need: "auto", cap: 5555, t: "Netflix、Spotify 等；每月最多 500 點，和網購共用", u: "2027/6/30" }],
+        ov_store: [{ p: 1, need: "auto" }, { p: 4, need: "auto", cap: 12500, t: "日韓泰、新加坡、美洲、歐洲店裡刷", u: "2027/6/30" }]
+      } },
+    { id: "es_pi", bank: "玉山", name: "Pi 拍錢包卡", kind: "pts", unit: "P 幣",
+      opts: { eb: "我有辦電子帳單" },
+      r: {
+        tw_general: [{ p: 1, need: "eb", u: "2027/2/28" }]
+      } },
+    { id: "feib_happy", bank: "遠東", name: "快樂信用卡", kind: "cash", unit: "刷卡金",
+      opts: { reg: "這個月我有搶到登錄，而且指定通路會刷滿 5,000" },
+      r: {
+        linepay: [{ p: 6, need: "reg", cap: 5000, t: "當月指定通路刷滿 5,000 元回饋 300 元；每月限 15,000 名", u: "2027/6/30" }],
+        tw_dept: [{ p: 6, need: "reg", cap: 5000, t: "和 LINE Pay、網購共用每月 300 元", u: "2027/6/30" }],
+        tw_online: [{ p: 6, need: "reg", cap: 5000, t: "和 LINE Pay、百貨共用每月 300 元", u: "2027/6/30" }]
+      } },
+    { id: "feib_home", bank: "遠東", name: "樂家+ 卡", kind: "cash", unit: "現金",
+      r: {
+        ov_store: [{ p: 2.5, t: "歐洲指定實體店除外", u: "2027/6/30" }],
+        ov_online: [{ p: 2.5, u: "2027/6/30", q: 1 }]
+      } },
+    { id: "rakuten_j", bank: "樂天", name: "Panda J 卡", kind: "cash", unit: "現金",
+      r: {
+        jp_store: [{ p: 1.5 }, { p: 2.5, cap: 10000, t: "日韓泰店裡刷當地貨幣；每期最多 250 元", u: "2027/6/30" }],
+        kt_store: [{ p: 1.5 }, { p: 2.5, cap: 10000, t: "每期最多 250 元", u: "2027/6/30" }],
+        ov_store: [{ p: 1.5 }],
+        ov_online: [{ p: 1.5 }]
+      } },
+    { id: "fcb_ileo", bank: "第一銀行", name: "iLEO 卡", kind: "cash", unit: "現金",
+      r: {
+        linepay: [{ p: 3, cap: 20000, t: "LINE Pay、街口，單筆滿 1,000 元", u: "2027/6/30", q: 1 }]
+      } },
+    { id: "sp_daway", bank: "永豐", name: "DAWAY 卡", kind: "pts", unit: "LINE 點數",
+      opts: { go: "我有綁 LINE Pay，並設好自動扣繳、電子帳單、填過投資問卷" },
+      r: {
+        linepay: [{ p: 2, need: "go", cap: 15000, t: "每期最多 300 點", u: "2027/6/30" }]
+      } },
+    { id: "sp_55688", bank: "永豐", name: "55688 聯名卡", kind: "cash", unit: "現金",
+      r: {
+        gas: [{ p: 4, cap: 6666, t: "精選通路每月合計最多刷 6,666", u: "2027/6/30" }],
+        hsr: [{ p: 4, cap: 6666, t: "高鐵、台鐵；精選通路每月合計最多刷 6,666", u: "2027/6/30" }],
+        tw_food: [{ p: 4, cap: 6666, t: "餐廳、foodpanda；精選通路每月合計最多刷 6,666", u: "2027/6/30" }]
+      } },
+    { id: "tcb_blue", bank: "合作金庫", name: "夢想藍卡", kind: "cash", unit: "現金",
+      r: {
+        tw_online: [{ p: 3, cap: 7500, t: "每期最多刷 7,500", u: "2027/6/30" }]
+      } },
+    { id: "mega_e", bank: "兆豐", name: "e 秒刷", kind: "cash", unit: "現金",
+      opts: { auto: "我有辦電子帳單，上一期用兆豐帳戶扣繳成功" },
+      r: {
+        tw_online: [{ p: 3, need: "auto", cap: 8000, t: "每期最多刷 8,000", u: "2027/6/30" }]
+      } },
+    { id: "ci_allme", bank: "中國信託", name: "ALL ME 卡", kind: "pts", unit: "中信點",
+      r: {
+        tw_online: [{ p: 3, cap: 15000, t: "PChome、露天等指定通路", u: "2027/6/30", q: 1 }]
+      } },
+    { id: "cathay_eva", bank: "國泰世華", name: "長榮航空聯名卡（極致無限）", kind: "mile", unit: "長榮哩程", status: "old",
+      note: "年費 20,000。2027 的規則還沒查到，先放 2026 的。",
+      r: {
+        tw_general: [{ m: 20 }],
+        ov_store: [{ m: 10, t: "國外指定消費", q: 1 }],
+        flight: [{ m: 10, t: "限長榮官網買票", q: 1 }]
+      } }
+  ]
+};

@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>刷哪張｜信用卡即時推薦</title>
+<meta name="description" content="打字輸入要刷的地方，馬上排出你手上哪張信用卡回饋最高；可記帳、看每月分析、算出值得多辦哪張卡。每月更新。">
+<meta property="og:title" content="刷哪張｜信用卡即時推薦">
+<meta property="og:description" content="打字輸入要刷的地方，馬上排出你手上哪張信用卡回饋最高；可記帳、看每月分析、算出值得多辦哪張卡。每月更新。">
+<style>
+:root{color-scheme:light only;--bg:#f5f2ec;--card:#fff;--ink:#1c2733;--sub:#5b6775;--line:#e4dfd6;--main:#1f3a5f;--hot:#d9682b;--hotbg:#fff3ea;--ok:#2f7d5b;--warn:#a9651a;--warnbg:#fff6e0}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;text-wrap:pretty;-webkit-text-size-adjust:100%}
+.wrap{max-width:620px;margin:0 auto;padding:18px 16px 110px}
+h1{font-size:30px;line-height:1.25;margin:6px 0 2px;color:var(--main)}
+h2{font-size:21px;margin:26px 0 10px;color:var(--main)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.muted{color:var(--sub);font-size:15px}
+[hidden]{display:none!important}
+@media (prefers-color-scheme:dark){html,body{background:#f5f2ec;color:#1c2733}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top p{margin:0}
+.upd{border:0;display:inline-block;margin-top:8px;padding:3px 10px;border-radius:99px;background:#e7edf4;color:var(--main);font-size:14px;font-weight:600}
+</style>
+<header class="top">
+  <h1>現在刷哪張？</h1>
+  <p class="muted">打字查現在刷哪張，順手記帳，月底看分析。</p>
+  <button class="upd" id="upd" data-go="news"></button>
+</header>
+
+<!-- ===== 分頁一：刷哪張 ===== -->
+<section id="v-pick">
+<style>
+.fld{display:block;font-weight:700;margin:0 0 6px}
+.fld small{font-weight:400;color:var(--sub)}
+.inp{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:18px;background:#fff;min-height:52px}
+.inp:focus{outline:0;border-color:var(--main)}
+.hits{display:grid;gap:8px;margin-top:10px}
+.hit{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font-weight:600;min-height:46px}
+.hit.on{background:var(--main);border-color:var(--main);color:#fff}
+.eg{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.eg button{border:0;background:#e7edf4;color:var(--main);border-radius:99px;padding:7px 13px;font-size:15px;font-weight:600}
+.grp{margin-top:14px}
+.grp b{display:block;font-size:15px;color:var(--sub);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:9px 15px;font-size:16px;font-weight:600;min-height:44px}
+.chip.on{background:var(--main);border-color:var(--main);color:#fff}
+details.more{margin-top:14px}
+details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:pointer}
+.seg{display:flex;background:#e9e4da;border-radius:14px;padding:4px;gap:4px;margin-top:10px}
+.seg button{flex:1;border:0;background:transparent;border-radius:11px;padding:9px 6px;font-size:15px;font-weight:600;color:var(--sub);min-height:44px}
+.seg button.on{background:#fff;color:var(--main);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tip{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--warnbg);color:#6b4a12;font-size:15px}
+.tip button{margin-top:8px;display:block;border:0;background:var(--main);color:#fff;border-radius:12px;padding:10px 16px;font-weight:700}
+.res{margin-top:12px;display:grid;gap:12px}
+.rc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.rc.first{border:2px solid var(--hot);background:var(--hotbg)}
+.rc .hd{display:flex;align-items:flex-start;gap:12px}
+.rk{flex:none;width:34px;height:34px;border-radius:50%;background:#e9e4da;color:var(--sub);font-weight:800;display:grid;place-items:center;font-size:16px;margin-top:2px}
+.first .rk{background:var(--hot);color:#fff}
+.nm{flex:1;min-width:0}
+.nm small{display:block;color:var(--sub);font-size:14px;line-height:1.3}
+.nm strong{display:block;font-size:19px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.rate{flex:none;text-align:right}
+.rate b{display:block;font-size:26px;line-height:1.1;color:var(--main);white-space:nowrap}
+.first .rate b{color:var(--hot);font-size:30px}
+.rate span{display:block;font-size:13px;color:var(--sub);white-space:nowrap;margin-top:3px}
+.best{display:inline-block;background:var(--hot);color:#fff;font-size:13px;font-weight:700;border-radius:6px;padding:1px 8px;margin-bottom:4px}
+.sw{margin-top:10px;padding:8px 12px;border-radius:10px;background:#e7edf4;color:var(--main);font-weight:700;font-size:15px}
+.pl{margin:10px 0 0;padding:10px 0 0;border-top:1px dashed var(--line);display:grid;gap:8px;font-size:15px;list-style:none}
+.pl li{display:grid;grid-template-columns:1.5em 1fr;gap:4px}
+.pl .y{color:var(--ok);font-weight:800}
+.pl .n{color:#b0483a;font-weight:800}
+.pl li.off{color:var(--sub)}
+.pl b{white-space:nowrap}
+.have{display:inline-block;margin:4px 0 0;border:1.5px solid var(--main);background:#fff;color:var(--main);border-radius:99px;padding:3px 12px;font-size:14px;font-weight:700}
+.meta{margin-top:8px;font-size:14px;color:var(--sub)}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:6px}
+.tag.w{background:var(--warnbg);color:var(--warn)}
+.tag.m{background:#e7edf4;color:var(--main)}
+.log1{margin-top:10px;width:100%;border:1.5px solid var(--main);background:#fff;color:var(--main);border-radius:12px;padding:9px;font-weight:700;min-height:44px}
+.log1.ok{border-color:var(--ok);color:var(--ok)}
+.rest{margin-top:16px}
+.rest summary{font-weight:700;color:var(--sub);padding:8px 0;cursor:pointer}
+.rest li{margin:4px 0;font-size:15px}
+.fee{margin-top:14px;font-size:15px;color:var(--sub)}
+</style>
+  <h2>我要在哪裡刷？</h2>
+  <div class="panel">
+    <label class="fld" for="q">直接打字 <small>店名、國家、官網都可以</small></label>
+    <input class="inp" id="q" type="text" autocomplete="off" placeholder="例如：日本 Apple 官網">
+    <div class="eg" id="eg"></div>
+    <div class="hits" id="hits"></div>
+    <label class="fld" for="amt" style="margin-top:16px">這筆大概多少錢？ <small>台幣，可以不填</small></label>
+    <input class="inp" id="amt" type="text" autocomplete="off" placeholder="例如：45000">
+    <details class="more"><summary>不想打字？用點的</summary><div id="scBox"></div></details>
+  </div>
+
+  <h2 id="resTitle">推薦順序</h2>
+  <div class="tip" id="scNote" hidden></div>
+  <div class="seg" id="whoSeg">
+    <button data-who="mine">只看我的卡</button>
+    <button data-who="all">全部的卡</button>
+  </div>
+  <div class="tip" id="noMine" hidden>你還沒勾手上有哪些卡，先看全部卡片的排行。勾好之後只排你有的，也能設定生日月和有沒有登錄。
+    <button data-go="cards">去設定我的卡</button></div>
+  <p class="muted" id="how" style="margin:10px 0 0"></p>
+  <div class="res" id="res"></div>
+  <details class="rest" id="restBox" hidden><summary>這個地方沒有資料的卡</summary><ul id="restList"></ul></details>
+  <p class="fee" id="feeNote" hidden>國外交易大多會另收 1.5% 手續費，小字是扣掉之後的數字。結帳請選日幣或當地貨幣，不要選台幣。</p>
+</section>
+
+
+<!-- ===== 分頁：記帳 ===== -->
+<section id="v-book" hidden>
+<style>
+.mon{display:flex;align-items:center;gap:10px;margin-top:18px}
+.mon button{flex:none;width:48px;height:48px;border:1.5px solid var(--line);background:#fff;border-radius:14px;font-size:20px;font-weight:800;color:var(--main)}
+.mon b{flex:1;text-align:center;font-size:22px;color:var(--main)}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.sum div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.sum small{display:block;color:var(--sub);font-size:14px}
+.sum b{display:block;font-size:24px;line-height:1.3;color:var(--main);white-space:nowrap}
+.sum .g b{color:var(--ok)}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 13px;font-weight:600;font-size:15px;min-height:44px}
+.pick button.on{background:var(--main);border-color:var(--main);color:#fff}
+.save{margin-top:16px;width:100%;border:0;background:var(--hot);color:#fff;border-radius:14px;padding:13px;font-size:18px;font-weight:800}
+.err{color:#b0483a;font-weight:700;margin-top:8px;font-size:15px}
+.rec{display:grid;grid-template-columns:1fr auto;gap:2px 10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-top:8px}
+.rec strong{font-size:17px}
+.rec .a{font-weight:800;font-size:18px;text-align:right;white-space:nowrap}
+.rec small{color:var(--sub);font-size:14px}
+.rec .r{color:var(--ok);font-size:14px;text-align:right;white-space:nowrap}
+.rec button{grid-column:1/-1;justify-self:start;border:0;background:transparent;color:#b0483a;font-size:14px;padding:6px 0 0;font-weight:600}
+</style>
+  <div class="mon"><button data-ym="-1">‹</button><b id="ymB"></b><button data-ym="1">›</button></div>
+  <div class="sum" id="bookSum"></div>
+
+  <h2>記一筆</h2>
+  <div class="panel">
+    <label class="fld" for="bq">在哪裡刷 <small>店名或地方</small></label>
+    <input class="inp" id="bq" type="text" autocomplete="off" placeholder="例如：日本藥妝、蝦皮、全聯">
+    <div class="hits" id="bhits"></div>
+    <details class="more" id="bcatBox"><summary id="bcatSum">類別：還沒選</summary><div class="pick" id="bcat"></div></details>
+    <label class="fld" for="bamt" style="margin-top:14px">金額 <small>台幣</small></label>
+    <input class="inp" id="bamt" type="text" autocomplete="off" placeholder="例如：1280">
+    <label class="fld" style="margin-top:14px">刷哪張卡</label>
+    <div class="pick" id="bcard"></div>
+    <label class="fld" for="bdate" style="margin-top:14px">日期</label>
+    <input class="inp" id="bdate" type="text" autocomplete="off">
+    <div class="err" id="berr" hidden></div>
+    <button class="save" data-save="1">存這一筆</button>
+  </div>
+
+  <h2>這個月的紀錄</h2>
+  <div id="recList"></div>
+</section>
+
+<!-- ===== 分頁：分析 ===== -->
+<section id="v-stat" hidden>
+<style>
+.bar{margin-top:10px}
+.bar div{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.bar i{display:block;height:10px;border-radius:99px;background:var(--main);margin-top:4px;min-width:4px}
+.big{font-size:34px;font-weight:800;line-height:1.2;color:var(--hot);white-space:nowrap}
+.row{padding:12px 0;border-top:1px dashed var(--line)}
+.row:first-child{border-top:0;padding-top:0}
+.row strong{font-size:18px}
+.row .plus{float:right;font-weight:800;color:var(--ok);font-size:18px;white-space:nowrap;margin-left:10px}
+.row small{display:block;color:var(--sub);font-size:14px;clear:both}
+</style>
+  <div class="mon"><button data-ym="-1">‹</button><b id="ymS"></b><button data-ym="1">›</button></div>
+  <div id="statBody"></div>
+</section>
+
+<!-- ===== 分頁二：我的卡 ===== -->
+<section id="v-cards" hidden>
+<style>
+.bank{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 12px}
+.bank summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 2px;font-weight:800;font-size:18px;color:var(--main);cursor:pointer;min-height:52px}
+.bank summary small{font-weight:600;font-size:14px;color:var(--sub)}
+.bank[open] summary{border-bottom:1px dashed var(--line);margin-bottom:10px}
+.bank[open]{padding-bottom:6px}
+.ck{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;min-height:52px;font-weight:600}
+.ck i{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid #c9c2b5;display:grid;place-items:center;font-style:normal;color:#fff;font-size:17px}
+.ck.on{border-color:var(--main);background:#eef3f9}
+.ck.on i{background:var(--main);border-color:var(--main)}
+.ck span{flex:1}
+.ck small{display:block;font-weight:400;color:var(--warn);font-size:13px}
+.ck.sub{margin:-2px 0 8px 22px;width:calc(100% - 22px);font-weight:500;font-size:15px;min-height:46px;padding:9px 12px;border-style:dashed}
+.ck.sub.on{border-style:solid;border-color:var(--ok);background:#eef7f2}
+.ck.sub.on i{background:var(--ok);border-color:var(--ok)}
+.mv{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.mv button{flex:1;min-width:64px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 4px;font-weight:700;min-height:44px}
+.mv button.on{background:var(--main);border-color:var(--main);color:#fff}
+.mo button{flex:none;width:calc(25% - 6px);min-width:0}
+.done{position:sticky;bottom:86px;margin-top:14px;width:100%;border:0;background:var(--hot);color:#fff;border-radius:16px;padding:14px;font-size:18px;font-weight:800;box-shadow:0 4px 14px rgba(217,104,43,.35)}
+</style>
+  <h2>我的生日是幾月？</h2>
+  <div class="panel">
+    <p style="margin:0">有些卡生日當月會加倍。選了之後，到那個月會自動算進去。</p>
+    <div class="mv mo" id="moBox"></div>
+  </div>
+
+  <h2>我手上有哪些卡？</h2>
+  <p class="muted" style="margin:0">點銀行名稱打開，勾你有的卡。勾了之後，下面會出現「我有設自動扣繳」「我有登錄」這類選項，有做到的再勾，沒勾的不會算進去。資料只存在你這支手機裡。</p>
+  <div id="cardBox"></div>
+
+  <h2>哩程卡怎麼算？</h2>
+  <div class="panel">
+    <p style="margin:0">哩程卡要換算成幾趴才能跟現金比。你覺得 1 哩值多少錢？</p>
+    <div class="mv" id="mvBox"></div>
+    <p class="muted" style="margin:10px 0 0">不確定就用 0.6 元。常換商務艙的人可以選高一點。</p>
+  </div>
+  <h2>備份我的資料</h2>
+  <div class="panel">
+    <p style="margin:0">你的卡、設定和記帳都只存在這支手機的瀏覽器裡。換手機或清除瀏覽資料會不見，建議偶爾備份。</p>
+    <div class="mv"><button data-bk="copy">複製備份文字</button><button data-bk="load">貼上還原</button></div>
+    <textarea class="inp" id="bkTxt" rows="3" style="margin-top:10px;font-size:14px" placeholder="要還原時，把備份文字貼在這裡，再按「貼上還原」"></textarea>
+    <p class="muted" id="bkMsg" style="margin:8px 0 0" hidden></p>
+  </div>
+  <button class="done" data-go="pick">設定好了，看推薦</button>
+</section>
+
+<!-- ===== 分頁三：本月更新 ===== -->
+<section id="v-news" hidden>
+<style>
+.news li{margin:10px 0}
+.news ul{margin:0;padding-left:1.2em}
+</style>
+  <h2>這個月改了什麼</h2>
+  <div class="panel news"><ul id="chg"></ul></div>
+  <h2>這個頁面怎麼算</h2>
+  <div class="panel news"><ul>
+    <li>只算你真的拿得到的：要登錄、要自動扣繳、生日月才有的加碼，你沒勾「我有」就不算。</li>
+    <li>沒算進去的加碼會列在每張卡下面，寫清楚要做什麼、最多刷多少。</li>
+    <li>要切方案的卡（國泰 CUBE、台新 Richart），會提醒你刷之前先切到哪個方案。</li>
+    <li>有填金額的話，會照上限算出這筆實際回饋多少錢。</li>
+    <li>記帳和分析：記下每筆刷了哪張卡，就能看到這個月拿了多少回饋、哪幾筆刷別張比較多、照你的刷法多辦哪張卡最有感。</li>
+    <li>每個月初重新查一次各家銀行公告。標「待確認」的是還沒查到今年正式公告的數字。</li>
+    <li>實際回饋以各銀行公告為準，刷大筆之前建議再看一次銀行 App。</li>
+  </ul></div>
+</section>
+
+</div>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:9}
+.tabs div{display:flex;gap:6px;width:100%;max-width:620px}
+.tabs button{flex:1;border:0;background:transparent;border-radius:12px;padding:10px 4px;font-size:16px;font-weight:700;color:var(--sub);min-height:50px}
+.tabs button.on{background:var(--main);color:#fff}
+</style>
+<nav class="tabs"><div>
+  <button data-go="pick">刷哪張</button>
+  <button data-go="book">記帳</button>
+  <button data-go="stat">分析</button>
+  <button data-go="cards">我的卡</button>
+</div></nav>
+
+<script src="cards.js?v=20270102b"></script>
+<script>
+(function(){
+  var D = window.CARD_DATA || {scenarios:[],cards:[],changes:[],merchants:[]};
+  var FEE = D.feePct || 1.5;
+  var KEY = 'shuanazhang.v2';
+  var S = {sc:'jp_store', q:'', pick:'', amt:'', mine:[], opt:{}, bm:0, mv:0.6, who:'mine', tab:'pick', recs:[], ym:''};
+  var F = {q:'', sc:'', n:'', card:'', amt:'', d:''};
+  var NOW_M = new Date().getMonth()+1;
+  function load(o){ if(!o) return; for(var k in S){ if(o[k]!==undefined) S[k]=o[k]; }
+    var ids = D.cards.map(function(c){return c.id});
+    S.mine = (S.mine||[]).filter(function(i){return ids.indexOf(i)>=0});
+    S.recs = (S.recs||[]).filter(function(r){ return r && r.d && r.sc && r.amt>0 && scById(r.sc); });
+    if(!scById(S.sc)) S.sc='jp_store'; }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(dump())); }catch(e){} }
+  function dump(){ return {mine:S.mine,opt:S.opt,bm:S.bm,mv:S.mv,sc:S.sc,q:S.q,pick:S.pick,amt:S.amt,recs:S.recs}; }
+  function cardById(id){ for(var i=0;i<D.cards.length;i++) if(D.cards[i].id===id) return D.cards[i]; return null; }
+  function scById(id){ for(var i=0;i<D.scenarios.length;i++) if(D.scenarios[i].id===id) return D.scenarios[i]; return null; }
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
+  function fmt(n){ var r=Math.round(n*10)/10; return (r%1===0? r.toFixed(0): r.toFixed(1)); }
+  function money(n){ return Math.round(n).toLocaleString('en-US'); }
+  function half(s){ return String(s||'').replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}); }
+  function amount(){ var n = parseInt(half(S.amt).replace(/[^0-9]/g,''),10); return n>0? n: 0; }
+
+  /* ---------- 打字搜尋 ---------- */
+  function search(q){
+    q = half(q).toLowerCase().replace(/\s+/g,' ').trim();
+    if(!q) return [];
+    var out = [];
+    (D.merchants||[]).forEach(function(e){
+      var b=0, c=0;
+      (e.m||[]).forEach(function(w){ if(q.indexOf(w)>=0) b++; });
+      (e.k||[]).forEach(function(w){ if(q.indexOf(w)>=0) c++; });
+      if((e.m||[]).length && !b) return;
+      if(!(e.m||[]).length && !c) return;
+      if(e.need && !e.need.some(function(w){return q.indexOf(w)>=0})) return;
+      var s = b*10 + c;
+      if(!(e.m||[]).length && /官網|網站|網購|線上/.test(q) !== /網站/.test(e.n)) s -= 0.5;
+      out.push({e:e, s:s});
+    });
+    out.sort(function(a,b){ return b.s-a.s; });
+    return out.slice(0,5).map(function(x){return x.e});
+  }
+  function pickMerchant(name){
+    var e = null; (D.merchants||[]).forEach(function(x){ if(x.n===name) e=x; });
+    if(!e) return; S.pick = e.n; S.sc = e.sc;
+  }
+  function curMerchant(){ var e=null; (D.merchants||[]).forEach(function(x){ if(x.n===S.pick) e=x; }); return e; }
+  function renderHits(){
+    var hits = search(S.q);
+    if(S.q && hits.length && !hits.some(function(h){return h.n===S.pick})) pickMerchant(hits[0].n);
+    if(!S.q) S.pick='';
+    $('hits').innerHTML = S.q ? (hits.length ? hits.map(function(h){
+        return '<button class="hit'+(h.n===S.pick?' on':'')+'" data-hit="'+esc(h.n)+'">'+esc(h.n)+'</button>'; }).join('')
+      : '<div class="muted">找不到這個地方。試試加上國家和「官網」或「店裡」，或打開下面用點的。</div>') : '';
+    $('eg').hidden = !!S.q;
+  }
+
+  /* ---------- 計算 ---------- */
+  function find(card, scId){
+    var sc = scById(scId), hop = 0, fell = false;
+    while(sc && hop < 4){
+      var r = card.r[sc.id];
+      if(r) return {r:r, fell:fell};
+      if(!sc.fb) return null;
+      sc = scById(sc.fb); fell = (sc && sc.id==='tw_general'); hop++;
+    }
+    return null;
+  }
+  function needs(p){ return p.need ? [].concat(p.need) : []; }
+  function ok(card, p){
+    return needs(p).every(function(k){ return k==='bday' ? (S.bm>0 && S.bm===NOW_M) : !!S.opt[card.id+'.'+k]; });
+  }
+  function partPct(p){ return p.m ? 100/p.m*S.mv : (p.p||0); }
+  function calc(card, parts){
+    var amt = amount(), pct=0, miles=0, perNT=0, money_=0;
+    parts.forEach(function(p){
+      if(!ok(card,p)) return;
+      var base = amt ? (p.cap ? Math.min(amt,p.cap) : amt) : 0;
+      if(p.m){ perNT += 1/p.m; if(amt) miles += base/p.m; }
+      if(amt) money_ += base*partPct(p)/100; else pct += partPct(p);
+    });
+    if(amt) pct = money_/amt*100;
+    return {pct:pct, miles:miles, perNT:perNT, money:money_, amt:amt};
+  }
+  function needText(card, p){
+    return needs(p).map(function(k){
+      if(k==='bday') return S.bm>0 ? '生日當月（'+S.bm+' 月）才有' : '生日當月才有';
+      return (card.opts && card.opts[k]) ? card.opts[k].replace(/^我(有|會|是|用|選|今年有)?/,'要').replace(/^這一季我有/,'這一季要').replace(/^這個月 1 日我有/,'每月 1 日要') : k;
+    }).join('，而且');
+  }
+  function partLabel(p){ return p.m ? '每 '+p.m+' 元 1 哩' : fmt(p.p)+'%'; }
+
+
+  /* ---------- 記帳與分析 ---------- */
+  var ASSUME = ['auto','lv2','eb','any'];
+  function pad(n){ return (n<10?'0':'')+n; }
+  function today(){ var d=new Date(); return d.getFullYear()+'/'+pad(d.getMonth()+1)+'/'+pad(d.getDate()); }
+  function curYm(){ return S.ym || today().slice(0,7); }
+  function parseDate(t){ var m = half(t).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); if(!m) return null;
+    var mo=+m[2], da=+m[3]; if(mo<1||mo>12||da<1||da>31) return null; return m[1]+'/'+pad(mo)+'/'+pad(da); }
+  function okCtx(card, p, ctx){
+    return needs(p).every(function(k){
+      if(k==='bday') return S.bm>0 && S.bm===ctx.month;
+      if(ctx.assume===card.id && ASSUME.indexOf(k)>=0) return true;
+      return !!S.opt[card.id+'.'+k]; });
+  }
+  function reward(card, scId, amt, ctx){
+    var f = find(card, scId); if(!f) return null; var tot=0, use=[];
+    f.r.forEach(function(p,i){
+      if(!okCtx(card,p,ctx)) return; var base = amt;
+      if(p.cap){ var key = card.id+'|'+(p.t||i); base = Math.max(0, Math.min(amt, p.cap-(ctx.used[key]||0))); use.push([key,base]); }
+      tot += base*partPct(p)/100; });
+    return {v:tot, use:use, id:card.id};
+  }
+  function sim(recs, cardIds, assume){
+    var ctx = {used:{}, assume:assume||'', month:0}, tot=0, det=[];
+    recs.forEach(function(r){
+      ctx.month = parseInt(r.d.slice(5,7),10); var best=null;
+      (cardIds||[r.card]).forEach(function(id){ var c=cardById(id); if(!c) return; var x=reward(c,r.sc,r.amt,ctx); if(x && (!best||x.v>best.v+0.001)) best=x; });
+      if(best){ best.use.forEach(function(u){ ctx.used[u[0]]=(ctx.used[u[0]]||0)+u[1]; }); tot+=best.v; }
+      det.push(best||{v:0,id:r.card}); });
+    return {tot:tot, det:det};
+  }
+  function monthRecs(){ var ym=curYm(); return S.recs.filter(function(r){return r.d.slice(0,7)===ym}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.id-b.id}); }
+  function shiftYm(n){ var y=+curYm().slice(0,4), m=+curYm().slice(5,7)+n; while(m<1){m+=12;y--;} while(m>12){m-=12;y++;} S.ym=y+'/'+pad(m); }
+  function ymText(){ return curYm().slice(0,4)+' 年 '+(+curYm().slice(5,7))+' 月'; }
+  function cname(id){ var c=cardById(id); return c? c.name : '已移除的卡'; }
+
+  function renderBookForm(){
+    var hits = F.q ? search(F.q) : [];
+    $('bhits').innerHTML = hits.map(function(h){ return '<button class="hit'+(h.n===F.n?' on':'')+'" data-bhit="'+esc(h.n)+'">'+esc(h.n)+'</button>'; }).join('');
+    $('bcat').innerHTML = D.scenarios.map(function(s){ return '<button class="'+(s.id===F.sc?'on':'')+'" data-bsc="'+s.id+'">'+esc(s.name)+'</button>'; }).join('');
+    $('bcatSum').textContent = '類別：'+(F.sc? scById(F.sc).name : '還沒選（打字找不到時點這裡選）');
+    var ids = S.mine.length ? S.mine : [];
+    $('bcard').innerHTML = ids.length ? ids.map(function(id){ return '<button class="'+(id===F.card?'on':'')+'" data-bcard="'+id+'">'+esc(cname(id))+'</button>'; }).join('')
+      : '<span class="muted">還沒勾你手上的卡，先到「我的卡」勾好。</span>';
+  }
+  function renderBook(){
+    $('ymB').textContent = ymText();
+    var recs = monthRecs(), act = sim(recs, null), spend = 0; recs.forEach(function(r){spend+=r.amt});
+    $('bookSum').innerHTML = '<div><small>這個月刷了</small><b>NT$'+money(spend)+'</b></div><div class="g"><small>拿到回饋約</small><b>NT$'+money(act.tot)+'</b></div>';
+    $('recList').innerHTML = recs.length ? recs.slice().reverse().map(function(r){ var i=recs.indexOf(r);
+      return '<div class="rec"><strong>'+esc(r.n)+'</strong><span class="a">NT$'+money(r.amt)+'</span><small>'+esc(r.d.slice(5))+'　'+esc(cname(r.card))+'</small><span class="r">回饋約 '+money(act.det[i].v)+'</span><button data-del="'+r.id+'">刪除</button></div>'; }).join('')
+      : '<div class="panel muted">這個月還沒有紀錄。在上面記一筆，或在「刷哪張」填金額後按「我刷這張，記一筆」。</div>';
+    if(!F.d) F.d = today(); $('bdate').value = F.d;
+    renderBookForm();
+  }
+  function addRec(sc, n, amt, card, d){ S.recs.push({id:Date.now()*10+Math.floor(Math.random()*10), d:d, sc:sc, n:n, amt:amt, card:card}); save(); }
+
+  function renderStat(){
+    $('ymS').textContent = ymText();
+    var recs = monthRecs();
+    if(!recs.length){ $('statBody').innerHTML = '<div class="panel" style="margin-top:12px">這個月還沒有記帳，沒辦法分析。先到「記帳」記幾筆，這裡就會算出你拿了多少回饋、少拿多少、該辦哪張卡。<div class="mv"><button data-go="book">去記帳</button></div></div>'; return; }
+    var spend=0; recs.forEach(function(r){spend+=r.amt});
+    var act = sim(recs, null), best = sim(recs, S.mine.length? S.mine : null);
+    var miss = Math.max(0, best.tot-act.tot), h = '';
+    h += '<div class="sum"><div><small>這個月刷了</small><b>NT$'+money(spend)+'</b></div><div class="g"><small>拿到回饋約</small><b>NT$'+money(act.tot)+'</b></div></div>';
+    h += '<h2>用手上的卡，還能多拿多少</h2><div class="panel"><div class="big">'+(miss>=1?'少拿 NT$'+money(miss):'都刷對了')+'</div><p class="muted" style="margin:4px 0 12px">'+(miss>=1?'每一筆都刷你手上最划算的那張，這個月可以拿到 NT$'+money(best.tot)+'。':'這個月每一筆都刷到你手上最划算的卡。')+'</p>';
+    var rows = recs.map(function(r,i){ return {r:r, g:best.det[i].v-act.det[i].v, to:best.det[i].id}; }).filter(function(x){return x.g>=1 && x.to!==x.r.card}).sort(function(a,b){return b.g-a.g}).slice(0,6);
+    h += rows.map(function(x){ return '<div class="row"><span class="plus">+'+money(x.g)+'</span><strong>'+esc(x.r.n)+'</strong><small>NT$'+money(x.r.amt)+'　你刷 '+esc(cname(x.r.card))+'，改刷 '+esc(cname(x.to))+' 比較多</small></div>'; }).join('')+'</div>';
+    var cat = {}; recs.forEach(function(r){ var n=scById(r.sc)?scById(r.sc).name:'其他'; cat[n]=(cat[n]||0)+r.amt; });
+    var keys = Object.keys(cat).sort(function(a,b){return cat[b]-cat[a]}), mx = cat[keys[0]];
+    h += '<h2>錢都刷在哪裡</h2><div class="panel">'+keys.map(function(k){ return '<div class="bar"><div><span>'+esc(k)+'</span><b>NT$'+money(cat[k])+'</b></div><i style="width:'+Math.max(2,cat[k]/mx*100)+'%"></i></div>'; }).join('')+'</div>';
+    var base = S.mine.length ? best.tot : 0, cand = [];
+    D.cards.forEach(function(c){ if(S.mine.indexOf(c.id)>=0 || !Object.keys(c.r).length) return;
+      var t = sim(recs, S.mine.concat(c.id), c.id), g = t.tot-base; if(g<1) return;
+      var on = {}; t.det.forEach(function(d,i){ if(d.id===c.id){ var n=scById(recs[i].sc).name; on[n]=1; } });
+      cand.push({c:c, g:g, on:Object.keys(on)}); });
+    cand.sort(function(a,b){return b.g-a.g});
+    h += '<h2>照這個月的刷法，值得多辦哪張</h2><div class="panel">'+(cand.length? cand.slice(0,5).map(function(x){
+        return '<div class="row"><span class="plus">+'+money(x.g)+'／月</span><strong>'+esc(x.c.bank+' '+x.c.name)+'</strong><small>會用在：'+esc(x.on.slice(0,3).join('、'))+(x.c.note?'。'+esc(x.c.note):'')+'</small></div>'; }).join('')
+        : '<p style="margin:0">照這個月的消費，頁面裡其他的卡都不會讓你多拿回饋。</p>')+
+      '<p class="muted" style="margin:12px 0 0">算法：假設新卡有照規定設好自動扣繳，但不算要搶登錄的加碼，也沒扣年費。目前頁面只收了 '+D.cards.length+' 張卡，還不是全部。</p></div>';
+    $('statBody').innerHTML = h;
+  }
+
+  function renderSc(){
+    var groups = {}, order = [];
+    D.scenarios.forEach(function(s){ if(!groups[s.g]){groups[s.g]=[];order.push(s.g);} groups[s.g].push(s); });
+    $('scBox').innerHTML = order.map(function(g){
+      return '<div class="grp"><b>'+esc(g)+'</b><div class="chips">'+
+        groups[g].map(function(s){ return '<button class="chip'+(s.id===S.sc&&!S.pick?' on':'')+'" data-sc="'+s.id+'">'+esc(s.name)+'</button>'; }).join('')+
+        '</div></div>';
+    }).join('');
+  }
+
+  function renderRes(){
+    var sc = scById(S.sc), mer = curMerchant();
+    var useAll = S.who==='all' || S.mine.length===0;
+    $('noMine').hidden = S.mine.length>0;
+    $('whoSeg').hidden = S.mine.length===0;
+    [].forEach.call($('whoSeg').children,function(b){ b.classList.toggle('on', b.dataset.who===(useAll?'all':'mine')); });
+    $('resTitle').textContent = (mer? mer.n : sc.name)+'：推薦順序';
+    var note = (mer && mer.tip) || sc.tip || '';
+    if(mer) note = '這裡算「'+sc.name+'」。'+note;
+    $('scNote').hidden = !note; $('scNote').textContent = note;
+    var amt = amount();
+    $('how').textContent = amt ? '照 NT$'+money(amt)+' 這一筆、你目前拿得到的回饋來排。' : '只算你目前拿得到的回饋；沒勾「我有」的加碼不算。';
+    var rows = [], none = [];
+    D.cards.forEach(function(c){
+      if(!useAll && S.mine.indexOf(c.id)<0) return;
+      var f = find(c, S.sc);
+      if(!f){ none.push(c); return; }
+      rows.push({c:c, parts:f.r, fell:f.fell, v:calc(c, f.r)});
+    });
+    rows.sort(function(a,b){ return b.v.pct-a.v.pct; });
+    var html = rows.map(function(x,i){
+      var c=x.c, v=x.v, first = i===0 && v.pct>0;
+      var big, small=[];
+      if(c.kind==='mile' && v.perNT>0){
+        big = amt ? '約 '+money(v.miles)+' 哩' : fmt(1/v.perNT)+' 元 1 哩';
+        small.push(amt ? '約值 NT$'+money(v.money) : '約 '+fmt(v.pct)+'%');
+      } else {
+        big = amt ? 'NT$'+money(v.money) : fmt(v.pct)+'%';
+        if(amt) small.push('等於 '+fmt(v.pct)+'%');
+      }
+      if(sc.os && v.pct>0) small.push('扣手續費 '+fmt(v.pct-FEE)+'%');
+      var sw = ''; x.parts.forEach(function(p){ if(p.sw && !sw) sw = p.sw; });
+      var lis = x.parts.map(function(p){
+        var on = ok(c,p), txt = p.t || (p.need? '' : '基本回饋'), nd = needText(c,p);
+        var capTxt = p.cap ? '（最多算到刷 NT$'+money(p.cap)+'）' : '';
+        var btn = '';
+        if(!on){ var ks = needs(p).filter(function(k){return k!=='bday' && !S.opt[c.id+'.'+k]});
+          if(ks.length && S.mine.indexOf(c.id)>=0) btn = '<br><button class="have" data-opt="'+c.id+'.'+ks[0]+'">我有，算進去</button>'; }
+        var body = '<b>'+(on?'':'沒算 ')+partLabel(p)+'</b>　'+esc([nd && !on ? nd : '', txt].filter(Boolean).join('；'))+capTxt+(p.u?'　到 '+esc(p.u):'')+(p.q?' <span class="tag w">待確認</span>':'')+btn;
+        return '<li class="'+(on?'':'off')+'"><span class="'+(on?'y':'n')+'">'+(on?'✓':'✗')+'</span><span>'+body+'</span></li>';
+      }).join('');
+      if(x.fell) lis = '<li><span class="y">✓</span><span>這裡沒有特別加碼，照一般刷卡算</span></li>'+lis;
+      var tags = '';
+      if(c.status==='old') tags += '<span class="tag w">去年資料</span>';
+      if(S.mine.indexOf(c.id)>=0 && useAll) tags += '<span class="tag m">我有</span>';
+      return '<article class="rc'+(first?' first':'')+'"><div class="hd"><div class="rk">'+(i+1)+'</div>'+
+        '<div class="nm">'+(first?'<span class="best">最推薦</span>':'')+'<small>'+esc(c.bank)+'</small><strong>'+esc(c.name)+'</strong>'+(tags?'<div style="margin-top:4px">'+tags+'</div>':'')+'</div>'+
+        '<div class="rate"><b>'+big+'</b>'+small.map(function(s){return '<span>'+s+'</span>'}).join('')+'</div></div>'+
+        (sw?'<div class="sw">刷之前先切到「'+esc(sw)+'」</div>':'')+
+        '<ul class="pl">'+lis+'</ul>'+
+        '<div class="meta">回饋給：'+esc(c.unit)+(c.note?'　'+esc(c.note):'')+'</div>'+
+        (amt && S.mine.indexOf(c.id)>=0 ? '<button class="log1" data-log="'+c.id+'">我刷這張，記一筆 NT$'+money(amt)+'</button>' : '')+'</article>';
+    }).join('');
+    if(!rows.length) html = '<div class="panel">你勾的卡在這個地方都沒有資料。可以切到「全部的卡」看看。</div>';
+    $('res').innerHTML = html;
+    $('restBox').hidden = none.length===0;
+    $('restList').innerHTML = none.map(function(c){ return '<li>'+esc(c.bank+' '+c.name)+(c.note&&!Object.keys(c.r).length?'：'+esc(c.note):'')+'</li>'; }).join('');
+    $('feeNote').hidden = !sc.os;
+  }
+
+  var OPENB = {};
+  function renderCards(){
+    [].forEach.call(document.querySelectorAll('#cardBox details'),function(d){ OPENB[d.dataset.bank]=d.open; });
+    var banks = {}, order = [];
+    D.cards.forEach(function(c){ if(!banks[c.bank]){banks[c.bank]=[];order.push(c.bank);} banks[c.bank].push(c); });
+    $('cardBox').innerHTML = order.map(function(b){
+      var n = banks[b].filter(function(c){return S.mine.indexOf(c.id)>=0}).length;
+      return '<details class="bank" data-bank="'+esc(b)+'"'+((n||OPENB[b])?' open':'')+'><summary>'+esc(b)+'<small>'+(n?'已勾 '+n+' 張':banks[b].length+' 張')+'</small></summary>'+banks[b].map(function(c){
+        var on = S.mine.indexOf(c.id)>=0;
+        var h = '<button class="ck'+(on?' on':'')+'" data-card="'+c.id+'"><i>'+(on?'✓':'')+'</i><span>'+esc(c.name)+(c.status==='old'?'<small>今年規則還沒公告</small>':'')+'</span></button>';
+        if(on && c.opts) for(var k in c.opts){ var o = !!S.opt[c.id+'.'+k];
+          h += '<button class="ck sub'+(o?' on':'')+'" data-opt="'+c.id+'.'+k+'"><i>'+(o?'✓':'')+'</i><span>'+esc(c.opts[k])+'</span></button>'; }
+        return h;
+      }).join('')+'</details>';
+    }).join('');
+    $('mvBox').innerHTML = [0.4,0.6,0.8,1].map(function(v){ return '<button data-mv="'+v+'" class="'+(S.mv===v?'on':'')+'">'+v+' 元</button>'; }).join('');
+    var mo = ''; for(var m=1;m<=12;m++) mo += '<button data-bm="'+m+'" class="'+(S.bm===m?'on':'')+'">'+m+' 月</button>';
+    $('moBox').innerHTML = mo;
+  }
+
+  function go(tab){
+    S.tab = tab;
+    ['pick','book','stat','cards','news'].forEach(function(t){ $('v-'+t).hidden = t!==tab; });
+    [].forEach.call(document.querySelectorAll('.tabs button'),function(b){ b.classList.toggle('on', b.dataset.go===tab); });
+    if(tab==='pick'){ renderHits(); renderSc(); renderRes(); } else if(tab==='cards') renderCards(); else if(tab==='book') renderBook(); else if(tab==='stat') renderStat();
+    window.scrollTo(0,0);
+  }
+  function toRes(){ var y = $('resTitle').getBoundingClientRect().top + window.scrollY - 12; window.scrollTo(0,y); }
+
+  document.addEventListener('click', function(e){
+    var t = e.target.closest('button'); if(!t) return;
+    var d = t.dataset;
+    if(d.sc){ S.sc=d.sc; S.pick=''; S.q=''; $('q').value=''; renderHits(); renderSc(); renderRes(); save(); toRes(); }
+    else if(d.hit){ pickMerchant(d.hit); renderHits(); renderSc(); renderRes(); save(); toRes(); }
+    else if(d.eg){ S.q=d.eg; $('q').value=d.eg; S.pick=''; renderHits(); renderSc(); renderRes(); save(); }
+    else if(d.who){ S.who=d.who; renderRes(); }
+    else if(d.card){ var i=S.mine.indexOf(d.card); if(i>=0) S.mine.splice(i,1); else S.mine.push(d.card);
+      S.who='mine'; renderCards(); save(); }
+    else if(d.opt){ S.opt[d.opt] = !S.opt[d.opt]; if(S.tab==='cards') renderCards(); else renderRes(); save(); }
+    else if(d.mv){ S.mv=parseFloat(d.mv); renderCards(); save(); }
+    else if(d.bm){ var m=parseInt(d.bm,10); S.bm = (S.bm===m? 0: m); renderCards(); save(); }
+    else if(d.log){ var me=curMerchant(); addRec(S.sc, me? me.n : scById(S.sc).name, amount(), d.log, today()); t.textContent='已記到記帳'; t.classList.add('ok'); t.disabled=true; }
+    else if(d.ym){ shiftYm(parseInt(d.ym,10)); if(S.tab==='book') renderBook(); else renderStat(); }
+    else if(d.bhit){ var e2=null; (D.merchants||[]).forEach(function(x){ if(x.n===d.bhit) e2=x; }); if(e2){ F.n=e2.n; F.sc=e2.sc; renderBookForm(); } }
+    else if(d.bsc){ F.sc=d.bsc; if(!F.q) F.n=scById(d.bsc).name; else F.n=F.q; $('bcatBox').open=false; renderBookForm(); }
+    else if(d.bcard){ F.card=d.bcard; renderBookForm(); }
+    else if(d.save){ var a=parseInt(half($('bamt').value).replace(/[^0-9]/g,''),10)||0, dt=parseDate($('bdate').value), er='';
+      if(!F.sc) er='還沒選在哪裡刷：打店名後點一個結果，或打開「類別」選。'; else if(!a) er='金額還沒填。'; else if(!F.card) er='還沒選刷哪張卡。'; else if(!dt) er='日期請打成 2027/01/02 這樣。';
+      $('berr').hidden=!er; $('berr').textContent=er;
+      if(!er){ addRec(F.sc, F.n||scById(F.sc).name, a, F.card, dt); S.ym=dt.slice(0,7); F.q='';F.sc='';F.n=''; $('bq').value=''; $('bamt').value=''; renderBook(); } }
+    else if(d.del){ if(t.dataset.sure){ S.recs=S.recs.filter(function(r){return String(r.id)!==d.del}); save(); renderBook(); } else { t.dataset.sure='1'; t.textContent='確定刪除？再按一次'; } }
+    else if(d.bk){ var msg='';
+      if(d.bk==='copy'){ var txt=JSON.stringify(dump()); $('bkTxt').value=txt; try{ navigator.clipboard.writeText(txt).then(function(){},function(){}); }catch(e3){} msg='備份文字已放在下面的框裡並複製，貼到記事本或 LINE 記事本存起來。'; }
+      else { try{ var o=JSON.parse($('bkTxt').value); if(!o || !o.mine) throw 0; load(o); save(); renderCards(); msg='已還原。'; }catch(e4){ msg='這段文字不是備份，沒有還原。'; } }
+      $('bkMsg').hidden=false; $('bkMsg').textContent=msg; }
+    else if(d.go){ go(d.go); }
+  });
+  $('q').addEventListener('input', function(){ S.q=this.value; S.pick=''; renderHits(); renderSc(); renderRes(); save(); });
+  $('amt').addEventListener('input', function(){ S.amt=this.value; renderRes(); save(); });
+  $('bq').addEventListener('input', function(){ F.q=this.value; F.n=this.value; var hs=search(F.q); if(hs.length){ F.n=hs[0].n; F.sc=hs[0].sc; } renderBookForm(); });
+  $('bdate').addEventListener('input', function(){ F.d=this.value; });
+  ['q','amt','bq','bamt','bdate','bkTxt'].forEach(function(id){ $(id).addEventListener('focus', function(){ var el=this; setTimeout(function(){ try{ el.scrollIntoView({block:'center'}); }catch(e){} }, 300); }); });
+
+  function start(hot){
+    try{ load(JSON.parse(localStorage.getItem(KEY)||'null')); }catch(e){}
+    if(hot && hot.S) load(hot.S);
+    $('upd').textContent = '資料更新：'+(D.updated||'')+(D.nextCheck?'　下次：'+D.nextCheck:'');
+    $('chg').innerHTML = (D.changes||[]).map(function(c){ return '<li>'+esc(c)+'</li>'; }).join('');
+    $('eg').innerHTML = ['日本 Apple 官網','東京迪士尼','日本藥妝','蝦皮','買機票'].map(function(t){ return '<button data-eg="'+t+'">'+t+'</button>'; }).join('');
+    $('q').value = S.q||''; $('amt').value = S.amt||'';
+    go(S.tab||'pick');
+  }
+  var h = window.claude && window.claude.hot;
+  if(h && h.snapshot) h.snapshot(function(){ return {S:S}; });
+  if(h && h.ready) h.ready(start); else start((h && h.data) || {});
+})();
+</script>
+</body>
+</html>
