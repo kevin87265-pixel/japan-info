@@ -334,3 +334,4 @@ details.cpc[open]{border-color:var(--blue)}details.cpc>:not(summary){margin:0 16
 }
 .cpa i{font-style:normal;white-space:nowrap}
 .xz{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:var(--cream);font-size:16px;line-height:1.6}.xz b{display:block;font-size:13px;color:#94590a;letter-spacing:.04em;margin-bottom:2px}
+.xd{margin:18px 0 6px;border:1px solid var(--line);border-radius:16px;background:#fff;padding:0 14px}.xd summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:60px;cursor:pointer}.xd summary::-webkit-details-marker{display:none}.xd summary svg{flex:none;width:20px;height:20px;color:var(--blue,#1d4fb4);transition:transform .2s}.xd[open] summary svg{transform:rotate(180deg)}.xd summary b{display:block;font-size:17px}.xd summary small{display:block;font-size:13px;color:var(--sub)}.xd[open]{padding-bottom:12px}
