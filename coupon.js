@@ -101,50 +101,59 @@ const AR = [
 ];
 const today = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
 const live = () => C.filter(c => !c.until || c.until >= today());
-const s = { q: '', area: '', cat: '', msg: '' }, CATS = ['藥妝', '電器', '百貨', '綜合', '免稅店'];
+const s = { q: '', big: '東京', area: '', cat: '', msg: '' }, CATS = ['藥妝', '電器', '百貨', '綜合', '免稅店'];
+/* 大區域。東京以外只列全國連鎖的券，當地有沒有店沒有逐間查，讓人自己開地圖找 */
+const BIG = [['東京', 35.68, 139.76], ['大阪', 34.70, 135.50], ['京都', 35.01, 135.76], ['名古屋', 35.17, 136.90], ['福岡', 33.59, 130.41], ['札幌', 43.06, 141.35], ['沖繩', 26.21, 127.68]], NAT = ['donki', 'matsukiyo', 'bic', 'sundrug', 'cocokara', 'tsuruha', 'yamada', 'edion'];
+const tk = () => s.big === '東京', bigOf = q => { const w = q.trim().replace('沖縄', '沖繩').replace('那霸', '沖繩').replace('博多', '福岡').replace('北海道', '札幌'); return BIG.find(b => b[0] === w)?.[0] || ''; };
 const low = t => t.trim().toLowerCase();
 const areaOf = q => { const w = low(q); return w ? AR.find(a => a[0] === q.trim() || a[0].includes(w) || w.includes(a[0]) || a[1].toLowerCase().split(' ').some(k => k === w || (w.length > 1 && (k.includes(w) || w.includes(k)))))?.[0] || '' : ''; };
 const hitC = (c, q) => { const w = low(q); return w.length > 0 && [c.name, c.jp, c.cat, c.id].some(t => t.toLowerCase().includes(w)); };
-const cur = () => s.area || areaOf(s.q);
-const sel = (a, k, q) => live().filter(c => (!a || c.at[a]) && (!k || c.cat === k) && (!q || hitC(c, q)));
-const pick = () => { const q = s.q.trim(); return sel(cur(), s.cat, !s.area && areaOf(q) ? '' : q); };
+const cur = () => tk() ? s.area || areaOf(s.q) : '';
+const sel = (a, k, q, g = s.big) => live().filter(c => (g === '東京' ? !a || c.at[a] : NAT.includes(c.id)) && (!k || c.cat === k) && (!q || hitC(c, q)));
+const qq = () => { const q = s.q.trim(); return bigOf(q) || (!s.area && areaOf(q)) ? '' : q; };
+const pick = () => sel(cur(), s.cat, qq());
 const fb = (k, t, v) => `<button type="button" class="fb${v ? ' on' : ''}" data-cpsh="${k}"><small>${t}</small><b>${esc(v || '全部')}</b>${ic('down')}</button>`;
-const bar = () => fb('area', '地區', cur()) + fb('cat', '類別', s.cat);
+const bar = () => fb('big', '大區域', s.big).replace('class="fb on"', 'class="fb"') + (tk() ? fb('area', '地區', cur()) : '') + fb('cat', '類別', s.cat);
 const card = (c, a, open) => `<details class="cpc" id="cp-${c.id}"${open ? ' open' : ''}><summary><span><b class="cpn1">${esc(c.name)}</b><small>${c.cat}${a && c.at[a] && c.at[a] !== 1 ? '・' + esc(c.at[a]) : ''}</small></span><b class="cpx">${esc(c.max)}</b>${ic('down')}</summary>
 <ul class="cpt">${c.tiers.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
 <a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">打開優惠券</a>
-<p class="cpa">${ic('people')}<span>${Object.keys(c.at).join('、')}有店</span></p>
+${tk() ? `<p class="cpa">${ic('people')}<span>東京：${Object.keys(c.at).join('、')}有店</span></p>` : `<a class="btn s cpm" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.jp + ' ' + s.big)}" target="_blank" rel="noopener">在地圖找${s.big}的${esc(c.name)}</a>`}
 <div class="cpd"><p><b>不能折：</b>${esc(c.no)}</p><ul>${c.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="note">${c.until ? '用到 ' + c.until.replace(/-0?/g, '/') : esc(c.unt)}・${md(c.checked)} 查證・來源 ${esc(c.src)}</p></div></details>`;
 const list = () => { const l = pick(), a = cur(), q = s.q.trim();
-  const nm = !s.area && areaOf(q) ? '' : q, ti = [a, s.cat, nm && '「' + nm + '」'].filter(Boolean).map(esc).join('・');
-  return `${s.msg ? `<p class="warn">${esc(s.msg)}</p>` : ''}<h2 class="area">${ti ? ti + (a && !nm && !s.cat ? '用得到的' : '') : '全部'}<small>${l.length} 張</small></h2>${l.length ? `<div class="cps">${l.map(c => card(c, a, l.length <= 2)).join('')}</div>` : `<div class="none"><b>這裡還沒有整理到</b><p>換一個地區或類別，或直接看全部。</p><button type="button" class="btn s" data-cpall="1">看全部</button></div>`}`; };
-V.coupon = () => `<div class="ph"><h1>優惠券</h1><p>結帳前打開給店員看，退稅之外還能再折。都是店家給旅客的，不用錢、不用註冊。</p></div><div class="body cpw">
-<label class="find">${ic('find')}<input type="text" id="cpQ" placeholder="找店家或地名，例：松本清、新宿" aria-label="店家或地名" autocomplete="off" enterkeyhint="search" value="${esc(s.q)}"></label>
+  const nm = qq(), ti = [tk() ? a || '東京' : s.big, s.cat, nm && '「' + nm + '」'].filter(Boolean).map(esc).join('・');
+  return `${s.msg ? `<p class="warn">${esc(s.msg)}</p>` : ''}<h2 class="area">${ti ? ti + (a && !nm && !s.cat ? '用得到的' : '') : '全部'}<small>${l.length} 張</small></h2>${tk() ? '' : `<p class="note cpo">${s.big}列的是全國連鎖的券，日本各地的分店大多能用。${s.big}哪裡有店我們沒有逐間查，請按每張裡面的地圖找。</p>`}${l.length ? `<div class="cps">${l.map(c => card(c, a, l.length <= 2)).join('')}</div>` : `<div class="none"><b>這裡還沒有整理到</b><p>換一個區域或類別，或直接看全部。</p><button type="button" class="btn s" data-cpall="1">看全部</button></div>`}`; };
+V.coupon = () => `<div class="ph"><h1>優惠券</h1><p>結帳前打開給店員看，退稅之外還能再折。都是店家給旅客的，不用錢、不用註冊。</p>${A.seg('coupon', [['goods', '商品'], ['shops', '店家'], ['coupon', '優惠券']]).replace('class="seg"', 'class="seg s3"')}</div><div class="body cpw">
+<label class="find">${ic('find')}<input type="text" id="cpQ" placeholder="找店家或地名，例：松本清、大阪" aria-label="店家或地名" autocomplete="off" enterkeyhint="search" value="${esc(s.q)}"></label>
 <button type="button" class="btn w cpg" data-cpgeo="1">${ic('people')}用我現在的位置找</button>
 <div class="fbar" id="cpB">${bar()}</div>
 <div id="cpL">${list()}</div>
 <h2 class="area">用之前先知道</h2><ul class="cpn"><li>退稅和優惠券是兩件事。退稅是出境時退消費稅，優惠券是店家另外再折。<a href="#info-taxfree">退稅新制看這裡</a></li><li>一筆只能用一張，不能和其他折扣一起用。</li><li>付錢前就要給店員看，付完不能補。</li><li>只買幾千日圓：Bic Camera、多慶屋滿 5,000 就能折，百貨滿 1,000 到 3,000 就能折。唐吉訶德和藥妝店要滿 1 萬。</li><li>條碼在各家的優惠券頁面上，按「打開優惠券」會連過去。條件以那一頁和店員說的為準。</li><li>你的位置只在你的手機上比對，不會傳給我們。</li></ul></div>`;
 const toB = () => { const y = $('#cpB').getBoundingClientRect().top + scrollY - document.getElementById('bar').offsetHeight; if (scrollY > y) scrollTo(0, y); };
 const paintL = () => { const b = $('#cpL'); if (b) b.innerHTML = list(); const f = $('#cpB'); if (f) f.innerHTML = bar(); };
-hook.input.push(t => { if (t.id === 'cpQ') { s.q = t.value; if (areaOf(s.q)) s.area = ''; s.msg = ''; paintL(); } });
+hook.input.push(t => { if (t.id === 'cpQ') { s.q = t.value; const g = bigOf(s.q); if (g) { s.big = g; s.area = ''; } else if (areaOf(s.q)) { s.big = '東京'; s.area = ''; } s.msg = ''; paintL(); } });
 hook.click.push((d, b) => {
-  if (d.cpall) { s.area = s.cat = s.q = s.msg = ''; const i = $('#cpQ'); if (i) i.value = ''; paintL(); return true; }
-  if (d.cpsh) { const ar = d.cpsh === 'area', now = ar ? cur() : s.cat, q = !s.area && areaOf(s.q) ? '' : s.q.trim(), n = v => ar ? sel(v, s.cat, q).length : sel(cur(), v, q).length;
-    sheet(ar ? '地區' : '類別', `<div class="ops">${[['', '全部'], ...(ar ? AR.map(a => [a[0], a[0]]) : CATS.map(c => [c, c]))].map(o => `<button type="button" data-cpset="${d.cpsh}" data-v="${o[0]}" aria-pressed="${o[0] === now}"${n(o[0]) ? '' : ' disabled'}><span>${o[1]}</span><small>${n(o[0])} 張</small>${o[0] === now ? ic('check') : ''}</button>`).join('')}</div>`); return true; }
-  if (d.cpset) { if (d.cpset === 'area') { s.area = d.v; if (areaOf(s.q)) { s.q = ''; const i = $('#cpQ'); if (i) i.value = ''; } } else s.cat = d.v; s.msg = ''; $('dialog[open]')?.close(); paintL(); toB(); return true; }
+  if (d.cpall) { s.big = '東京'; s.area = s.cat = s.q = s.msg = ''; const i = $('#cpQ'); if (i) i.value = ''; paintL(); return true; }
+  if (d.cpsh) { const k = d.cpsh, q = qq(), now = k === 'big' ? s.big : k === 'area' ? cur() : s.cat, n = v => k === 'big' ? sel('', s.cat, q, v).length : k === 'area' ? sel(v, s.cat, q).length : sel(cur(), v, q).length;
+    const ops = k === 'big' ? BIG.map(b => [b[0], b[0]]) : [['', '全部'], ...(k === 'area' ? AR.map(a => [a[0], a[0]]) : CATS.map(c => [c, c]))];
+    sheet({ big: '大區域', area: '東京的哪一區', cat: '類別' }[k], `<div class="ops">${ops.map(o => `<button type="button" data-cpset="${k}" data-v="${o[0]}" aria-pressed="${o[0] === now}"${n(o[0]) ? '' : ' disabled'}><span>${o[1]}</span><small>${n(o[0])} 張</small>${o[0] === now ? ic('check') : ''}</button>`).join('')}</div>`); return true; }
+  if (d.cpset) { const clr = () => { if (areaOf(s.q) || bigOf(s.q)) { s.q = ''; const i = $('#cpQ'); if (i) i.value = ''; } };
+    if (d.cpset === 'big') { s.big = d.v; s.area = ''; clr(); if (!sel('', s.cat, qq()).length) s.cat = ''; } else if (d.cpset === 'area') { s.area = d.v; clr(); } else s.cat = d.v;
+    s.msg = ''; $('dialog[open]')?.close(); paintL(); toB(); return true; }
   if (d.cpgeo) {
     if (!navigator.geolocation) { toast('這個瀏覽器不能讀位置，請直接點地名'); return true; }
     b.disabled = true;
     navigator.geolocation.getCurrentPosition(p => { b.disabled = false; const { latitude: la, longitude: lo } = p.coords, km = a => Math.hypot((a[2] - la) * 111, (a[3] - lo) * 91), n = [...AR].sort((x, y) => km(x) - km(y))[0];
       s.q = ''; const i = $('#cpQ'); if (i) i.value = '';
-      if (km(n) <= 2.5) { s.area = n[0]; s.msg = ''; } else { s.area = ''; s.msg = '你附近沒有整理到的地區，先列出全部。'; }
+      const g = [...BIG].sort((x, y) => Math.hypot((x[1] - la) * 111, (x[2] - lo) * 91) - Math.hypot((y[1] - la) * 111, (y[2] - lo) * 91))[0], gk = Math.hypot((g[1] - la) * 111, (g[2] - lo) * 91);
+      if (km(n) <= 2.5) { s.big = '東京'; s.area = n[0]; s.msg = ''; } else if (gk <= 40) { s.big = g[0]; s.area = ''; s.msg = g[0] === '東京' ? '你附近沒有整理到的地區，先列出東京全部。' : ''; } else { s.big = '東京'; s.area = ''; s.msg = '你現在不在我們整理到的區域，先列出東京的。可以自己選大區域。'; }
       paintL(); const y = $('#cpB').getBoundingClientRect().top + scrollY - document.getElementById('bar').offsetHeight; scrollTo(0, y); }, () => { b.disabled = false; toast('讀不到位置，請直接點地名'); }, { timeout: 8000, maximumAge: 300000 });
     return true; }
 });
 /* 給全站搜尋用：打地名或店名，先跳出用得到的優惠券 */
-window.JPCP = q => { const w = q.trim(); if (!w) return ''; const a = areaOf(w), l = live().filter(c => a ? c.at[a] : hitC(c, w)); if (!l.length) return '';
+window.JPCP = q => { const w = q.trim(); if (!w) return ''; const g = bigOf(w); if (g && g !== '東京') { const l = sel('', '', '', g); return `<a class="cph" href="#coupon" data-cpgo="${g}" data-cpk="b">${ic('coupon')}<span><b>${g}用得到的優惠券 ${l.length} 張</b><small>${l.slice(0, 3).map(c => c.name).join('、')}…</small></span></a>`; }
+  const a = areaOf(w), l = live().filter(c => a ? c.at[a] : hitC(c, w)); if (!l.length) return '';
   return `<a class="cph" href="#coupon" data-cpgo="${esc(a || w)}" data-cpk="${a ? 'a' : 'q'}">${ic('coupon')}<span><b>${a ? esc(a) + '用得到的優惠券' : '優惠券'} ${l.length} 張</b><small>${l.slice(0, 3).map(c => c.name).join('、')}${l.length > 3 ? '…' : ''}</small></span></a>`; };
-document.addEventListener('click', e => { const t = e.target.closest('[data-cpgo]'); if (!t) return; if (t.dataset.cpk === 'a') { s.area = t.dataset.cpgo; s.q = ''; } else { s.q = t.dataset.cpgo; s.area = ''; } s.cat = ''; s.msg = ''; }, true);
+document.addEventListener('click', e => { const t = e.target.closest('[data-cpgo]'); if (!t) return; if (t.dataset.cpk === 'b') { s.big = t.dataset.cpgo; s.area = s.q = ''; } else if (t.dataset.cpk === 'a') { s.big = '東京'; s.area = t.dataset.cpgo; s.q = ''; } else { s.q = t.dataset.cpgo; s.area = ''; } s.cat = ''; s.msg = ''; }, true);
 A.couponN = () => live().length;
 window.JPCPL = () => live().map(c => [c.id, c.name]);
 })();

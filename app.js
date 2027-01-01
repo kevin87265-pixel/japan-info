@@ -211,7 +211,7 @@ const seg = (cur, l) => `<div class="seg">${l.map(a => `<button type="button" da
 /* 一次只放幾則，要看再展開，不用一直滑 */
 const pager = (k, l, n, f, cls, u) => { const m = st.n[k] || n; return `<div class="${cls}">${l.slice(0, m).map(x => f(x)).join('')}</div>${l.length > m ? `<button type="button" class="btn w more" data-more="${esc(k)}" data-v="${m + n * 2}">再看下去，還有 ${l.length - m} ${u}</button>` : ''}`; };
 function shopPage(mode) {
-  const g = mode === 'goods', f = st.f[mode], tabs = seg(mode, [['goods', '商品'], ['shops', '店家']]);
+  const g = mode === 'goods', f = st.f[mode], tabs = seg(mode, [['goods', '商品'], ['shops', '店家'], ['coupon', '優惠券']]).replace('class="seg"', 'class="seg s3"');
   let list = g ? D.items.filter(i => FL.goods.cat.ok(i, f.cat) && FL.goods.brand.ok(i, f.brand) && (!st.fav.goods || faved(i.id))) : D.places.filter(p => FL.shops.cat.ok(p, f.cat) && FL.shops.dist.ok(p, f.dist));
   if (g) list = [...list].sort(f.sort === SORT[1] ? (a, b) => a.price - b.price : f.sort === SORT[2] ? (a, b) => b.price - a.price : (a, b) => (b.frm || '') < (a.frm || '') ? -1 : 1);
   const by = !g && [...new Set(list.map(p => f.dist === '全部' ? p.district : p.cat))];
@@ -265,7 +265,7 @@ async function submit() {
 }
 
 /* ---- 換頁 ---- */
-const NAV = [['home', '首頁'], ['info', '情報'], ['goods', '商品店家'], ['plan', '我的行程'], ['people', '交流']], TAB = { talk: 'info', shops: 'goods', join: 'people', msg: 'people', me: '', privacy: '', rules: '', wants: 'people', stats: '', contact: '', promo: '', coupon: '', deals: '', find: '', admin: '' };
+const NAV = [['home', '首頁'], ['info', '情報'], ['goods', '商品店家'], ['plan', '我的行程'], ['people', '交流']], TAB = { talk: 'info', shops: 'goods', join: 'people', msg: 'people', me: '', privacy: '', rules: '', wants: 'people', stats: '', contact: '', promo: '', coupon: 'goods', deals: '', find: '', admin: '' };
 const pos = {}, hist = []; let cur = '', silent = 0;
 const barH = () => $('#bar').offsetHeight, toList = () => { const b = $('.body', view); if (!b) return; const y = b.getBoundingClientRect().top + scrollY - barH(); if (scrollY > y) scrollTo(0, y); };
 const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
@@ -297,7 +297,7 @@ function route() {
   $$('#tabs a,#topnav a').forEach(a => a.dataset.t === r[1] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const bk = hist.length > 1 && hist[hist.length - 2] === h; if (bk) hist.pop(); else if (hist[hist.length - 1] !== h) hist.push(h);
   document.documentElement.style.setProperty('--barh', barH() + 'px');
-  const bb = $('#back'); bb.hidden = NAV.some(n => n[0] === h) || ['talk', 'shops', 'wants', 'msg'].includes(h); bb.dataset.up = r[1] && r[1] !== h ? r[1] : 'home';
+  const bb = $('#back'); bb.hidden = NAV.some(n => n[0] === h) || ['talk', 'shops', 'wants', 'msg', 'coupon'].includes(h); bb.dataset.up = r[1] && r[1] !== h ? r[1] : 'home';
   after(h);
   scrollTo(0, same || silent || bk ? pos[h] || 0 : 0); silent = 0; upBtn();
 }
