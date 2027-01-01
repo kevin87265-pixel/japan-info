@@ -612,7 +612,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
     }).join('');
     if(total>rows.length) html += '<button class="morebtn" data-more="1">再看 10 張（還有 '+(total-rows.length)+' 張）</button>';
     if(!rows.length) html = '<div class="panel">你勾的卡在這個地方都沒有資料。</div>';
-    if(recs.length){ html += '<div class="recbox"><h3>你沒有、但這裡更划算的卡</h3><p>全部的卡裡排前三名、你手上沒有的，下次辦卡可以參考。</p>'+recs.map(function(r){ var x=r.x, c=x.c, v=x.v;
+    if(recs.length){ html += '<div class="recbox"><h3>前三名裡你還沒有的卡</h3><p>全部的卡裡排前三名、你手上沒有的，下次辦卡可以參考。</p>'+recs.map(function(r){ var x=r.x, c=x.c, v=x.v;
         var act = live(x.parts, function(p){ return ok(c,p); }), off = x.parts.filter(function(p){ return act.indexOf(p)<0 && !ok(c,p); });
         var rate = (c.kind==='mile' && v.perNT>0) ? fmt(1/v.perNT)+' 元 1 哩（約 '+fmt(v.pct)+'%）' : fmt(v.pct)+'%';
         var why = [];
