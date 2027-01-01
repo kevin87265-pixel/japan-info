@@ -42,15 +42,16 @@ const check = (x, talk, old) => {
   if (!ART.includes(x.art)) bad(x, '沒有這張插圖：' + x.art); (x.places || []).forEach(i => D.places.some(p => p.id === i) || bad(x, '沒有這間店：' + i)); (x.items || []).forEach(i => D.items.some(p => p.id === i) || bad(x, '沒有這個商品：' + i));
   const t = [x.title, x.lead, ...(x.points || [])].join(' '); if (/<|https?:|@\w{3,}|加\s*(賴|LINE)|治療|療效|保證/i.test(t)) bad(x, '內文不能有網址、帳號、標籤或療效保證');
 };
-const OK = ['id', 'sec', 'topic', 'area', 'title', 'lead', 'points', 'frm', 'to', 'until', 'when', 'checked', 'src', 'buyer', 'places', 'items', 'art', 'also', 'hot', 'alert'];
+const OK = ['id', 'sec', 'topic', 'area', 'title', 'lead', 'points', 'frm', 'to', 'until', 'when', 'checked', 'src', 'buyer', 'places', 'items', 'art', 'also', 'hot', 'alert', 'posts'];
+const okPosts = x => { if (x.posts !== undefined && (!Array.isArray(x.posts) || x.posts.length > 2 || x.posts.some(p => !/^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}\/status\/\d{5,25}$/.test(p)))) bad(x, 'posts 最多放 2 則官方帳號的 X 貼文，格式 https://x.com/帳號/status/數字'); };
 const add = (l, talk) => (l || []).forEach(x => {
-  Object.keys(x).forEach(k => OK.includes(k) || bad(x, '多了不認識的欄位 ' + k)); check(x, talk);
+  Object.keys(x).forEach(k => OK.includes(k) || bad(x, '多了不認識的欄位 ' + k)); check(x, talk); okPosts(x);
   if (all().some(y => y.id === x.id)) bad(x, 'id 已經有了'); const same = all().find(y => norm(y.title) === norm(x.title || '')); if (same) bad(x, '標題跟 ' + same.id + ' 重複');
   const o = { frm: null, to: null, buyer: false, places: [], items: [], also: [], ...x, added: today }; talk ? T.items.unshift(o) : D.infos.push(o);
 });
 if ((N.infos || []).length + (N.talk || []).length > 12) err.push('一天最多新增 12 則');
 add(N.infos, 0); add(N.talk, 1);
-(N.fix || []).forEach(p => { const x = all().find(y => y.id === p.id); if (!x) return bad(p, '找不到這一則'); Object.keys(p).forEach(k => OK.includes(k) && k !== 'sec' || bad(p, '不能改 ' + k)); if (!isD(p.checked)) bad(p, 'fix 要附新的 checked'); Object.assign(x, p); check(x, T.items.includes(x), 1); });
+(N.fix || []).forEach(p => { const x = all().find(y => y.id === p.id); if (!x) return bad(p, '找不到這一則'); Object.keys(p).forEach(k => OK.includes(k) && k !== 'sec' || bad(p, '不能改 ' + k)); if (!isD(p.checked)) bad(p, 'fix 要附新的 checked'); okPosts(p); Object.assign(x, p); check(x, T.items.includes(x), 1); });
 if (N.rate) { const r = N.rate, was = D.rate?.v; if (typeof r.v !== 'number' || r.v < .12 || r.v > .35 || (was && Math.abs(r.v / was - 1) > .06)) err.push('匯率不對勁：' + r.v + '（上次 ' + was + '），請換一家銀行再對一次'); else if (!isD(r.at) || r.at > today || r.at < plus(today, -6) || !/^https:/.test(r.url || '') || !r.name) err.push('匯率要有 at 日期（6 天內）、name 銀行、url'); else D.rate = { v: r.v, at: r.at, name: r.name, url: r.url }; }
 const old = plus(today, -14), drop = new Set((N.drop || []).filter(i => { if (KEEP.includes(i)) { err.push(i + ' 是首頁固定的，不能刪'); return 0; } return 1; })); if (drop.size > 5) err.push('一天最多刪 5 則');
 all().forEach(x => { if (end(x) && end(x) < old && !KEEP.includes(x.id)) drop.add(x.id); });

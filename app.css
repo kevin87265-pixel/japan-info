@@ -249,3 +249,5 @@ button.tg{border:0;cursor:pointer;position:relative}button.tg::after{content:"";
 .tx{border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px;background:#fff}.tx>b{display:block;font:900 18px/1.4 var(--h);margin-bottom:10px}.tx>b small{font:500 15px/1.4 inherit;font-family:inherit;color:var(--sub);margin-inline-start:8px}.tx .btn{margin-top:14px}.tx .pts{margin:0}
 .cpy2{background:var(--cream);border-radius:14px;padding:14px;line-height:1.7;font-size:16px;overflow-wrap:anywhere}.cpy2 p{margin:0;text-wrap:pretty}.cpy2 .gap{height:.9em}
 .cdp{display:block;width:100%;max-width:360px;border-radius:16px;border:1px solid var(--line)}.cdp.q{max-width:260px;margin-top:16px}.tx .act,.lk .act{margin-bottom:0}
+
+.xe{margin:12px 0;min-height:48px;max-width:550px}.xe .twitter-tweet,.art .twitter-tweet{margin:0!important;max-width:100%!important}.xe+.note,.twitter-tweet+.note{margin-bottom:6px}
