@@ -22,7 +22,7 @@ window.CARD_DATA = {
     "台新 Richart 卡：七個方案延到 2027 年底，國外最高 3.3% 不變。",
     "中信 LINE Pay 卡：國外店裡刷 2.8% 延到 2027 年底；登錄加碼先到 3/31。",
     "玉山星宇卡：2027 的規則銀行還沒公告，這裡先放 2026 的數字。",
-    "這次新增 25 張卡（滙豐、凱基、陽信、星展、樂天、遠東、華南、合庫、兆豐等），目前共 48 張，還會繼續補。",
+    "今天新增 38 張卡（滙豐、凱基、陽信、星展、樂天、遠東、華南、合庫、兆豐等），目前共 61 張（含航空哩程卡 17 張），還會繼續補。",
     "中信中油卡、秀泰卡：還沒查到 2027 的公告，先放 2026 的資料。"
   ],
   scenarios: [
@@ -167,7 +167,8 @@ window.CARD_DATA = {
     { id: "ci_uni", bank: "中國信託", name: "uniopen 聯名卡", kind: "pts", unit: "點數",
       r: {
         ov_store: [{ p: 3, t: "國外店裡刷，不用登錄", u: "2027/6/30" }, { p: 3, cap: 13333, t: "加碼每月最多 400 點", u: "2027/6/30" }],
-        ov_online: [{ p: 2, u: "2027/6/30" }]
+        ov_online: [{ p: 2, u: "2027/6/30" }],
+        tw_cvs: [{ p: 3, t: "7-11 等統一集團通路", u: "2027/6/30", q: 1 }]
       } },
     { id: "fb_costco", bank: "台北富邦", name: "Costco 聯名卡", kind: "pts", unit: "好多金",
       opts: { reg: "這個月 1 日我有登錄「海外旅遊加碼」" },
@@ -210,10 +211,15 @@ window.CARD_DATA = {
         jp_suica: [{ p: 2.5 }, { p: 6, need: "reg", cap: 6666, t: "交通卡儲值算指定通路；每期最多 400 元", q: 1 }]
       } },
     { id: "es_uni", bank: "玉山", name: "Unicard", kind: "pts", unit: "玉山點數",
-      opts: { auto: "我有設電子帳單和玉山帳戶自動扣繳", any: "我選「任意選」，而且有把日本選進去" },
+      opts: { auto: "我有設電子帳單和玉山帳戶自動扣繳", any: "我選「任意選」，而且有把要刷的地方選進去" },
       r: {
         tw_general: [{ p: 0.3, t: "基本回饋" }, { p: 0.7, need: "auto" }],
-        jp_store: [{ p: 0.3, t: "基本回饋" }, { p: 0.7, need: "auto" }, { p: 2.5, need: "any", cap: 40000, t: "加碼每月最多 1,000 點", u: "2027/6/30" }]
+        jp_store: [{ p: 0.3, t: "基本回饋" }, { p: 0.7, need: "auto" }, { p: 2.5, need: "any", cap: 40000, t: "加碼每月最多 1,000 點", u: "2027/6/30" }],
+        tw_online: [{ p: 0.3, t: "基本回饋" }, { p: 0.7, need: "auto" }, { p: 2.5, need: "any", cap: 40000, t: "蝦皮、momo 等百大指定通路；加碼每月最多 1,000 點", u: "2027/6/30" }],
+        tw_food: [{ p: 0.3, t: "基本回饋" }, { p: 0.7, need: "auto" }, { p: 2.5, need: "any", cap: 40000, t: "Uber Eats 等百大指定通路；加碼每月最多 1,000 點", u: "2027/6/30" }],
+        linepay: [{ p: 0.3, t: "基本回饋" }, { p: 0.7, need: "auto" }, { p: 2.5, need: "any", cap: 40000, t: "行動支付列在百大指定通路；加碼每月最多 1,000 點", u: "2027/6/30" }],
+        tw_cvs: [{ p: 0, t: "超商不給回饋" }],
+        tw_px: [{ p: 0, t: "全聯不給回饋" }]
       } },
     { id: "es_ubear", bank: "玉山", name: "U Bear 卡", kind: "cash", unit: "現金",
       opts: { auto: "我有設電子帳單和玉山帳戶自動扣繳" },
@@ -443,6 +449,59 @@ window.CARD_DATA = {
         tw_general: [{ m: 20 }],
         ov_store: [{ m: 10, t: "國外指定消費", q: 1 }],
         flight: [{ m: 10, t: "限長榮官網買票", q: 1 }]
+      } },
+    { id: "fb_momo", bank: "台北富邦", name: "momo 卡", kind: "pts", unit: "mo 幣（店內）／現金（店外）",
+      note: "用 LINE Pay、街口付只算一般消費；分期沒有回饋。",
+      r: {
+        tw_online: [{ p: 3, cap: 66667, t: "限 momo 購物網；每期最多 2,000 mo 幣（到 2027 年 1 月帳單）" }],
+        tw_general: [{ p: 1, t: "momo 以外的一般消費" }],
+        ov_store: [{ p: 1 }],
+        ov_online: [{ p: 1 }]
+      } },
+    { id: "cathay_shopee", bank: "國泰世華", name: "蝦皮購物聯名卡", kind: "pts", unit: "蝦幣",
+      r: {
+        tw_online: [{ p: 4, t: "限蝦皮站內，最高 4% 蝦幣；細項條件待確認", q: 1 }]
+      } },
+    { id: "ci_panda", bank: "中國信託", name: "foodpanda 聯名卡", kind: "pts", unit: "胖達幣（只能折 foodpanda）", status: "old",
+      opts: { reg: "這一季我有登錄" },
+      r: {
+        tw_food: [{ p: 5, need: "reg", cap: 4000, t: "限 foodpanda App、單筆滿 288 元；每月最多 200 元", q: 1 }]
+      } },
+    { id: "fcb_ipass", bank: "第一銀行", name: "一卡通聯名卡", kind: "cash", unit: "現金",
+      opts: { auto: "我有設第一銀行帳戶自動扣繳" },
+      r: {
+        jp_store: [{ p: 3.5, need: "auto", t: "日本、韓國實體店", q: 1 }],
+        kt_store: [{ p: 3.5, need: "auto", t: "韓國實體店（泰國不算）", q: 1 }]
+      } },
+    { id: "hsbc_travel2", bank: "滙豐", name: "旅人御璽卡", kind: "mile", unit: "旅人積分（可 1:1 換多家航空哩程）", status: "old",
+      note: "年費 2,500。",
+      r: { tw_general: [{ m: 18 }], ov_store: [{ m: 15 }], ov_online: [{ m: 15, q: 1 }] } },
+    { id: "hsbc_travel3", bank: "滙豐", name: "旅人輕旅卡", kind: "mile", unit: "旅人積分（可 1:1 換多家航空哩程）", status: "old",
+      note: "辦電子帳單可免年費。",
+      r: { tw_general: [{ m: 20 }], ov_store: [{ m: 20 }], ov_online: [{ m: 20, q: 1 }] } },
+    { id: "kgi_mile", bank: "凱基", name: "雙幣哩程卡", kind: "mile", unit: "哩程點（可換華航、長榮、亞洲萬里通）", status: "old",
+      note: "每期最多 20,000 點。",
+      r: { tw_general: [{ m: 22 }], ov_store: [{ m: 22 }], ov_online: [{ m: 22, q: 1 }] } },
+    { id: "ts_cx1", bank: "台新", name: "國泰航空聯名卡（鈦金）", kind: "mile", unit: "亞洲萬里通", status: "old",
+      r: { tw_general: [{ m: 30 }], ov_store: [{ m: 25 }], ov_online: [{ m: 25, q: 1 }] } },
+    { id: "ts_cx2", bank: "台新", name: "國泰航空聯名卡（翱翔鈦金）", kind: "mile", unit: "亞洲萬里通", status: "old",
+      note: "年費 2,400。",
+      r: { tw_general: [{ m: 25 }], ov_store: [{ m: 15 }], ov_online: [{ m: 15, q: 1 }] } },
+    { id: "ts_cx3", bank: "台新", name: "國泰航空聯名卡（世界卡）", kind: "mile", unit: "亞洲萬里通", status: "old",
+      note: "年費 20,000。",
+      r: { tw_general: [{ m: 22 }], ov_store: [{ m: 15 }], ov_online: [{ m: 15, q: 1 }] } },
+    { id: "cathay_am1", bank: "國泰世華", name: "亞洲萬里通聯名卡（世界卡）", kind: "mile", unit: "亞洲萬里通", status: "old",
+      note: "年費 8,000。指定商店（加速器）最優 10 元 1 里，生日月最優 5 元 1 里，細項待確認。",
+      r: { tw_general: [{ m: 22 }], ov_store: [{ m: 22, q: 1 }] } },
+    { id: "cathay_am2", bank: "國泰世華", name: "亞洲萬里通聯名卡（鈦商卡）", kind: "mile", unit: "亞洲萬里通", status: "old",
+      note: "年費 1,800。指定商店（加速器）最優 10 元 1 里，細項待確認。",
+      r: { tw_general: [{ m: 25 }], ov_store: [{ m: 25, q: 1 }] } },
+    { id: "amex_eva", bank: "美國運通", name: "長榮航空簽帳白金卡", kind: "mile", unit: "長榮哩程", status: "old",
+      note: "年費 36,800。",
+      r: {
+        tw_general: [{ m: 25 }],
+        ov_store: [{ m: 25 }, { m: 50, t: "國外消費加碼 50%" }],
+        flight: [{ m: 25 }, { m: 50, t: "限長榮機票、長榮假期，加碼 50%" }]
       } }
   ]
 };
