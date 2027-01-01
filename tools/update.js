@@ -52,6 +52,12 @@ const add = (l, talk) => (l || []).forEach(x => {
 });
 if ((N.infos || []).length + (N.talk || []).length > 12) err.push('一天最多新增 12 則');
 add(N.infos, 0); add(N.talk, 1);
+// places：新增店家。每間都要有官方或可查證的來源，營業時間不確定就寫「各店不同，去之前看官網」，不要猜
+(N.places || []).forEach(p => { const K = ['id', 'name', 'ja', 'district', 'addr', 'hours', 'newyear', 'tip', 'checked', 'src', 'cat', 'map'];
+  Object.keys(p).forEach(k => K.includes(k) || bad(p, '店家多了不認識的欄位 ' + k)); ['id', 'name', 'ja', 'district', 'addr', 'hours', 'tip', 'cat'].forEach(k => (typeof p[k] === 'string' && p[k].trim()) || bad(p, '店家少了 ' + k));
+  if (!/^[a-z0-9]{2,20}$/.test(p.id || '')) bad(p, '店家 id 只能用小寫英文和數字'); if (D.places.some(q => q.id === p.id)) bad(p, '已經有這間店'); if (!isD(p.checked)) bad(p, '店家要有 checked');
+  if (!Array.isArray(p.src) || !p.src.length || p.src.some(s => !/^https:\/\//.test(s.url || '') || !s.name || !['官方', '媒體', '整理站'].includes(s.kind))) bad(p, '店家要有來源（name、url、kind）');
+  D.places.push({ newyear: '', ...p, map: p.map || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.ja + ' ' + p.district) }); });
 (N.fix || []).forEach(p => { const x = all().find(y => y.id === p.id); if (!x) return bad(p, '找不到這一則'); Object.keys(p).forEach(k => OK.includes(k) && k !== 'sec' || bad(p, '不能改 ' + k)); if (!isD(p.checked)) bad(p, 'fix 要附新的 checked'); okPosts(p); Object.assign(x, p); check(x, T.items.includes(x), 1); });
 if (N.rate) { const r = N.rate, was = D.rate?.v; if (typeof r.v !== 'number' || r.v < .12 || r.v > .35 || (was && Math.abs(r.v / was - 1) > .06)) err.push('匯率不對勁：' + r.v + '（上次 ' + was + '），請換一家銀行再對一次'); else if (!isD(r.at) || r.at > today || r.at < plus(today, -6) || !/^https:/.test(r.url || '') || !r.name) err.push('匯率要有 at 日期（6 天內）、name 銀行、url'); else D.rate = { v: r.v, at: r.at, name: r.name, url: r.url }; }
 const old = plus(today, -14), drop = new Set((N.drop || []).filter(i => { if (KEEP.includes(i)) { err.push(i + ' 是首頁固定的，不能刪'); return 0; } return 1; })); if (drop.size > 5) err.push('一天最多刪 5 則');
