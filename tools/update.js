@@ -42,10 +42,11 @@ const check = (x, talk, old) => {
   if (!ART.includes(x.art)) bad(x, '沒有這張插圖：' + x.art); (x.places || []).forEach(i => D.places.some(p => p.id === i) || bad(x, '沒有這間店：' + i)); (x.items || []).forEach(i => D.items.some(p => p.id === i) || bad(x, '沒有這個商品：' + i));
   const t = [x.title, x.lead, ...(x.points || [])].join(' '); if (/<|https?:|@\w{3,}|加\s*(賴|LINE)|治療|療效|保證/i.test(t)) bad(x, '內文不能有網址、帳號、標籤或療效保證');
 };
-const OK = ['id', 'sec', 'topic', 'area', 'title', 'lead', 'points', 'frm', 'to', 'until', 'when', 'checked', 'src', 'buyer', 'places', 'items', 'art', 'also', 'hot', 'alert', 'posts'];
+const OK = ['id', 'sec', 'topic', 'area', 'title', 'lead', 'points', 'frm', 'to', 'until', 'when', 'checked', 'src', 'buyer', 'places', 'items', 'art', 'also', 'hot', 'alert', 'posts', 'postzh'];
 const okPosts = x => { if (x.posts !== undefined && (!Array.isArray(x.posts) || x.posts.length > 2 || x.posts.some(p => !/^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}\/status\/\d{5,25}$/.test(p)))) bad(x, 'posts 最多放 2 則官方帳號的 X 貼文，格式 https://x.com/帳號/status/數字'); };
+const okZh = x => { if (x.postzh !== undefined && (!Array.isArray(x.postzh) || x.postzh.length > 2 || x.postzh.some(p => typeof p !== 'string' || p.length > 120 || /https?:|@|#/.test(p)))) bad(x, 'postzh 是官方貼文的中文大意，最多 2 句、每句 120 字內，不放網址、帳號、標籤'); };
 const add = (l, talk) => (l || []).forEach(x => {
-  Object.keys(x).forEach(k => OK.includes(k) || bad(x, '多了不認識的欄位 ' + k)); check(x, talk); okPosts(x);
+  Object.keys(x).forEach(k => OK.includes(k) || bad(x, '多了不認識的欄位 ' + k)); check(x, talk); okPosts(x); okZh(x);
   if (all().some(y => y.id === x.id)) bad(x, 'id 已經有了'); const same = all().find(y => norm(y.title) === norm(x.title || '')); if (same) bad(x, '標題跟 ' + same.id + ' 重複');
   const o = { frm: null, to: null, buyer: false, places: [], items: [], also: [], ...x, added: today }; talk ? T.items.unshift(o) : D.infos.push(o);
 });

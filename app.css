@@ -333,3 +333,4 @@ details.cpc[open]{border-color:var(--blue)}details.cpc>:not(summary){margin:0 16
 .cd p{font-size:14.5px}.note{font-size:13.5px}
 }
 .cpa i{font-style:normal;white-space:nowrap}
+.xz{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:var(--cream);font-size:16px;line-height:1.6}.xz b{display:block;font-size:13px;color:#94590a;letter-spacing:.04em;margin-bottom:2px}
