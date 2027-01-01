@@ -12,6 +12,8 @@
    卡片欄位：nets = 這張卡有哪些卡別（例如 ["Visa", "萬事達", "JCB"]）；只有卡別會影響回饋或能不能刷的卡才要填。
    merchants 的 noNet = 這個地方哪些卡別常刷不過（例如 ["JCB"]），畫面會提醒。
    卡片欄位：nofee: 1 = 這張卡國外交易不收 1.5% 手續費。
+   卡片欄位：fam = 同一張卡的不同卡等歸在同一組（fname 是組名、tier 是卡等名、fdef: 1 是還沒選卡等時先用哪一個算）。
+   skipped = 沒有收進來的卡（分組列出，給使用者自己去查）。
    卡片欄位：opts = 使用者可以勾的個人狀態 {代號: 白話說明}；status: "old" = 整張卡還是去年的資料。
    scenarios：fb = 這張卡沒有這個情境時，改看哪個情境；os: 1 = 國外交易（會另收 1.5% 手續費）。
    merchants：打字搜尋用。m = 店名關鍵字（小寫），k = 輔助字（日本、官網…），sc = 對到哪個情境，tip = 提醒。 */
@@ -27,9 +29,17 @@ window.CARD_DATA = {
     "中信 LINE Pay 卡：國外店裡刷 2.8% 延到 2027 年底；登錄加碼先到 3/31。",
     "玉山星宇卡：2027 的規則銀行還沒公告，這裡先放 2026 的數字。",
     "新增「卡別」：同一張卡的 Visa、萬事達、JCB 回饋不同時會分開算，先從國泰 CUBE 卡開始。",
-    "今天新增 90 張卡，目前共 113 張：玉山、中信、富邦、第一、兆豐、元大、台新、合庫的主力卡，加上各家無限卡、世界卡、美國運通。",
+    "今天新增 94 張卡，目前共 117 張（同一張卡的不同卡等分開算）：玉山、中信、富邦、第一、兆豐、元大、台新、合庫的主力卡，加上各家無限卡、世界卡、美國運通。",
+    "哩程卡改成同一張卡可以選卡等（華航、星宇、ANA、國泰航空、亞洲萬里通、滙豐旅人）；「我的卡」最下面多了「這裡沒有收的卡」清單。",
     "新增「電信費」情境；標「去年資料」的卡是 2027 規則銀行還沒公告，先放 2026 的數字。",
     "中信中油卡、秀泰卡：還沒查到 2027 的公告，先放 2026 的資料。"
+  ],
+  skipped: [
+    { g: "刷卡回饋很低（多半 0.5% 以下）", list: ["玉山 數位 e 卡", "玉山 icash 聯名卡", "中信 LaLaport 聯名卡", "永豐 三井 Outlet 卡", "富邦 鑽保卡", "元大 分享黑啤卡", "國泰世華 世界卡", "台新 新光三越聯名卡", "台新 財富無限卡、環球無限卡", "台新 昇恆昌聯名卡（御璽、白金、普卡）", "台新 棉花田聯名卡", "台新 大全聯信用卡"] },
+    { g: "已經停辦或即將停發", list: ["玉山 Only 卡", "玉山 家樂福聯名卡", "渣打 LINE Bank 聯名卡", "富邦 無限卡", "永豐 財富無限卡"] },
+    { g: "查到的資料不夠，還沒辦法算", list: ["中信 Yahoo 聯名卡", "中信 大中華攜手飛聯名卡", "遠東 Bankee 信用卡", "遠東 HAPPY GO 世界卡、無限卡", "遠東 New Century 世界卡、無限卡", "星展 PChome 聯名卡", "星展 極耀無限卡", "合庫 利 high 卡", "台中銀 My Sense 御璽卡", "第一 icash 聯名卡、悠遊聯名卡", "兆豐 雙幣鈦金商旅卡、無限卡、世界卡"] },
+    { g: "百貨、賣場聯名卡（優惠主要是館內折扣和停車）", list: ["聯邦 微風聯名卡", "中信 漢神百貨聯名卡", "中信 Global Mall 聯名卡", "中信 勤美天地聯名卡", "中信 無印良品聯名卡", "玉山 漢神巨蛋聯名卡", "玉山 南山廣場聯名卡", "玉山 中友百貨聯名卡", "富邦 台茂聯名卡", "永豐 美麗華卡", "華南 夢時代聯名卡"] },
+    { g: "還沒查的銀行", list: ["土地銀行", "台灣銀行", "安泰銀行", "王道銀行", "高雄銀行", "三信商銀", "各家的認同卡、學校卡、地方聯名卡"] }
   ],
   scenarios: [
     { id: "jp_store", g: "日本", name: "日本店裡刷卡", os: 1, fb: "ov_store" },
@@ -120,7 +130,7 @@ window.CARD_DATA = {
         sub: [{ p: 2, sw: "玩數位", t: "ChatGPT、Claude、Gemini、Netflix、YouTube 等", u: "2027/6/30" }, { p: 1, need: "lv2" }],
         hsr: [{ p: 2, sw: "趣旅行", u: "2027/6/30" }, { p: 1, need: "lv2" }]
       } },
-    { id: "ci_dz", bank: "中國信託", name: "華航聯名卡（鼎尊）", kind: "mile", unit: "華航哩程",
+    { id: "ci_dz", fam: "ci_ca", fname: "華航聯名卡", tier: "鼎尊無限", bank: "中國信託", name: "華航聯名卡（鼎尊）", kind: "mile", unit: "華航哩程",
       note: "年費 22,000。稅、罰單、管理費、電信費、分期都不給哩程。",
       r: {
         tw_general: [{ m: 18, t: "基本哩程" }],
@@ -132,7 +142,7 @@ window.CARD_DATA = {
         tw_cvs: [{ p: 0, t: "四大超商不給哩程" }],
         tw_px: [{ p: 0, t: "全聯不給哩程" }]
       } },
-    { id: "ci_cc", bank: "中國信託", name: "華航聯名卡（璀璨）", kind: "mile", unit: "華航哩程",
+    { id: "ci_cc", fam: "ci_ca", fname: "華航聯名卡", tier: "璀璨無限", fdef: 1, bank: "中國信託", name: "華航聯名卡（璀璨）", kind: "mile", unit: "華航哩程",
       note: "年費 8,000。稅、罰單、管理費、電信費、分期都不給哩程。",
       r: {
         tw_general: [{ m: 20, t: "基本哩程" }],
@@ -144,7 +154,7 @@ window.CARD_DATA = {
         tw_cvs: [{ p: 0, t: "四大超商不給哩程" }],
         tw_px: [{ p: 0, t: "全聯不給哩程" }]
       } },
-    { id: "ci_sw", bank: "中國信託", name: "華航聯名卡（商務御璽）", kind: "mile", unit: "華航哩程",
+    { id: "ci_sw", fam: "ci_ca", fname: "華航聯名卡", tier: "商務御璽", bank: "中國信託", name: "華航聯名卡（商務御璽）", kind: "mile", unit: "華航哩程",
       note: "稅、罰單、管理費、電信費、分期都不給哩程。",
       r: {
         tw_general: [{ m: 30, t: "基本哩程" }],
@@ -203,7 +213,7 @@ window.CARD_DATA = {
         ov_store: [{ p: 0.5, t: "基本回饋" }, { p: 0.5, need: "auto" }],
         ov_online: [{ p: 0.5, t: "基本回饋" }, { p: 0.5, need: "auto" }]
       } },
-    { id: "es_star", bank: "玉山", name: "星宇聯名卡（世界卡）", kind: "mile", unit: "星宇哩程", status: "old",
+    { id: "es_star", fam: "es_sx", fname: "星宇聯名卡", tier: "世界卡", fdef: 1, bank: "玉山", name: "星宇聯名卡（世界卡）", kind: "mile", unit: "星宇哩程", status: "old",
       opts: { reg: "我有登錄「生日月加倍」" },
       note: "年費 6,000。2027 的規則還沒公告，先放 2026 的。",
       r: {
@@ -328,7 +338,7 @@ window.CARD_DATA = {
         tw_dept: [{ p: 0.88 }, { p: 3, cap: 29600, t: "餐飲、購物、娛樂合計每期最多 888 點", u: "2027/3/31" }, { p: 1, need: "auto", cap: 20000 }],
         ov_store: [{ p: 0.88, t: "日本等地餐廳另有加碼" }]
       } },
-    { id: "hsbc_travel", bank: "滙豐", name: "旅人無限卡", kind: "mile", unit: "旅人積分（可 1:1 換多家航空哩程）",
+    { id: "hsbc_travel", fam: "hsbc_tr", fname: "旅人卡", tier: "無限", bank: "滙豐", name: "旅人無限卡", kind: "mile", unit: "旅人積分（可 1:1 換多家航空哩程）",
       r: {
         tw_general: [{ m: 18 }],
         ov_store: [{ m: 10 }],
@@ -482,27 +492,27 @@ window.CARD_DATA = {
         jp_store: [{ p: 3.5, need: "auto", t: "日本、韓國實體店", q: 1 }],
         kt_store: [{ p: 3.5, need: "auto", t: "韓國實體店（泰國不算）", q: 1 }]
       } },
-    { id: "hsbc_travel2", bank: "滙豐", name: "旅人御璽卡", kind: "mile", unit: "旅人積分（可 1:1 換多家航空哩程）", status: "old",
+    { id: "hsbc_travel2", fam: "hsbc_tr", fname: "旅人卡", tier: "御璽", fdef: 1, bank: "滙豐", name: "旅人御璽卡", kind: "mile", unit: "旅人積分（可 1:1 換多家航空哩程）", status: "old",
       note: "年費 2,500。",
       r: { tw_general: [{ m: 18 }], ov_store: [{ m: 15 }], ov_online: [{ m: 15, q: 1 }] } },
-    { id: "hsbc_travel3", bank: "滙豐", name: "旅人輕旅卡", kind: "mile", unit: "旅人積分（可 1:1 換多家航空哩程）", status: "old",
+    { id: "hsbc_travel3", fam: "hsbc_tr", fname: "旅人卡", tier: "輕旅", bank: "滙豐", name: "旅人輕旅卡", kind: "mile", unit: "旅人積分（可 1:1 換多家航空哩程）", status: "old",
       note: "辦電子帳單可免年費。",
       r: { tw_general: [{ m: 20 }], ov_store: [{ m: 20 }], ov_online: [{ m: 20, q: 1 }] } },
     { id: "kgi_mile", bank: "凱基", name: "雙幣哩程卡", kind: "mile", unit: "哩程點（可換華航、長榮、亞洲萬里通）", status: "old",
       note: "每期最多 20,000 點。",
       r: { tw_general: [{ m: 22 }], ov_store: [{ m: 22 }], ov_online: [{ m: 22, q: 1 }] } },
-    { id: "ts_cx1", bank: "台新", name: "國泰航空聯名卡（鈦金）", kind: "mile", unit: "亞洲萬里通", status: "old",
+    { id: "ts_cx1", fam: "ts_cx", fname: "國泰航空聯名卡", tier: "鈦金", bank: "台新", name: "國泰航空聯名卡（鈦金）", kind: "mile", unit: "亞洲萬里通", status: "old",
       r: { tw_general: [{ m: 30 }], ov_store: [{ m: 25 }], ov_online: [{ m: 25, q: 1 }] } },
-    { id: "ts_cx2", bank: "台新", name: "國泰航空聯名卡（翱翔鈦金）", kind: "mile", unit: "亞洲萬里通", status: "old",
+    { id: "ts_cx2", fam: "ts_cx", fname: "國泰航空聯名卡", tier: "翱翔鈦金", fdef: 1, bank: "台新", name: "國泰航空聯名卡（翱翔鈦金）", kind: "mile", unit: "亞洲萬里通", status: "old",
       note: "年費 2,400。",
       r: { tw_general: [{ m: 25 }], ov_store: [{ m: 15 }], ov_online: [{ m: 15, q: 1 }] } },
-    { id: "ts_cx3", bank: "台新", name: "國泰航空聯名卡（世界卡）", kind: "mile", unit: "亞洲萬里通", status: "old",
+    { id: "ts_cx3", fam: "ts_cx", fname: "國泰航空聯名卡", tier: "世界卡", bank: "台新", name: "國泰航空聯名卡（世界卡）", kind: "mile", unit: "亞洲萬里通", status: "old",
       note: "年費 20,000。",
       r: { tw_general: [{ m: 22 }], ov_store: [{ m: 15 }], ov_online: [{ m: 15, q: 1 }] } },
-    { id: "cathay_am1", bank: "國泰世華", name: "亞洲萬里通聯名卡（世界卡）", kind: "mile", unit: "亞洲萬里通", status: "old",
+    { id: "cathay_am1", fam: "cathay_am", fname: "亞洲萬里通聯名卡", tier: "世界卡", bank: "國泰世華", name: "亞洲萬里通聯名卡（世界卡）", kind: "mile", unit: "亞洲萬里通", status: "old",
       note: "年費 8,000。指定商店（加速器）最優 10 元 1 里，生日月最優 5 元 1 里，細項待確認。",
       r: { tw_general: [{ m: 22 }], ov_store: [{ m: 22, q: 1 }] } },
-    { id: "cathay_am2", bank: "國泰世華", name: "亞洲萬里通聯名卡（鈦商卡）", kind: "mile", unit: "亞洲萬里通", status: "old",
+    { id: "cathay_am2", fam: "cathay_am", fname: "亞洲萬里通聯名卡", tier: "鈦商", fdef: 1, bank: "國泰世華", name: "亞洲萬里通聯名卡（鈦商卡）", kind: "mile", unit: "亞洲萬里通", status: "old",
       note: "年費 1,800。指定商店（加速器）最優 10 元 1 里，細項待確認。",
       r: { tw_general: [{ m: 25 }], ov_store: [{ m: 25, q: 1 }] } },
     { id: "amex_eva", bank: "美國運通", name: "長榮航空簽帳白金卡", kind: "mile", unit: "長榮哩程", status: "old",
@@ -561,10 +571,10 @@ window.CARD_DATA = {
     { id: "ci_dualbiz", bank: "中國信託", name: "雙幣商務卡", kind: "cash", unit: "現金", status: "old",
       note: "年費 4,500。",
       r: { ov_store: [{ p: 2.88, t: "國外實體店", q: 1 }], ov_online: [{ p: 1 }] } },
-    { id: "ci_ana1", bank: "中國信託", name: "ANA 聯名卡（極緻卡、無限卡）", kind: "mile", unit: "ANA 哩程", status: "old",
+    { id: "ci_ana1", fam: "ci_ana", fname: "ANA 聯名卡", tier: "極緻、無限", bank: "中國信託", name: "ANA 聯名卡（極緻卡、無限卡）", kind: "mile", unit: "ANA 哩程", status: "old",
       note: "年費 8,000。搭 ANA 班機的飛行哩程另外加碼。",
       r: { tw_general: [{ m: 20 }], ov_store: [{ m: 10, t: "國外實體店" }], ov_online: [{ m: 20 }], hotel: [{ m: 10, t: "Agoda、Airbnb、Booking 的國外訂房", q: 1 }] } },
-    { id: "ci_ana2", bank: "中國信託", name: "ANA 聯名卡（晶緻卡、商務御璽卡）", kind: "mile", unit: "ANA 哩程", status: "old",
+    { id: "ci_ana2", fam: "ci_ana", fname: "ANA 聯名卡", tier: "晶緻、商務御璽", fdef: 1, bank: "中國信託", name: "ANA 聯名卡（晶緻卡、商務御璽卡）", kind: "mile", unit: "ANA 哩程", status: "old",
       note: "年費 2,000。",
       r: { tw_general: [{ m: 30 }], ov_store: [{ m: 15, t: "國外實體店" }], ov_online: [{ m: 30 }] } },
     { id: "ci_agoda", bank: "中國信託", name: "Agoda 聯名卡", kind: "pts", unit: "A 金", status: "old",
@@ -733,6 +743,18 @@ window.CARD_DATA = {
       r: { tw_general: [{ p: 0.5 }], telecom: [{ p: 0.5 }, { p: 2, cap: 15000, t: "限遠傳電信費代扣；加碼每期最多 300 遠傳幣", u: "2027/1/31" }] } },
     { id: "sc_cash", bank: "渣打", name: "現金回饋御璽卡", kind: "cash", unit: "現金", status: "old",
       opts: { pb: "我是渣打優先理財貴賓" },
-      r: { tw_general: [{ p: 1 }, { p: 1, need: "pb", q: 1 }], ov_store: [{ p: 1 }, { p: 1, need: "pb", q: 1 }], ov_online: [{ p: 1 }] } }
+      r: { tw_general: [{ p: 1 }, { p: 1, need: "pb", q: 1 }], ov_store: [{ p: 1 }, { p: 1, need: "pb", q: 1 }], ov_online: [{ p: 1 }] } },
+    { id: "ci_ana3", fam: "ci_ana", fname: "ANA 聯名卡", tier: "御璽、白金", bank: "中國信託", name: "ANA 聯名卡（御璽卡、白金卡）", kind: "mile", unit: "ANA 哩程", status: "old",
+      note: "御璽卡年費 1,800、白金卡 1,500，首年免。",
+      r: { tw_general: [{ m: 40 }], ov_store: [{ m: 30, t: "國外實體店" }], ov_online: [{ m: 40 }] } },
+    { id: "es_star_t", fam: "es_sx", fname: "星宇聯名卡", tier: "鈦金", bank: "玉山", name: "星宇聯名卡（鈦金卡）", kind: "mile", unit: "星宇哩程", status: "old",
+      note: "國內幾元 1 哩還沒查到。",
+      r: { ov_store: [{ m: 20, t: "國外消費", q: 1 }] } },
+    { id: "es_star_b", fam: "es_sx", fname: "星宇聯名卡", tier: "商務鈦金", bank: "玉山", name: "星宇聯名卡（商務鈦金卡）", kind: "mile", unit: "星宇哩程", status: "old",
+      note: "國內幾元 1 哩還沒查到。",
+      r: { ov_store: [{ m: 15, t: "國外消費", q: 1 }] } },
+    { id: "es_star_e", fam: "es_sx", fname: "星宇聯名卡", tier: "世界之極", bank: "玉山", name: "星宇聯名卡（世界之極卡）", kind: "mile", unit: "星宇哩程", status: "old",
+      note: "國內幾元 1 哩還沒查到。",
+      r: { ov_store: [{ m: 10, t: "國外消費", q: 1 }] } }
   ]
 };
