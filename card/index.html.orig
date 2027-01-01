@@ -84,7 +84,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
 .first .rk{background:var(--hot);color:#fff}
 .nm{flex:1;min-width:0}
 .nm small{display:block;color:var(--sub);font-size:13px;line-height:1.3;font-weight:600;letter-spacing:.02em}
-.nm strong{display:block;margin-top:1px;font-size:19px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.nm strong{display:block;margin-top:1px;font-size:19px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
 .rate{flex:none;text-align:right}
 .rate b{display:block;font-size:26px;line-height:1.1;color:var(--main);white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums}
 .first .rate b{color:var(--hot);font-size:30px}
@@ -101,7 +101,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
 .pl{margin:4px 0 0;padding:0;display:grid;list-style:none}
 .pl li{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:start;padding:9px 0;border-top:1px dashed var(--line)}
 .pl li:first-child{border-top:0}
-.pt{font-size:15.5px;line-height:1.45;font-weight:600;text-wrap:balance}
+.pt{font-size:15.5px;line-height:1.45;font-weight:600;}
 .ps{font-size:13px;line-height:1.45;color:var(--sub);margin-top:1px}
 .pv{font-size:15.5px;text-align:right;padding-left:6px;font-variant-numeric:tabular-nums}
 .pl li.off .pt{font-weight:500}
@@ -315,7 +315,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
   <button data-go="cards">我的卡</button>
 </div></nav>
 
-<script src="cards.js?v=20270102j"></script>
+<script src="cards.js?v=20270102k"></script>
 <script>
 (function(){
   var D = window.CARD_DATA || {scenarios:[],cards:[],changes:[],merchants:[]};
@@ -397,11 +397,11 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
     if(!netOk(card,p)) return false;
     return needs(p).every(function(k){ return k==='bday' ? (S.bm>0 && S.bm===NOW_M) : !!S.opt[card.id+'.'+k]; });
   }
+  function live(parts, okf){ var a=parts.filter(okf), s=a.filter(function(p){return p.solo}); return s.length ? s : a; }
   function partPct(p){ return p.m ? 100/p.m*S.mv : (p.p||0); }
   function calc(card, parts){
     var amt = amount(), pct=0, miles=0, perNT=0, money_=0;
-    parts.forEach(function(p){
-      if(!ok(card,p)) return;
+    live(parts, function(p){ return ok(card,p); }).forEach(function(p){
       var base = amt ? (p.cap ? Math.min(amt,p.cap) : amt) : 0;
       if(p.m){ perNT += 1/p.m; if(amt) miles += base/p.m; }
       if(amt) money_ += base*partPct(p)/100; else pct += partPct(p);
@@ -434,8 +434,8 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
   }
   function reward(card, scId, amt, ctx){
     var f = find(card, scId); if(!f) return null; var tot=0, use=[];
-    f.r.forEach(function(p,i){
-      if(!okCtx(card,p,ctx)) return; var base = amt;
+    live(f.r, function(p){ return okCtx(card,p,ctx); }).forEach(function(p){ var i=f.r.indexOf(p);
+      var base = amt;
       if(p.cap){ var key = card.id+'|'+(p.t||i); base = Math.max(0, Math.min(amt, p.cap-(ctx.used[key]||0))); use.push([key,base]); }
       tot += base*partPct(p)/100; });
     return {v:tot, use:use, id:card.id};
@@ -550,20 +550,22 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
         if(amt) small.push('等於 '+fmt(v.pct)+'%');
       }
       if(sc.os && v.pct>0) small.push(c.nofee ? '這張免手續費' : '扣完手續費 '+fmt(v.pct-FEE)+'%');
-      var sw = ''; x.parts.forEach(function(p){ if(p.sw && !sw) sw = p.sw; });
+      var act = live(x.parts, function(p){ return ok(c,p); });
+      var sw = ''; act.forEach(function(p){ if(p.sw && !sw) sw = p.sw; });
+      var soloOn = act.some(function(p){return p.solo});
       var offN = 0;
       var lis = x.parts.map(function(p){
-        var on = ok(c,p), nd = needText(c,p), txt = p.t || (p.need? (on? needs(p).map(function(k){return k==='bday'?'生日當月':((c.opts&&c.opts[k])||'')}).join('、') : '') : '基本回饋');
+        var okp = ok(c,p), on = act.indexOf(p)>=0, nd = needText(c,p), txt = p.t || (p.need? (on? needs(p).map(function(k){return k==='bday'?'生日當月':((c.opts&&c.opts[k])||'')}).join('、') : '') : '基本回饋');
         var sub = [];
         var btn = '';
-        if(!on){ offN++; var ks = needs(p).filter(function(k){return k!=='bday' && !S.opt[c.id+'.'+k]});
+        if(!on){ offN++; var ks = okp ? [] : needs(p).filter(function(k){return k!=='bday' && !S.opt[c.id+'.'+k]});
           if(!netOk(c,p)){ nd = '要 '+p.net+' 卡別才有'+(netOf(c)?'，你的是 '+netOf(c):''); if(!netOf(c)) btn = '<button class="have" data-net="'+c.id+'|'+p.net+'">我的是 '+p.net+'，算進去</button>'; }
           else if(ks.length && S.mine.indexOf(c.id)>=0) btn = '<button class="have" data-opt="'+c.id+'.'+ks[0]+'">我有，算進去</button>';
-          if(nd) sub.push(nd); }
+          if(soloOn){ btn=''; sub.push('這個月改切「'+sw+'」，這項用不到'); } else if(nd) sub.push(nd); }
         if(p.net && on) txt = '限 '+p.net+' 卡別'+(txt?'；'+txt:'');
         if(!txt) txt = on ? '加碼' : '要條件的加碼';
-        if(p.cap) sub.push('最多算到刷 NT$'+money(p.cap));
-        if(p.u) sub.push('到 '+p.u);
+        if(p.cap && !(soloOn&&!on)) sub.push('最多算到刷 NT$'+money(p.cap));
+        if(p.u && !(soloOn&&!on)) sub.push('到 '+p.u);
         return '<li class="'+(on?'':'off')+'"><span class="'+(on?'y':'n')+'">'+(on?'✓':'✗')+'</span>'+
           '<div><div class="pt">'+esc(txt)+(p.q?' <span class="tag w">待確認</span>':'')+'</div>'+(sub.length?'<div class="ps">'+esc(sub.join('・'))+'</div>':'')+btn+'</div>'+
           '<b class="pv">'+(on?'':'<small>沒算</small>')+partLabel(p)+'</b></li>';
@@ -671,6 +673,17 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
   });
   ['q','amt','bq','bamt'].forEach(function(id){ var el=$(id); if(!el) return; var w=document.createElement('div'); w.className='inw'; el.parentNode.insertBefore(w,el); w.appendChild(el);
     var b=document.createElement('button'); b.type='button'; b.className='clr'; b.setAttribute('data-clr',''); b.setAttribute('aria-label','清掉'); b.textContent='×'; w.appendChild(b); });
+  function lastLine(el){ var r=document.createRange(); r.selectNodeContents(el); var rs=r.getClientRects(), tops=[], w=0, t=null;
+    for(var i=0;i<rs.length;i++){ var q=rs[i]; if(q.width<1) continue; var k=Math.round(q.top/6); if(tops.indexOf(k)<0) tops.push(k); if(t===null || q.top>t+6){ t=q.top; w=q.width; } else if(Math.abs(q.top-t)<=6){ w+=q.width; } }
+    return {n:tops.length, w:w}; }
+  function tidy(){ [].forEach.call(document.querySelectorAll('.pt,.ps,.meta i,.muted,.fee,h2 small,.ck span,.tierbox p,.sw,.rest li,.skip li,.skip p,.fld,.panel p'), function(el){
+      if(!el.offsetParent) return; el.style.letterSpacing=''; el.style.fontSize='';
+      var fs=parseFloat(getComputedStyle(el).fontSize), a=lastLine(el); if(a.n<2 || a.w>fs*3.7) return;
+      var tries=[[-0.02,1],[-0.04,1],[-0.05,.96],[-0.06,.93],[-0.06,.9]];
+      for(var i=0;i<tries.length;i++){ el.style.letterSpacing=tries[i][0]+'em'; el.style.fontSize=(fs*tries[i][1])+'px'; if(lastLine(el).n<a.n) return; }
+      el.style.letterSpacing=''; el.style.fontSize=''; }); }
+  var tidyT=0; function tidySoon(){ clearTimeout(tidyT); tidyT=setTimeout(tidy,30); }
+  ['click','input','toggle'].forEach(function(ev){ document.addEventListener(ev, tidySoon, true); }); window.addEventListener('resize', tidySoon); window.addEventListener('load', tidySoon); setTimeout(tidy,200);
   document.addEventListener('toggle', function(e){ var t=e.target; if(t && t.classList && t.classList.contains('calc')) OPR[t.dataset.cid]=t.open; }, true);
   $('q').addEventListener('input', function(){ S.q=this.value; S.pick=''; renderHits(); renderSc(); renderRes(); save(); });
   $('amt').addEventListener('input', function(){ S.amt=this.value; renderRes(); save(); });
