@@ -1,0 +1,2 @@
+/* 地區照片的出處。全部來自維基共享資源，授權允許使用，已裁切縮小。[檔名, 作者, 授權, 原圖頁] */
+window.JPAP = {"新宿": ["shinjuku", "Basile Morin", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Colorful_illuminated_facades_of_buildings_at_night,_with_green,_blue_and_pink_lights,_Kabukicho,_Shinjuku,_Tokyo.jpg"], "原宿": ["harajuku", "Daderot", "CC0", "https://commons.wikimedia.org/wiki/File:Cr%C3%AApes_-_Takeshita_street_-_Tokyo_-_DSC07885.JPG"]};
