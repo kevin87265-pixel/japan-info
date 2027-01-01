@@ -321,3 +321,7 @@ details.cpc[open]{border-color:var(--blue)}details.cpc>:not(summary){margin:0 16
 .wtr{list-style:none;padding:0;display:grid;gap:10px}.wtr li{display:flex;align-items:center;gap:8px;background:var(--cream);border-radius:16px;padding:13px 15px;font-size:17px}.wtr span{color:var(--sub);font-size:15px}.wtr strong{margin-left:auto;font:900 21px/1 var(--h);color:#94590a}
 @media(max-width:699px){#foot>div{padding:22px var(--g) 110px}#foot b{font-size:19px}#foot>div>p:not(.fine){display:none}#footnav{margin:8px 0 6px;gap:0 18px}#footnav a,#footnav button{padding:10px 0;min-height:44px}#foot .fine{font-size:12.5px;line-height:1.55}}
 .wrb{width:100%;cursor:pointer}.wrb.busy{opacity:.55;pointer-events:none}#wRm{margin:-8px 0 2px}#wRm b{color:var(--ink);font-size:18px}
+/* 句尾只剩兩三個字掉到下一行不好看：短段落改成每行平均分 */
+p,li,dd,figcaption,summary b,summary small,.cpa span,.fb b,label>span,.sm b{text-wrap:balance}
+.cd p{text-wrap:balance}
+@media(max-width:699px){.sp dd,.sp dt{font-size:16px}.sp dl{grid-template-columns:44px minmax(0,1fr);gap:6px 10px}.pts li,.cpt li,.cpd li,.cpd p,.cpn li{font-size:16px}}
