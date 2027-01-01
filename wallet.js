@@ -86,17 +86,23 @@ const shareSheet = (t, sec) => { sheet('傳給同行的人', '<p class="note">�
 
 /* ================= 記帳 ================= */
 const CAT = ['吃的', '藥妝', '伴手禮零食', '衣服雜貨', '電器', '交通', '住宿', '門票玩樂', '其他'], PAY = ['現金', '信用卡', '交通卡', '手機支付'];
-let wv = 'list', last = { cat: '吃的', pay: '信用卡' };
+let wv = 'list', last = { cat: '吃的', pay: '信用卡', by: '我' };
+const ME = '我', pals = t => [ME, ...(t.pals || [])];
+const settle = t => { const P = pals(t), C = t.cost || [], paid = Object.fromEntries(P.map(p => [p, 0])), owe = { ...paid }; for (const c of C) { const by = P.includes(c.by) ? c.by : ME; paid[by] += c.y; if (c.sh === false) owe[by] += c.y; else P.forEach(p => { owe[p] += c.y / P.length; }); }
+  const bal = P.map(p => [p, Math.round(paid[p] - owe[p])]), give = bal.filter(x => x[1] < 0).map(x => [x[0], -x[1]]), get = bal.filter(x => x[1] > 0).map(x => [...x]), tr = []; for (const g of give) for (const r of get) { const m = Math.min(g[1], r[1]); if (m > 0) { tr.push([g[0], r[0], m]); g[1] -= m; r[1] -= m; } } return { P, paid, owe, tr }; };
+const splitText = t => { const s = settle(t); return `${t.name} 分帳（${s.P.length} 人）\n` + s.P.map(p => `${p}：付了 ${Y(s.paid[p])}，該出 ${Y(s.owe[p])}`).join('\n') + '\n\n' + (s.tr.length ? s.tr.map(x => `${x[0]} 給 ${x[1]} ${Y(x[2])}`).join('\n') : '剛好打平，不用補錢'); };
 const cps = () => window.JPCPL?.() || [];
 const sum = l => l.reduce((n, c) => n + c.y, 0);
 const bars = (l, cls = 'wide') => { const m = Math.max(1, ...l.map(x => x[1])); return `<div class="bars ${cls}">${l.map(x => `<div><span>${esc(x[0])}</span><i><u style="width:${x[1] / m * 100}%"></u></i><span>${Y(x[1])}</span></div>`).join('')}</div>`; };
 const by = (l, f) => { const m = new Map(); l.forEach(c => { const k = f(c); if (k) m.set(k, (m.get(k) || 0) + c.y); }); return [...m]; };
-const costRow = c => `<button type="button" class="wr" data-w="${c.id}"><span><b>${esc(c.note || c.cat)}</b><small>${[c.note ? c.cat : '', c.pay, c.cpn ? c.cpn + '券' + (c.off ? ' 省 ' + Y(c.off) : '') : '', c.tax ? '有退稅' : ''].filter(Boolean).map(esc).join('・')}</small></span><b class="wy">${Y(c.y)}</b></button>`;
+const costRow = c => `<button type="button" class="wr" data-w="${c.id}"><span><b>${esc(c.note || c.cat)}</b><small>${[c.note ? c.cat : '', c.by && c.by !== ME ? c.by + '付' : '', c.sh === false ? '不分帳' : '', c.pay, c.cpn ? c.cpn + '券' + (c.off ? ' 省 ' + Y(c.off) : '') : '', c.tax ? '有退稅' : ''].filter(Boolean).map(esc).join('・')}</small></span><b class="wy">${Y(c.y)}</b></button>`;
 const costText = t => { const C = [...(t.cost || [])].sort((a, b) => a.d < b.d ? -1 : 1), r = A.RT(); return `${t.name} 開銷（${C.length} 筆）\n合計 ${Y(sum(C))}${r ? '，' + NT(sum(C)) : ''}\n` + [...new Set(C.map(c => c.d))].map(d => `\n${dw(d)} ${Y(sum(C.filter(c => c.d === d)))}\n` + C.filter(c => c.d === d).map(c => `・${c.note || c.cat} ${Y(c.y)}（${c.pay}${c.cpn ? '，' + c.cpn + '券' : ''}）`).join('\n')).join('\n'); };
 VT['記帳'] = t => { const C = t.cost || [], tot = sum(C), off = C.reduce((n, c) => n + (c.off || 0), 0), ds = [...new Set(C.map(c => c.d))].sort().reverse();
-  const head = `<div class="wsum"><small>這趟花了</small><b>${Y(tot)}</b><span>${[NT(tot), C.length + ' 筆'].filter(Boolean).join('・')}</span>${off ? `<span class="sv">優惠券省了 ${Y(off)}</span>` : ''}</div><div class="act" style="margin:14px 0"><button type="button" class="btn" data-wadd="1">${ic('plus')}記一筆</button></div>`;
+  const head = `<div class="wsum"><small>這趟花了</small><b>${Y(tot)}</b><span>${[NT(tot), C.length + ' 筆'].filter(Boolean).join('・')}</span>${off ? `<span class="sv">優惠券省了 ${Y(off)}</span>` : ''}${t.budget ? `<div class="wbg"><i><u style="width:${Math.min(100, tot / t.budget * 100)}%"${tot > t.budget ? ' class="over"' : ''}></u></i><span>預算 ${Y(t.budget)}，${tot > t.budget ? '超過 ' + Y(tot - t.budget) : '還剩 ' + Y(t.budget - tot)}</span></div>` : ''}<button type="button" class="wbb" data-wbud="1">${t.budget ? '改預算' : '設預算'}</button></div><div class="act" style="margin:14px 0"><button type="button" class="btn" data-wadd="1">${ic('plus')}記一筆</button></div>`;
   if (!C.length) return head + `<div class="none"><b>買完就記一筆</b><p>打金額、選類別就好。用了哪張優惠券、省多少也能記，回來一看就知道這趟花在哪裡。</p></div>`;
-  const sw = `<div class="sw2"><button type="button" data-wv="list" aria-pressed="${wv === 'list'}">明細</button><button type="button" data-wv="sum" aria-pressed="${wv === 'sum'}">統計</button></div>`;
+  const sw = `<div class="sw2 s3"><button type="button" data-wv="list" aria-pressed="${wv === 'list'}">明細</button><button type="button" data-wv="sum" aria-pressed="${wv === 'sum'}">統計</button><button type="button" data-wv="split" aria-pressed="${wv === 'split'}">分帳</button></div>`;
+  if (wv === 'split') { if (!(t.pals || []).length) return head + sw + `<div class="none"><b>跟朋友一起出錢的話</b><p>先設定同行的人，記帳時選誰付的，這裡就會算出誰該給誰多少。</p><button type="button" class="btn s" data-wpal="1">設定同行的人</button></div>`;
+    const s = settle(t); return head + sw + `<h2 class="area">誰該給誰</h2>${s.tr.length ? `<ul class="wtr">${s.tr.map(x => `<li><b>${esc(x[0])}</b><span>給</span><b>${esc(x[1])}</b><strong>${Y(x[2])}</strong></li>`).join('')}</ul>` : '<p class="note">剛好打平，不用補錢。</p>'}<h2 class="area">每個人<small>${s.P.length} 人</small></h2><ul class="wl">${s.P.map(p => `<li><b>${esc(p)}</b><small>付了 ${Y(s.paid[p])}，該出 ${Y(s.owe[p])}</small></li>`).join('')}</ul><p class="note" style="margin-top:12px">沒有標「不分帳」的都算大家平分。</p><div class="act"><button type="button" class="btn s" data-wsplit="1">${ic('copy')}複製分帳結果</button><button type="button" class="btn s" data-wpal="1">改同行的人</button></div>`; }
   if (wv === 'list') return head + sw + A.pager('wd', ds, 3, d => `<section class="wday"><h3>${dw(d)}<small>${Y(sum(C.filter(c => c.d === d)))}</small></h3>${C.filter(c => c.d === d).sort((a, b) => b.u - a.u).map(costRow).join('')}</section>`, 'wds', '天');
   const cu = by(C.filter(c => c.cpn), c => c.cpn).map(([n]) => [n, C.filter(c => c.cpn === n)]), tx = C.filter(c => c.tax);
   return head + sw + `<h2 class="area">花在哪裡</h2>${bars(by(C, c => c.cat).sort((a, b) => b[1] - a[1]))}<h2 class="area">每天花多少</h2>${bars(by(C, c => c.d).sort((a, b) => a[0] < b[0] ? -1 : 1).map(x => [dw(x[0]), x[1]]))}<h2 class="area">怎麼付的</h2>${bars(by(C, c => c.pay).sort((a, b) => b[1] - a[1]))}
@@ -104,7 +110,7 @@ ${cu.length ? `<h2 class="area">用過的優惠券</h2><ul class="wl">${cu.map((
 ${tx.length ? `<h2 class="area">有辦退稅的</h2><p class="warn">${tx.length} 筆，合計 ${Y(sum(tx))}。出境前要給海關確認才退得到，東西要帶在身上。<a href="#info-taxfree">退稅新制</a></p>` : ''}
 <div class="act"><button type="button" class="btn s" data-wcopy="1">${ic('copy')}複製全部明細</button></div>`; };
 const costForm = c => { const t = trip(), l = days(t), T = today(), d0 = c?.d || (l.includes(T) ? T : T < t.start ? l[0] : l[l.length - 1]), dl = l.includes(d0) ? l : [d0, ...l];
-  sheet(c ? '改這筆' : '記一筆', `<form data-f="cost" data-id="${c?.id || ''}">${fd('wY', '花了多少日圓', inp('wY', c ? String(c.y) : '', '例：3980', 12))}${fd('wC', '類別', sel('wC', CAT, c?.cat || last.cat))}${fd('wN', '買什麼或店名（可不填）', inp('wN', c?.note, '例：松本清 新宿', 40))}${fd('wD', '哪一天', sel('wD', dl.map(d => [d, dw(d)]), d0))}${fd('wP', '怎麼付的', sel('wP', PAY, c?.pay || last.pay))}${fd('wK', '有用優惠券嗎', sel('wK', [['', '沒有用'], ...cps(), ...(c?.cp && !cps().some(x => x[0] === c.cp) ? [[c.cp, c.cpn]] : [])], c?.cp || ''))}${fd('wO', '優惠券折了多少日圓（可不填）', inp('wO', c?.off ? String(c.off) : '', '例：199', 10))}<label class="wck"><input type="checkbox" id="wT"${c?.tax ? ' checked' : ''}><span>這筆有辦退稅</span></label><p class="msg" role="alert"></p><button class="btn" type="submit">儲存</button></form>${c ? `<button type="button" class="lnk red" data-wrm="${c.id}">刪掉這筆</button>` : ''}`, 'tall'); setTimeout(() => { if (!c) $('#wY')?.focus(); }, 60); };
+  sheet(c ? '改這筆' : '記一筆', `<form data-f="cost" data-id="${c?.id || ''}">${fd('wY', '花了多少日圓', inp('wY', c ? String(c.y) : '', '例：3980', 12))}${fd('wC', '類別', sel('wC', CAT, c?.cat || last.cat))}${fd('wN', '買什麼或店名（可不填）', inp('wN', c?.note, '例：松本清 新宿', 40))}${fd('wD', '哪一天', sel('wD', dl.map(d => [d, dw(d)]), d0))}${fd('wP', '怎麼付的', sel('wP', PAY, c?.pay || last.pay))}${(t.pals || []).length ? fd('wB', '誰付的', sel('wB', pals(t), c?.by || last.by)) + `<label class="wck"><input type="checkbox" id="wS"${c?.sh === false ? '' : ' checked'}><span>這筆大家平分</span></label>` : ''}${fd('wK', '有用優惠券嗎', sel('wK', [['', '沒有用'], ...cps(), ...(c?.cp && !cps().some(x => x[0] === c.cp) ? [[c.cp, c.cpn]] : [])], c?.cp || ''))}${fd('wO', '優惠券折了多少日圓（可不填）', inp('wO', c?.off ? String(c.off) : '', '例：199', 10))}<label class="wck"><input type="checkbox" id="wT"${c?.tax ? ' checked' : ''}><span>這筆有辦退稅</span></label><p class="msg" role="alert"></p><button class="btn" type="submit">儲存</button></form>${c ? `<button type="button" class="lnk red" data-wrm="${c.id}">刪掉這筆</button>` : ''}`, 'tall'); setTimeout(() => { if (!c) $('#wY')?.focus(); }, 60); };
 
 hook.click.push((d, b) => {
   const t = trip();
@@ -125,13 +131,18 @@ hook.click.push((d, b) => {
   if (d.wadd) { if ((t.cost || []).length >= 800) { toast('這趟已經記了 800 筆，先刪掉一些'); return true; } costForm(); return true; }
   if (d.w) { const c = byId(t.cost || [], d.w); if (c) costForm(c); return true; }
   if (d.wv) { wv = d.wv; A.st.n = {}; redraw(); return true; }
+  if (d.wbud) { sheet('這趟的預算', `<form data-f="wbud">${fd('wG', '預算多少日圓', inp('wG', t.budget ? String(t.budget) : '', '例：100000，不要預算就留空', 12))}<p class="msg" role="alert"></p><button class="btn" type="submit">儲存</button></form>`); return true; }
+  if (d.wpal) { sheet('同行的人', `<form data-f="wpal">${fd('wL', '名字，用逗號或空格分開', inp('wL', (t.pals || []).join('、'), '例：小明、阿華', 80))}<p class="note">你自己不用寫，最多 7 個人。</p><p class="msg" role="alert"></p><button class="btn" type="submit">儲存</button></form>`); return true; }
+  if (d.wsplit) { copy(splitText(t), '複製好了，可以貼給朋友'); return true; }
   if (d.wcopy) { copy(costText(t)); return true; }
   if (d.wrm) { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = '再按一次就刪掉'; return true; } t.cost = (t.cost || []).filter(x => x.id !== d.wrm); put(t); shut(); redraw(); toast('刪掉了'); return true; }
 });
 hook.submit.push(f => {
   const k = f.dataset.f, er = x => { $('.msg', f).textContent = x; };
-  if (k !== 'book' && k !== 'cost') return;
+  if (!['book', 'cost', 'wbud', 'wpal'].includes(k)) return;
   const t = trip(); if (!t) return true;
+  if (k === 'wbud') { const v = val('wG'), y = v ? yenOf(v) : 0; if (isNaN(y)) { er('請打數字，例如 100000。'); return true; } t.budget = y; put(t); shut(); redraw(); return true; }
+  if (k === 'wpal') { const l = [...new Set(val('wL').split(/[,，、\s]+/).map(x => x.trim().slice(0, 10)).filter(x => x && x !== ME))]; if (l.length > 7) { er('最多 7 個人。'); return true; } t.pals = l; (t.cost || []).forEach(c => { if (c.by && c.by !== ME && !l.includes(c.by)) c.by = ME; }); put(t); shut(); wv = 'split'; redraw(); return true; }
   if (k === 'book') { const kind = f.dataset.k, o = byId(t.book || [], f.dataset.id), n = val('bN'); if (!n) { er(kind === 'f' ? '請寫航空公司和班次。' : kind === 's' ? '請寫住宿名稱。' : kind === 't' ? '請寫搭什麼。' : '請寫訂了什麼。'); return true; }
     let x; if (kind === 'f') { const dep = timeOf(val('bT')), arr = timeOf(val('bA')); if (dep === null || arr === null) { er('時間請寫成 08:50 這樣。'); return true; } x = { k: 'f', leg: val('bL'), no: n, d: rd('bd'), dep, arr, from: val('bF'), to: val('bO'), code: val('bC'), note: val('bM') }; }
     else if (kind === 's') { const d = rd('bd'), e = rd('be'); if (e < d) { er('退房比入住早，請再看一次。'); return true; } x = { k: 's', name: n, addr: val('bR'), tel: val('bP'), d, e, code: val('bC'), key: val('bK'), wifi: val('bW'), how: val('bH'), note: val('bM') }; }
@@ -140,8 +151,8 @@ hook.submit.push(f => {
     t.book ??= []; if (o) Object.assign(o, x); else { if (t.book.length >= 40) { er('最多 40 筆，先刪掉舊的。'); return true; } t.book.push({ id: rid(), ...x }); }
     bs = kind; put(t); shut(); redraw(); toast('存好了'); return true; }
   const y = yenOf(val('wY')), offS = val('wO'), off = offS ? yenOf(offS) : 0; if (!(y > 0)) { er('金額請打數字，例如 3980。'); return true; } if (isNaN(off) || off > y * 2) { er('折了多少請打數字，不確定就留空。'); return true; }
-  const cp = val('wK'), o = byId(t.cost || [], f.dataset.id), x = { d: val('wD'), y, cat: val('wC'), note: val('wN'), pay: val('wP'), cp, cpn: cp ? (cps().find(c => c[0] === cp)?.[1] || o?.cpn || '') : '', off: cp ? off : 0, tax: $('#wT').checked, u: Date.now() };
-  last = { cat: x.cat, pay: x.pay }; t.cost ??= []; if (o) Object.assign(o, x); else t.cost.push({ id: rid(), ...x });
+  const cp = val('wK'), o = byId(t.cost || [], f.dataset.id), x = { d: val('wD'), y, cat: val('wC'), note: val('wN'), pay: val('wP'), cp, cpn: cp ? (cps().find(c => c[0] === cp)?.[1] || o?.cpn || '') : '', off: cp ? off : 0, tax: $('#wT').checked, u: Date.now() }; if ($('#wB')) { x.by = val('wB') || ME; x.sh = $('#wS').checked; }
+  last = { cat: x.cat, pay: x.pay, by: x.by || ME }; t.cost ??= []; if (o) Object.assign(o, x); else t.cost.push({ id: rid(), ...x });
   put(t); shut(); redraw(); toast(o ? '改好了' : '記好了'); return true;
 });
 })();
