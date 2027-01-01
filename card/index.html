@@ -273,7 +273,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
   <button data-go="cards">我的卡</button>
 </div></nav>
 
-<script src="cards.js?v=20270102e"></script>
+<script src="cards.js?v=20270102f"></script>
 <script>
 (function(){
   var D = window.CARD_DATA || {scenarios:[],cards:[],changes:[],merchants:[]};
@@ -496,7 +496,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
         big = amt ? 'NT$'+money(v.money) : fmt(v.pct)+'%';
         if(amt) small.push('等於 '+fmt(v.pct)+'%');
       }
-      if(sc.os && v.pct>0) small.push('扣手續費 '+fmt(v.pct-FEE)+'%');
+      if(sc.os && v.pct>0) small.push(c.nofee ? '這張免國外手續費' : '扣手續費 '+fmt(v.pct-FEE)+'%');
       var sw = ''; x.parts.forEach(function(p){ if(p.sw && !sw) sw = p.sw; });
       var lis = x.parts.map(function(p){
         var on = ok(c,p), nd = needText(c,p), txt = p.t || (p.need? (on? needs(p).map(function(k){return k==='bday'?'生日當月':((c.opts&&c.opts[k])||'')}).join('、') : '') : '基本回饋');

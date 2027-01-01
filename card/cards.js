@@ -11,6 +11,7 @@
      t    = 一句白話說明；u = 期限；q: 1 = 還沒查到當年度正式公告（畫面標「待確認」）
    卡片欄位：nets = 這張卡有哪些卡別（例如 ["Visa", "萬事達", "JCB"]）；只有卡別會影響回饋或能不能刷的卡才要填。
    merchants 的 noNet = 這個地方哪些卡別常刷不過（例如 ["JCB"]），畫面會提醒。
+   卡片欄位：nofee: 1 = 這張卡國外交易不收 1.5% 手續費。
    卡片欄位：opts = 使用者可以勾的個人狀態 {代號: 白話說明}；status: "old" = 整張卡還是去年的資料。
    scenarios：fb = 這張卡沒有這個情境時，改看哪個情境；os: 1 = 國外交易（會另收 1.5% 手續費）。
    merchants：打字搜尋用。m = 店名關鍵字（小寫），k = 輔助字（日本、官網…），sc = 對到哪個情境，tip = 提醒。 */
@@ -26,7 +27,8 @@ window.CARD_DATA = {
     "中信 LINE Pay 卡：國外店裡刷 2.8% 延到 2027 年底；登錄加碼先到 3/31。",
     "玉山星宇卡：2027 的規則銀行還沒公告，這裡先放 2026 的數字。",
     "新增「卡別」：同一張卡的 Visa、萬事達、JCB 回饋不同時會分開算，先從國泰 CUBE 卡開始。",
-    "今天新增 47 張卡（滙豐、凱基、陽信、星展、樂天、遠東、華南、合庫、兆豐等），目前共 70 張，還會繼續補。",
+    "今天新增 90 張卡，目前共 113 張：玉山、中信、富邦、第一、兆豐、元大、台新、合庫的主力卡，加上各家無限卡、世界卡、美國運通。",
+    "新增「電信費」情境；標「去年資料」的卡是 2027 規則銀行還沒公告，先放 2026 的數字。",
     "中信中油卡、秀泰卡：還沒查到 2027 的公告，先放 2026 的資料。"
   ],
   scenarios: [
@@ -49,7 +51,8 @@ window.CARD_DATA = {
     { id: "gas", g: "台灣", name: "中油加油", fb: "tw_general" },
     { id: "sub", g: "台灣", name: "AI、影音訂閱", fb: "tw_general" },
     { id: "linepay", g: "台灣", name: "用 LINE Pay 付", fb: "tw_general" },
-    { id: "hsr", g: "台灣", name: "高鐵", fb: "tw_general" }
+    { id: "hsr", g: "台灣", name: "高鐵", fb: "tw_general" },
+    { id: "telecom", g: "台灣", name: "電信費", tip: "這裡只列出查得到電信費回饋的卡。其他卡繳電信費多半不給回饋，或只有最基本的。" }
   ],
   merchants: [
     { n: "日本 Apple 官網", m: ["apple", "蘋果"], k: ["日本", "官網", "網站", "線上", "網購"], sc: "jp_online", noNet: ["JCB"], tip: "官網結帳不算店裡刷卡，所以店裡才有的加倍、加碼都拿不到。官網不一定收台灣發的卡（JCB 常刷不過），刷不過可以換 Visa 或萬事達，或改到日本直營店現場刷。", q: 1 },
@@ -89,6 +92,7 @@ window.CARD_DATA = {
     { n: "ChatGPT、Claude、Netflix、YouTube 等訂閱", m: ["chatgpt", "claude", "gemini", "netflix", "youtube", "spotify", "disney+", "訂閱"], k: [], sc: "sub" },
     { n: "LINE Pay 付款", m: ["line pay", "linepay"], k: [], sc: "linepay" },
     { n: "高鐵", m: ["高鐵"], k: [], sc: "hsr" },
+    { n: "電信費（中華電信、台灣大哥大、遠傳）", m: ["電信", "中華電信", "台灣大", "遠傳", "電話費", "手機費"], k: [], sc: "telecom", tip: "電信聯名卡的加碼只限自家電信費，每一項都有寫是哪一家。" },
     { n: "日本的網站（其他）", m: [], k: ["日本", "官網", "網站", "網購", "線上"], need: ["日本"], sc: "jp_online" },
     { n: "日本店裡刷卡（其他）", m: [], k: ["日本", "東京", "大阪", "沖繩", "京都", "北海道", "福岡"], sc: "jp_store" },
     { n: "其他國家的網站", m: [], k: ["國外", "海外", "美國", "歐洲", "官網", "網站"], need: ["國外", "海外", "美國", "歐洲"], sc: "ov_online" },
@@ -528,6 +532,207 @@ window.CARD_DATA = {
       opts: { eb: "我有辦電子帳單" },
       r: { hsr: [{ p: 6, need: "eb", cap: 2000, t: "高鐵、台鐵；每個通路每月最多刷 2,000", u: "2027/6/30" }] } },
     { id: "sunny_ipass", bank: "陽信", name: "一卡通鈦金認同卡", kind: "cash", unit: "現金",
-      r: { tw_general: [{ p: 1.1 }], ov_store: [{ p: 2.5 }], ov_online: [{ p: 2.5, q: 1 }] } }
+      r: { tw_general: [{ p: 1.1 }], ov_store: [{ p: 2.5 }], ov_online: [{ p: 2.5, q: 1 }] } },
+    { id: "es_dual", bank: "玉山", name: "雙幣卡", kind: "cash", unit: "現金", status: "old", nofee: 1,
+      note: "國外交易不收 1.5% 手續費（用外幣帳戶繳款）。美元、歐元卡在美國、歐盟再加 1%（每期最多 1,000 元）。年費 3,000，首年免。",
+      r: { tw_general: [{ p: 0.2 }], ov_store: [{ p: 1.5 }], ov_online: [{ p: 1.5, q: 1 }] } },
+    { id: "es_world", bank: "玉山", name: "世界卡", kind: "pts", unit: "玉山 e point", status: "old",
+      opts: { reg: "我有登錄，而且當月國外店裡刷滿 2 萬", m5: "我有登錄，而且當月刷滿 5 萬" },
+      note: "年費 10,000，首年免。玉山理財會員的國外加碼更高（最高共 3.5%）。",
+      r: {
+        ov_store: [{ p: 1 }, { p: 1, need: "reg", cap: 500000, t: "國外實體店加碼；每月最多 5,000 點" }],
+        flight: [{ p: 0.2 }, { p: 3, need: "m5", t: "華航、長榮、星宇機票和指定旅行社", q: 1 }],
+        hsr: [{ p: 0.2 }, { p: 3, need: "m5", q: 1 }]
+      } },
+    { id: "es_ez", bank: "玉山", name: "易遊卡", kind: "pts", unit: "eMoney",
+      opts: { m15: "這個月其他消費會刷滿 15,000" },
+      note: "eMoney 只能在易遊網折抵。訂房的 8% 加碼要先在易遊網買機票、60 天內再訂房才有，這裡沒算。年費 3,000，首年免。",
+      r: {
+        tw_general: [{ p: 0.5 }], ov_store: [{ p: 0.5 }],
+        flight: [{ p: 2, t: "限易遊網買機票" }, { p: 8, need: "m15", cap: 6250, t: "限易遊網；加碼每月最多 500 點", u: "2027/6/30" }],
+        hotel: [{ p: 2, t: "限易遊網訂房", u: "2027/6/30" }]
+      } },
+    { id: "ci_101", bank: "中國信託", name: "TAIPEI 101 聯名卡", kind: "pts", unit: "點數",
+      note: "館內回饋是 101 購物金。御璽卡年費 1,800，首年免。",
+      r: { tw_general: [{ p: 1 }], tw_dept: [{ p: 1 }, { p: 1, t: "限台北 101 館內", q: 1 }] } },
+    { id: "ci_sogo", bank: "中國信託", name: "遠東 SOGO 聯名卡", kind: "pts", unit: "SOGO 金", status: "old",
+      note: "SOGO 金只能在 SOGO 折抵。館內另有專櫃折扣、停車優惠。",
+      r: { tw_general: [{ p: 0.5 }], tw_dept: [{ p: 0.5 }, { p: 2.5, cap: 100000, t: "限遠東 SOGO 館內；御璽卡加碼每月最多 2,500 點", u: "2026/12/31" }] } },
+    { id: "ci_dualbiz", bank: "中國信託", name: "雙幣商務卡", kind: "cash", unit: "現金", status: "old",
+      note: "年費 4,500。",
+      r: { ov_store: [{ p: 2.88, t: "國外實體店", q: 1 }], ov_online: [{ p: 1 }] } },
+    { id: "ci_ana1", bank: "中國信託", name: "ANA 聯名卡（極緻卡、無限卡）", kind: "mile", unit: "ANA 哩程", status: "old",
+      note: "年費 8,000。搭 ANA 班機的飛行哩程另外加碼。",
+      r: { tw_general: [{ m: 20 }], ov_store: [{ m: 10, t: "國外實體店" }], ov_online: [{ m: 20 }], hotel: [{ m: 10, t: "Agoda、Airbnb、Booking 的國外訂房", q: 1 }] } },
+    { id: "ci_ana2", bank: "中國信託", name: "ANA 聯名卡（晶緻卡、商務御璽卡）", kind: "mile", unit: "ANA 哩程", status: "old",
+      note: "年費 2,000。",
+      r: { tw_general: [{ m: 30 }], ov_store: [{ m: 15, t: "國外實體店" }], ov_online: [{ m: 30 }] } },
+    { id: "ci_agoda", bank: "中國信託", name: "Agoda 聯名卡", kind: "pts", unit: "A 金", status: "old",
+      note: "高鐵、台鐵、指定餐廳另有最高 5%，細項待確認。年費 1,800，首年免。",
+      r: {
+        tw_general: [{ p: 1 }], ov_store: [{ p: 2.5 }], ov_online: [{ p: 2.5, q: 1 }],
+        hotel: [{ p: 3, t: "限 Agoda 官網" }, { p: 3, need: "bday", cap: 5000, t: "生日當月 Agoda 再加；最多 150 點" }]
+      } },
+    { id: "ci_hotai", bank: "中國信託", name: "和泰聯名卡", kind: "pts", unit: "和泰 Points", status: "old",
+      opts: { hp: "我有先綁好和泰 Pay" },
+      note: "加碼每月合計最多 800 點。保養廠、yoxi、iRent 另有更高回饋。",
+      r: {
+        tw_general: [{ p: 1 }],
+        ov_store: [{ p: 1 }, { p: 1, need: "hp", cap: 80000 }], ov_online: [{ p: 1 }, { p: 1, need: "hp", cap: 80000, q: 1 }],
+        gas: [{ p: 1 }, { p: 1, need: "hp", cap: 80000, t: "限中信收單的中油站" }],
+        flight: [{ p: 1 }, { p: 1, need: "hp", cap: 80000 }], hotel: [{ p: 1 }, { p: 1, need: "hp", cap: 80000 }]
+      } },
+    { id: "ci_cht", bank: "中國信託", name: "中華電信聯名卡", kind: "pts", unit: "Hami Point", status: "old",
+      r: { telecom: [{ p: 2, cap: 15000, t: "限代扣中華電信費；每月最多 300 點" }] } },
+    { id: "fb_op", bank: "台北富邦", name: "Open Possible 聯名卡", kind: "cash", unit: "現金", status: "old",
+      opts: { m5k: "這期帳單這張卡會刷滿 5,000" },
+      note: "加碼每期帳單合計最多 600 元。",
+      r: {
+        tw_general: [{ p: 1 }],
+        telecom: [{ p: 1 }, { p: 2.5, need: "m5k", cap: 24000, t: "限台灣大哥大電信費" }],
+        tw_cvs: [{ p: 1 }, { p: 1, need: "m5k", cap: 60000, t: "7-11、全家實體門市" }],
+        gas: [{ p: 1 }, { p: 1, need: "m5k", cap: 60000, t: "不限哪家加油站" }],
+        sub: [{ p: 1 }, { p: 1, need: "m5k", cap: 60000, t: "限 ChatGPT、Gemini、Perplexity、Copilot、Grok" }],
+        ov_store: [{ p: 1 }, { p: 1, need: "m5k", cap: 60000, t: "歐洲實體店不算" }],
+        ov_online: [{ p: 1 }, { p: 1, need: "m5k", cap: 60000 }]
+      } },
+    { id: "fb_imp", bank: "台北富邦", name: "尊御世界卡", kind: "cash", unit: "現金",
+      opts: { auto: "我有設自動扣繳或電子帳單" },
+      note: "邀請制。年費 10,000，年刷滿 50 萬免。",
+      r: { tw_general: [{ p: 0.5 }, { p: 0.5, need: "auto" }], jp_store: [{ p: 3, q: 1 }], ov_store: [{ p: 1.5 }], ov_online: [{ p: 1.5, q: 1 }] } },
+    { id: "fcb_sig", bank: "第一銀行", name: "御璽商旅卡", kind: "cash", unit: "現金", status: "old",
+      opts: { eb: "我有辦電子帳單" },
+      r: {
+        ov_store: [{ p: 1.5 }, { p: 0.5, t: "國外實體店加碼" }, { p: 1, need: "eb" }],
+        ov_online: [{ p: 1.5 }, { p: 1, need: "eb" }]
+      } },
+    { id: "fcb_ti", bank: "第一銀行", name: "鈦金商旅卡", kind: "cash", unit: "現金", status: "old",
+      opts: { eb: "我有辦電子帳單", reg: "我有登錄指定通路活動" },
+      note: "年費 2,000，辦電子帳單就免。",
+      r: {
+        ov_store: [{ p: 1.5 }, { p: 0.8, t: "國外實體店加碼" }, { p: 1, need: "eb" }],
+        ov_online: [{ p: 1.5 }, { p: 1, need: "eb" }],
+        flight: [{ p: 3, need: "reg", q: 1 }], hsr: [{ p: 3, need: "reg", t: "高鐵、台鐵", q: 1 }],
+        gas: [{ p: 3, need: "reg", t: "中油直營站", q: 1 }],
+        hotel: [{ p: 3, need: "reg", t: "Agoda、Booking、Trip.com", q: 1 }]
+      } },
+    { id: "mega_one", bank: "兆豐", name: "Mega One 一卡通聯名卡", kind: "cash", unit: "現金", status: "old",
+      opts: { eb: "我有辦電子帳單", auto: "我有設自動扣繳" },
+      note: "免年費。",
+      r: {
+        tw_general: [{ p: 0.5 }, { p: 0.5, need: "eb" }],
+        ov_store: [{ p: 1.5 }, { p: 1.38, need: "eb" }, { p: 0.12, need: "auto" }],
+        ov_online: [{ p: 1.5 }, { p: 1.38, need: "eb", q: 1 }, { p: 0.12, need: "auto", q: 1 }],
+        jp_store: [{ p: 1.5 }, { p: 1.38, need: "eb" }, { p: 0.12, need: "auto" }, { p: 1, t: "日本、韓國實體店再加" }],
+        kt_store: [{ p: 1.5 }, { p: 1.38, need: "eb" }, { p: 0.12, need: "auto" }, { p: 1, t: "限韓國實體店（泰國不算）" }]
+      } },
+    { id: "mega_ld", bank: "兆豐", name: "利多御璽卡", kind: "cash", unit: "現金", status: "old",
+      opts: { reg: "我有登錄日幣加碼活動" },
+      r: {
+        tw_general: [{ p: 0.6 }], tw_online: [{ p: 1 }],
+        ov_store: [{ p: 2 }, { p: 1, t: "上一期帳單有刷過才有" }],
+        ov_online: [{ p: 2 }, { p: 1, t: "上一期帳單有刷過才有", q: 1 }],
+        jp_store: [{ p: 2 }, { p: 1, t: "上一期帳單有刷過才有" }, { p: 1.7, need: "reg", t: "日幣消費要滿額才有，門檻待確認", q: 1 }]
+      } },
+    { id: "mega_happy", bank: "兆豐", name: "e 秒 Happy 卡", kind: "cash", unit: "現金", status: "old",
+      opts: { ea: "我有辦電子帳單，也設了自動扣繳" },
+      note: "超商、全聯不給回饋。",
+      r: {
+        tw_general: [{ p: 0.4 }], ov_store: [{ p: 1.5 }],
+        tw_online: [{ p: 0.4 }, { p: 2.1, need: "ea", cap: 8000, t: "網購；每期最多 200 元", q: 1 }],
+        hotel: [{ p: 0.4 }, { p: 2.1, need: "ea", cap: 8000, q: 1 }, { p: 2.5, need: "ea", cap: 8000, t: "限 Agoda、Klook、KKday、Trip.com；每期最多 200 元" }]
+      } },
+    { id: "mega_bt21", bank: "兆豐", name: "宇宙明星 BT21 卡", kind: "cash", unit: "現金", status: "old",
+      opts: { ea: "我有辦電子帳單，也設了自動扣繳" },
+      r: {
+        tw_general: [{ p: 1 }], ov_store: [{ p: 2, t: "歐洲、英國不算" }], ov_online: [{ p: 2, q: 1 }],
+        linepay: [{ p: 1 }, { p: 2, need: "ea", cap: 10000, t: "LINE Pay、街口、Apple Pay 等；每期最多 200 元" }]
+      } },
+    { id: "mega_gogoro", bank: "兆豐", name: "Gogoro 聯名卡", kind: "cash", unit: "現金", status: "old",
+      note: "用 Apple Pay 刷再加 1%。Gogoro 電池資費另有加碼。",
+      r: { tw_general: [{ p: 1 }], ov_store: [{ p: 2 }], ov_online: [{ p: 2, q: 1 }] } },
+    { id: "yuanta_diamond", bank: "元大", name: "鑽金卡（含 Hello Kitty 版）", kind: "cash", unit: "現金",
+      note: "辦電子帳單免年費。",
+      r: { tw_general: [{ p: 1.2 }], ov_store: [{ p: 2.2 }], ov_online: [{ p: 2.2, q: 1 }] } },
+    { id: "yuanta_inf", bank: "元大", name: "富貴無限卡", kind: "cash", unit: "現金", status: "old",
+      note: "年費 20,000，首年免，年刷滿 60 萬免。",
+      r: { tw_general: [{ p: 0.6 }], ov_store: [{ p: 2.2 }], ov_online: [{ p: 2.2, q: 1 }] } },
+    { id: "sp_green", bank: "永豐", name: "現金回饋 Green 卡", kind: "cash", unit: "現金", status: "old",
+      note: "指定綠色通路（星巴克、路易莎、家樂福、UNIQLO、Gogoro 等）辦電子帳單加永豐帳戶扣繳，最高 5%，加碼每期最多 300 元。",
+      r: { tw_general: [{ p: 1 }], ov_store: [{ p: 2 }], ov_online: [{ p: 2, q: 1 }] } },
+    { id: "ts_gogoro", bank: "台新", name: "Gogoro Rewards 聯名卡", kind: "pts", unit: "點數", status: "old",
+      opts: { ea: "我有用台新帳戶扣繳，也用數位帳單" },
+      note: "年費 4,500，符合條件首年免。",
+      r: { tw_general: [{ p: 1 }], ov_store: [{ p: 1 }, { p: 3, need: "ea", q: 1 }], ov_online: [{ p: 1 }, { p: 3, need: "ea", q: 1 }] } },
+    { id: "ts_wealth", bank: "台新", name: "卓富無限卡", kind: "cash", unit: "現金",
+      note: "年費 25,000。",
+      r: { tw_general: [{ p: 1 }], ov_store: [{ p: 3, u: "2027/1/31" }], ov_online: [{ p: 3, u: "2027/1/31", q: 1 }] } },
+    { id: "ts_dual", bank: "台新", name: "雙幣卡", kind: "cash", unit: "現金", status: "old",
+      r: { ov_store: [{ p: 2.5, q: 1 }], ov_online: [{ p: 2.5, q: 1 }] } },
+    { id: "ts_biz", bank: "台新", name: "商務卡", kind: "cash", unit: "現金", status: "old",
+      note: "年費 4,500。",
+      r: { ov_store: [{ p: 2.5 }], ov_online: [{ p: 2.5, q: 1 }] } },
+    { id: "tcb_ijoy", bank: "合作金庫", name: "i 享樂生活卡", kind: "cash", unit: "現金", status: "old",
+      opts: { m3k: "這期帳單會刷滿 2,999" },
+      note: "加碼每卡每月合計最多 300 元。",
+      r: {
+        tw_general: [{ p: 1 }], ov_store: [{ p: 2 }], ov_online: [{ p: 2, q: 1 }],
+        gas: [{ p: 1 }, { p: 4, need: "m3k", cap: 2500, t: "中油直營站；每月最多 100 元" }],
+        tw_food: [{ p: 1 }, { p: 4, need: "m3k", cap: 2500, t: "限 Uber Eats、foodpanda；每月最多 100 元" }],
+        linepay: [{ p: 1 }, { p: 4, need: "m3k", cap: 2500, t: "指定行動支付；每月最多 100 元", q: 1 }]
+      } },
+    { id: "chb_biz", bank: "彰化銀行", name: "商旅御璽卡", kind: "cash", unit: "現金", status: "old",
+      r: { tw_general: [{ p: 0.6 }], ov_store: [{ p: 2.5 }], ov_online: [{ p: 2.5, q: 1 }] } },
+    { id: "feib_trip", bank: "遠東", name: "樂行卡", kind: "cash", unit: "現金", status: "old",
+      r: { ov_store: [{ p: 2 }], ov_online: [{ p: 2, q: 1 }] } },
+    { id: "feib_wbiz", bank: "遠東", name: "快樂世界商務卡", kind: "cash", unit: "現金", status: "old",
+      r: { ov_store: [{ p: 2.5 }], ov_online: [{ p: 2.5, q: 1 }] } },
+    { id: "feib_inf", bank: "遠東", name: "快樂無限卡", kind: "cash", unit: "現金",
+      note: "指定國家刷滿額再登錄，最高 5%。",
+      r: { ov_store: [{ p: 2.5, u: "2027/6/30" }], ov_online: [{ p: 2.5, u: "2027/6/30", q: 1 }] } },
+    { id: "tbb_inf", bank: "台灣企銀", name: "福企無限卡", kind: "cash", unit: "現金", status: "old",
+      opts: { eb: "我有辦電子帳單" },
+      note: "年費 10,000，首年免，年刷滿 20 萬免。",
+      r: { tw_general: [{ p: 0.6 }], ov_store: [{ p: 2 }, { p: 0.5, need: "eb" }], ov_online: [{ p: 2, q: 1 }, { p: 0.5, need: "eb", q: 1 }] } },
+    { id: "ub_green", bank: "聯邦", name: "綠卡", kind: "cash", unit: "現金", status: "old",
+      note: "指定綠色消費最高 6%，細項待確認。",
+      r: { tw_general: [{ p: 1 }], ov_store: [{ p: 2 }], ov_online: [{ p: 2, q: 1 }] } },
+    { id: "ub_inf", bank: "聯邦", name: "無限卡", kind: "cash", unit: "現金", status: "old",
+      note: "年費 10,000，首年免，年刷滿 30 萬免。",
+      r: { tw_general: [{ p: 0.8 }], ov_store: [{ p: 2 }], ov_online: [{ p: 0.8, t: "國外網路交易沒有 2%" }] } },
+    { id: "tcbk_world", bank: "台中銀行", name: "世界卡", kind: "cash", unit: "現金", status: "old",
+      note: "邀請制。年費 5,000，首年免。",
+      r: { ov_store: [{ p: 2.5 }], ov_online: [{ p: 2.5, q: 1 }] } },
+    { id: "amex_plat", bank: "美國運通", name: "簽帳白金卡", kind: "mile", unit: "會員酬賓積分", status: "old",
+      opts: { reg: "我有先登錄海外加碼" },
+      note: "年費 36,800。積分可以換多家航空哩程，比例各家不同，這裡先當 1 分換 1 哩。",
+      r: { tw_general: [{ m: 30, q: 1 }], ov_store: [{ m: 30, q: 1 }, { m: 30, need: "reg", t: "海外消費多給 1 分" }] } },
+    { id: "amex_cplat", bank: "美國運通", name: "信用白金卡", kind: "mile", unit: "會員酬賓積分", status: "old",
+      note: "年費 8,500。積分可以換多家航空哩程，比例各家不同，這裡先當 1 分換 1 哩。",
+      r: { tw_general: [{ m: 30, q: 1 }], ov_store: [{ m: 30, q: 1 }] } },
+    { id: "kgi_coin", bank: "凱基", name: "幣享卡", kind: "pts", unit: "幣享點", nofee: 1,
+      note: "國外交易不收 1.5% 手續費。海外最高 3.5% 的加碼條件待確認，這裡只算基本的。年費 3,000，辦電子帳單免。",
+      r: { tw_general: [{ p: 1 }], ov_store: [{ p: 2 }], ov_online: [{ p: 2, q: 1 }] } },
+    { id: "chb_fun", bank: "彰化銀行", name: "My 樂現金回饋卡", kind: "cash", unit: "現金", status: "old",
+      opts: { reg: "我這個月 1 日有登錄" },
+      note: "超市量販、百貨、餐廳另有最高 3%，細項待確認。",
+      r: {
+        tw_general: [{ p: 0.5 }], ov_store: [{ p: 1 }],
+        linepay: [{ p: 0.5 }, { p: 3, need: "reg", t: "LINE Pay、街口、Google Pay、悠遊付；每月 1 日當天才能登錄" }],
+        telecom: [{ p: 2.5, t: "電信費代扣", q: 1 }]
+      } },
+    { id: "yuanta_ipass", bank: "元大", name: "iPASS 現賺御璽卡", kind: "cash", unit: "現金", status: "old",
+      opts: { m4k: "這期帳單會刷滿 4,000" },
+      note: "國內外合計每期最多回饋 1,000 元。",
+      r: {
+        tw_general: [{ p: 1.1, need: "m4k", cap: 90000, t: "當期刷滿 4,000 才有" }],
+        ov_store: [{ p: 2, cap: 50000 }], ov_online: [{ p: 2, cap: 50000, q: 1 }]
+      } },
+    { id: "ts_friday", bank: "台新", name: "遠傳 friDay 聯名卡", kind: "pts", unit: "遠傳幣",
+      note: "每週二、五在遠傳門市、指定訂房網、加油最高 5%（要綁遠傳心生活 App），這裡沒算。",
+      r: { tw_general: [{ p: 0.5 }], telecom: [{ p: 0.5 }, { p: 2, cap: 15000, t: "限遠傳電信費代扣；加碼每期最多 300 遠傳幣", u: "2027/1/31" }] } },
+    { id: "sc_cash", bank: "渣打", name: "現金回饋御璽卡", kind: "cash", unit: "現金", status: "old",
+      opts: { pb: "我是渣打優先理財貴賓" },
+      r: { tw_general: [{ p: 1 }, { p: 1, need: "pb", q: 1 }], ov_store: [{ p: 1 }, { p: 1, need: "pb", q: 1 }], ov_online: [{ p: 1 }] } }
   ]
 };
