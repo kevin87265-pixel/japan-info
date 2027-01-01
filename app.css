@@ -302,3 +302,4 @@ details.cpc[open]{border-color:var(--blue)}details.cpc>:not(summary){margin:0 16
 .wr{width:100%;border:0;border-bottom:1px solid var(--line);background:none;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:start;padding:11px 0;min-height:60px}.wr span{display:grid;min-width:0}.wr span b{font-size:17px;line-height:1.4;overflow-wrap:anywhere}.wr small{color:var(--sub);font-size:14.5px;line-height:1.4}.wy{flex:none;font:900 19px/1 var(--h)}
 .wl{list-style:none;padding:0;display:grid;gap:10px}.wl li{display:grid}.wl small{color:var(--sub);font-size:15px}
 .wck{display:flex;align-items:center;gap:10px;font-weight:700;min-height:44px}.wck input{width:24px;height:24px}
+.bkr .pre{white-space:pre-wrap;font-weight:500}.bk+.bk{margin-top:0}
