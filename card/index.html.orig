@@ -204,6 +204,14 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
 .ck.sub.on i{background:var(--ok);border-color:var(--ok)}
 .netrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-2px 0 8px 22px;font-size:15px;color:var(--sub)}
 .netrow button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-weight:700;min-height:40px;color:var(--ink)}
+.tierbox{margin:10px 0 0;padding:10px 12px;background:#f3f6fb;border-radius:12px}
+.tierbox p{margin:0 0 8px;font-size:15px;color:var(--sub)}
+.netrow.tier{margin:0}
+.netrow.tier button{display:flex;flex-direction:column;align-items:center;line-height:1.25;padding:6px 12px}
+.netrow.tier button small{font-weight:600;font-size:13px;opacity:.8}
+.skip h3{margin:14px 0 4px;font-size:16px;color:var(--ink)}
+.skip ul{margin:0 0 6px;padding-left:20px;color:var(--sub);font-size:15px;line-height:1.7}
+.skip{padding-bottom:10px}
 .netrow button.on{background:var(--main);border-color:var(--main);color:#fff}
 .mv{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .mv button{flex:1;min-width:64px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 4px;font-weight:700;min-height:44px}
@@ -220,6 +228,11 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
   <h2>我手上有哪些卡？</h2>
   <p class="muted" style="margin:0">點銀行名稱打開，勾你有的卡。勾了之後，下面會出現「我有設自動扣繳」「我有登錄」這類選項，有做到的再勾，沒勾的不會算進去。資料只存在你這支手機裡。</p>
   <div id="cardBox"></div>
+
+  <details class="bank skip"><summary>這裡沒有收的卡<small>點開看清單</small></summary>
+    <p class="muted" style="margin:0 0 4px">下面這些卡這裡沒有算。需要的話，請直接到那家銀行的官網查最新回饋。</p>
+    <div id="skipBox"></div>
+  </details>
 
   <h2>哩程卡怎麼算？</h2>
   <div class="panel">
@@ -273,13 +286,13 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
   <button data-go="cards">我的卡</button>
 </div></nav>
 
-<script src="cards.js?v=20270102f"></script>
+<script src="cards.js?v=20270102h"></script>
 <script>
 (function(){
   var D = window.CARD_DATA || {scenarios:[],cards:[],changes:[],merchants:[]};
   var FEE = D.feePct || 1.5;
   var KEY = 'shuanazhang.v2';
-  var S = {sc:'jp_store', q:'', pick:'', amt:'', mine:[], opt:{}, bm:0, mv:0.6, who:'mine', tab:'pick', recs:[], ym:'', net:{}};
+  var S = {sc:'jp_store', q:'', pick:'', amt:'', mine:[], opt:{}, bm:0, mv:0.6, who:'mine', tab:'pick', recs:[], ym:'', net:{}, lv:{}};
   var F = {q:'', sc:'', n:'', card:'', amt:'', d:''};
   var NOW_M = new Date().getMonth()+1;
   function load(o){ if(!o) return; for(var k in S){ if(o[k]!==undefined) S[k]=o[k]; }
@@ -288,10 +301,13 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
     S.recs = (S.recs||[]).filter(function(r){ return r && r.d && r.sc && r.amt>0 && scById(r.sc); });
     if(!scById(S.sc)) S.sc='jp_store'; }
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(dump())); }catch(e){} }
-  function dump(){ return {mine:S.mine,opt:S.opt,bm:S.bm,mv:S.mv,sc:S.sc,q:S.q,pick:S.pick,amt:S.amt,recs:S.recs,net:S.net}; }
+  function dump(){ return {mine:S.mine,opt:S.opt,bm:S.bm,mv:S.mv,sc:S.sc,q:S.q,pick:S.pick,amt:S.amt,recs:S.recs,net:S.net,lv:S.lv}; }
   function owned(c){ return S.mine.indexOf(c.id)>=0; }
   function netOf(c){ return (c.nets && c.nets.length===1) ? c.nets[0] : (S.net[c.id]||''); }
   function netOk(c,p){ return !p.net || !owned(c) || netOf(c)===p.net; }
+  function famOf(c){ return D.cards.filter(function(x){return x.fam===c.fam}); }
+  function famCur(c){ var mem=famOf(c), own=mem.filter(owned); if(own.length) return own[0];
+    var pk=S.lv[c.fam], a=mem.filter(function(x){return x.id===pk})[0]; return a || mem.filter(function(x){return x.fdef})[0] || mem[0]; }
   function cardById(id){ for(var i=0;i<D.cards.length;i++) if(D.cards[i].id===id) return D.cards[i]; return null; }
   function scById(id){ for(var i=0;i<D.scenarios.length;i++) if(D.scenarios[i].id===id) return D.scenarios[i]; return null; }
   function $(id){ return document.getElementById(id); }
@@ -480,10 +496,14 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
     $('how').textContent = amt ? '照 NT$'+money(amt)+' 這一筆、你目前拿得到的回饋來排。' : '只算你目前拿得到的回饋；沒勾「我有」的加碼不算。';
     var rows = [], none = [];
     D.cards.forEach(function(c){
-      if(!useAll && S.mine.indexOf(c.id)<0) return;
+      var pickTier = false;
+      if(c.fam){ var own = famOf(c).filter(owned);
+        if(own.length){ if(!owned(c)) return; }
+        else { if(!useAll || famCur(c)!==c) return; pickTier = true; } }
+      else if(!useAll && S.mine.indexOf(c.id)<0) return;
       var f = find(c, S.sc);
       if(!f){ none.push(c); return; }
-      rows.push({c:c, parts:f.r, fell:f.fell, v:calc(c, f.r)});
+      rows.push({c:c, parts:f.r, fell:f.fell, v:calc(c, f.r), pickTier:pickTier});
     });
     rows.sort(function(a,b){ return b.v.pct-a.v.pct; });
     var html = rows.map(function(x,i){
@@ -518,6 +538,10 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
         '<div class="rate"><b>'+big+'</b>'+small.map(function(s){return '<span>'+s+'</span>'}).join('')+'</div></div>'+
         ((mer && mer.noNet && owned(c) && mer.noNet.indexOf(netOf(c))>=0) ? '<div class="sw bad">注意：這裡 '+esc(netOf(c))+' 卡常刷不過</div>' : '')+
         (sw?'<div class="sw">刷之前先切到「'+esc(sw)+'」</div>':'')+
+        (x.pickTier ? '<div class="tierbox"><p>這張卡有 '+famOf(c).length+' 種卡等，現在用「'+esc(c.tier)+'」算。點一下換別的：</p><div class="netrow tier">'+famOf(c).map(function(m){
+          var ff = find(m, S.sc), vv = ff ? calc(m, ff.r) : null;
+          var rt = !vv ? '沒資料' : (m.kind==='mile' && vv.perNT>0 ? fmt(1/vv.perNT)+' 元 1 哩' : fmt(vv.pct)+'%');
+          return '<button class="'+(m===c?'on':'')+'" data-lv="'+c.fam+'|'+m.id+'">'+esc(m.tier)+'<small>'+rt+'</small></button>'; }).join('')+'</div></div>' : '')+
         '<ul class="pl">'+lis+'</ul>'+
         '<div class="meta">回饋給：'+esc(c.unit)+(c.note?'　'+esc(c.note):'')+'</div>'+
         (amt && S.mine.indexOf(c.id)>=0 ? '<button class="log1" data-log="'+c.id+'">我刷這張，記一筆 NT$'+money(amt)+'</button>' : '')+'</article>';
@@ -538,6 +562,13 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
       var n = banks[b].filter(function(c){return S.mine.indexOf(c.id)>=0}).length;
       return '<details class="bank" data-bank="'+esc(b)+'"'+((n||OPENB[b])?' open':'')+'><summary>'+esc(b)+'<small>'+(n?'已勾 '+n+' 張':banks[b].length+' 張')+'</small></summary>'+banks[b].map(function(c){
         var on = S.mine.indexOf(c.id)>=0;
+        if(c.fam){ var mem = famOf(c); if(mem[0]!==c) return '';
+          var mine1 = mem.filter(owned)[0]; on = !!mine1; c = mine1 || famCur(c);
+          var hf = '<button class="ck'+(on?' on':'')+'" data-fam="'+c.fam+'"><i>'+(on?'✓':'')+'</i><span>'+esc(c.fname)+'<small>有 '+mem.length+' 種卡等，勾了再選</small></span></button>';
+          if(on){ hf += '<div class="netrow"><span>我這張是</span>'+mem.map(function(m){ return '<button class="'+(m===c?'on':'')+'" data-tier="'+c.fam+'|'+m.id+'">'+esc(m.tier)+'</button>'; }).join('')+'</div>';
+            if(c.opts) for(var k2 in c.opts){ var o2 = !!S.opt[c.id+'.'+k2];
+              hf += '<button class="ck sub'+(o2?' on':'')+'" data-opt="'+c.id+'.'+k2+'"><i>'+(o2?'✓':'')+'</i><span>'+esc(c.opts[k2])+'</span></button>'; } }
+          return hf; }
         var h = '<button class="ck'+(on?' on':'')+'" data-card="'+c.id+'"><i>'+(on?'✓':'')+'</i><span>'+esc(c.name)+(c.status==='old'?'<small>今年規則還沒公告</small>':'')+'</span></button>';
         if(on && c.nets && c.nets.length>1) h += '<div class="netrow"><span>我這張是</span>'+c.nets.map(function(n){ return '<button class="'+(S.net[c.id]===n?'on':'')+'" data-net="'+c.id+'|'+n+'">'+esc(n)+'</button>'; }).join('')+'</div>';
         if(on && c.opts) for(var k in c.opts){ var o = !!S.opt[c.id+'.'+k];
@@ -545,6 +576,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
         return h;
       }).join('')+'</details>';
     }).join('');
+    $('skipBox').innerHTML = (D.skipped||[]).map(function(g){ return '<h3>'+esc(g.g)+'</h3><ul>'+g.list.map(function(n){return '<li>'+esc(n)+'</li>'}).join('')+'</ul>'; }).join('');
     $('mvBox').innerHTML = [0.4,0.6,0.8,1].map(function(v){ return '<button data-mv="'+v+'" class="'+(S.mv===v?'on':'')+'">'+v+' 元</button>'; }).join('');
     var mo = ''; for(var m=1;m<=12;m++) mo += '<button data-bm="'+m+'" class="'+(S.bm===m?'on':'')+'">'+m+' 月</button>';
     $('moBox').innerHTML = mo;
@@ -568,6 +600,11 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
     else if(d.who){ S.who=d.who; renderRes(); }
     else if(d.card){ var i=S.mine.indexOf(d.card); if(i>=0) S.mine.splice(i,1); else S.mine.push(d.card);
       S.who='mine'; renderCards(); save(); }
+    else if(d.fam || d.tier){ var fk=(d.fam||d.tier).split('|'), mem=D.cards.filter(function(x){return x.fam===fk[0]}), had=mem.filter(owned).length>0;
+      S.mine = S.mine.filter(function(id){ return !mem.some(function(m){return m.id===id}); });
+      if(d.tier){ S.mine.push(fk[1]); S.lv[fk[0]]=fk[1]; } else if(!had){ S.mine.push(famCur(mem[0]).id); }
+      S.who='mine'; renderCards(); save(); }
+    else if(d.lv){ var lk=d.lv.split('|'); S.lv[lk[0]]=lk[1]; renderRes(); save(); }
     else if(d.opt){ S.opt[d.opt] = !S.opt[d.opt]; if(S.tab==='cards') renderCards(); else renderRes(); save(); }
     else if(d.net){ var nn=d.net.split('|'); S.net[nn[0]] = (S.net[nn[0]]===nn[1] && S.tab==='cards') ? '' : nn[1]; if(S.tab==='cards') renderCards(); else renderRes(); save(); }
     else if(d.mv){ S.mv=parseFloat(d.mv); renderCards(); save(); }

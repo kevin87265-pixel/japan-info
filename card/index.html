@@ -48,8 +48,22 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .hits{display:grid;gap:8px;margin-top:10px}
 .hit{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font-weight:600;min-height:46px}
 .hit.on{background:var(--main);border-color:var(--main);color:#fff}
-.eg{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.eg button{border:0;background:#e7edf4;color:var(--main);border-radius:99px;padding:7px 13px;font-size:15px;font-weight:600}
+.eg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.eg button{border:0;background:#e7edf4;color:var(--main);border-radius:10px;padding:9px 4px;font-size:15px;font-weight:600;min-height:42px;white-space:nowrap}
+.inw{position:relative}
+.inw .inp{padding-right:52px}
+.clr{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;background:#e9e4da;color:var(--sub);font-size:22px;line-height:1;font-weight:700;display:grid;place-items:center;padding:0 0 2px}
+.inp:placeholder-shown + .clr{display:none}
+h2 small{display:block;font-size:15px;font-weight:600;color:var(--sub);margin-top:2px;line-height:1.45}
+.segrow{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.segrow button{border:0;border-left:1px solid var(--line);background:#fff;padding:7px 2px;min-height:46px;font-weight:700;font-size:15px;color:var(--ink);line-height:1.3;white-space:nowrap}
+.segrow button:first-child{border-left:0}
+.segrow button.on{background:var(--main);color:#fff}
+.segrow button small{display:block;font-weight:600;font-size:12.5px;opacity:.85}
+.minepick{margin:0 0 10px 22px}
+.minepick > span{display:block;font-size:14px;color:var(--sub);margin:0 0 4px}
+.nm .tier{display:inline-block;margin-top:3px;font-size:14px;font-weight:700;color:var(--main);background:#e7edf4;border-radius:6px;padding:1px 8px}
+.meta i{display:block;font-style:normal;margin-top:2px}
 .grp{margin-top:14px}
 .grp b{display:block;font-size:15px;color:var(--sub);margin-bottom:6px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -70,7 +84,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
 .first .rk{background:var(--hot);color:#fff}
 .nm{flex:1;min-width:0}
 .nm small{display:block;color:var(--sub);font-size:14px;line-height:1.3}
-.nm strong{display:block;font-size:19px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.nm strong{display:block;font-size:19px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 .rate{flex:none;text-align:right}
 .rate b{display:block;font-size:26px;line-height:1.1;color:var(--main);white-space:nowrap}
 .first .rate b{color:var(--hot);font-size:30px}
@@ -86,7 +100,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
 .pl b{white-space:nowrap}
 .have{display:inline-block;margin:4px 0 0;border:1.5px solid var(--main);background:#fff;color:var(--main);border-radius:99px;padding:3px 12px;font-size:14px;font-weight:700}
 .meta{margin-top:8px;font-size:14px;color:var(--sub)}
-.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:6px}
+.tag{display:inline-block;margin-top:2px;font-size:13px;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:6px}
 .tag.w{background:var(--warnbg);color:var(--warn)}
 .tag.m{background:#e7edf4;color:var(--main)}
 .log1{margin-top:10px;width:100%;border:1.5px solid var(--main);background:#fff;color:var(--main);border-radius:12px;padding:9px;font-weight:700;min-height:44px}
@@ -94,7 +108,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
 .rest{margin-top:16px}
 .rest summary{font-weight:700;color:var(--sub);padding:8px 0;cursor:pointer}
 .rest li{margin:4px 0;font-size:15px}
-.fee{margin-top:14px;font-size:15px;color:var(--sub)}
+.fee{margin:6px 0 0;font-size:14px;color:var(--sub)}
 </style>
   <h2>我要在哪裡刷？</h2>
   <div class="panel">
@@ -113,12 +127,12 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
     <button data-who="mine">只看我的卡</button>
     <button data-who="all">全部的卡</button>
   </div>
-  <div class="tip" id="noMine" hidden>你還沒勾手上有哪些卡，先看全部卡片的排行。勾好之後只排你有的，也能設定生日月和有沒有登錄。
-    <button data-go="cards">去設定我的卡</button></div>
+  <div class="tip" id="noMine" hidden>還沒勾你有哪些卡，現在排的是全部的卡。
+    <button data-go="cards">去勾我的卡</button></div>
   <p class="muted" id="how" style="margin:10px 0 0"></p>
+  <p class="fee" id="feeNote" hidden>國外刷卡，銀行會另收 1.5% 手續費。大字是回饋本身，還沒扣；小字「扣完手續費」才是真正賺到的。</p>
   <div class="res" id="res"></div>
   <details class="rest" id="restBox" hidden><summary>這個地方沒有資料的卡</summary><ul id="restList"></ul></details>
-  <p class="fee" id="feeNote" hidden>國外交易大多會另收 1.5% 手續費，小字是扣掉之後的數字。結帳請選日幣或當地貨幣，不要選台幣。</p>
 </section>
 
 
@@ -205,7 +219,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
 .netrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-2px 0 8px 22px;font-size:15px;color:var(--sub)}
 .netrow button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-weight:700;min-height:40px;color:var(--ink)}
 .tierbox{margin:10px 0 0;padding:10px 12px;background:#f3f6fb;border-radius:12px}
-.tierbox p{margin:0 0 8px;font-size:15px;color:var(--sub)}
+.tierbox p{margin:0 0 6px;font-size:14px;color:var(--sub)}
 .netrow.tier{margin:0}
 .netrow.tier button{display:flex;flex-direction:column;align-items:center;line-height:1.25;padding:6px 12px}
 .netrow.tier button small{font-weight:600;font-size:13px;opacity:.8}
@@ -286,7 +300,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
   <button data-go="cards">我的卡</button>
 </div></nav>
 
-<script src="cards.js?v=20270102h"></script>
+<script src="cards.js?v=20270102i"></script>
 <script>
 (function(){
   var D = window.CARD_DATA || {scenarios:[],cards:[],changes:[],merchants:[]};
@@ -312,6 +326,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
   function scById(id){ for(var i=0;i<D.scenarios.length;i++) if(D.scenarios[i].id===id) return D.scenarios[i]; return null; }
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
+  function nb(t){ t=String(t); return t.length>4 ? esc(t.slice(0,-3))+'<span style="white-space:nowrap">'+esc(t.slice(-3))+'</span>' : esc(t); }
   function fmt(n){ var r=Math.round(n*10)/10; return (r%1===0? r.toFixed(0): r.toFixed(1)); }
   function money(n){ return Math.round(n).toLocaleString('en-US'); }
   function half(s){ return String(s||'').replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}); }
@@ -488,12 +503,12 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
     $('noMine').hidden = S.mine.length>0;
     $('whoSeg').hidden = S.mine.length===0;
     [].forEach.call($('whoSeg').children,function(b){ b.classList.toggle('on', b.dataset.who===(useAll?'all':'mine')); });
-    $('resTitle').textContent = (mer? mer.n : sc.name)+'：推薦順序';
+    $('resTitle').innerHTML = '推薦順序<small>'+esc(mer? mer.n : sc.name)+'</small>';
     var note = (mer && mer.tip) || sc.tip || '';
     if(mer) note = '這裡算「'+sc.name+'」。'+note;
     $('scNote').hidden = !note; $('scNote').textContent = note;
     var amt = amount();
-    $('how').textContent = amt ? '照 NT$'+money(amt)+' 這一筆、你目前拿得到的回饋來排。' : '只算你目前拿得到的回饋；沒勾「我有」的加碼不算。';
+    $('how').textContent = amt ? '照 NT$'+money(amt)+' 這一筆來排。' : '沒勾「我有」的加碼不算進去。';
     var rows = [], none = [];
     D.cards.forEach(function(c){
       var pickTier = false;
@@ -516,7 +531,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
         big = amt ? 'NT$'+money(v.money) : fmt(v.pct)+'%';
         if(amt) small.push('等於 '+fmt(v.pct)+'%');
       }
-      if(sc.os && v.pct>0) small.push(c.nofee ? '這張免國外手續費' : '扣手續費 '+fmt(v.pct-FEE)+'%');
+      if(sc.os && v.pct>0) small.push(c.nofee ? '這張免手續費' : '扣完手續費 '+fmt(v.pct-FEE)+'%');
       var sw = ''; x.parts.forEach(function(p){ if(p.sw && !sw) sw = p.sw; });
       var lis = x.parts.map(function(p){
         var on = ok(c,p), nd = needText(c,p), txt = p.t || (p.need? (on? needs(p).map(function(k){return k==='bday'?'生日當月':((c.opts&&c.opts[k])||'')}).join('、') : '') : '基本回饋');
@@ -530,20 +545,20 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
         return '<li class="'+(on?'':'off')+'"><span class="'+(on?'y':'n')+'">'+(on?'✓':'✗')+'</span><span>'+body+'</span></li>';
       }).join('');
       if(x.fell) lis = '<li><span class="y">✓</span><span>這裡沒有特別加碼，照一般刷卡算</span></li>'+lis;
-      var tags = '';
+      var tags = c.fam ? '<span class="tag m">'+esc(c.tier)+'</span>' : '';
       if(c.status==='old') tags += '<span class="tag w">去年資料</span>';
       if(S.mine.indexOf(c.id)>=0 && useAll) tags += '<span class="tag m">我有</span>';
       return '<article class="rc'+(first?' first':'')+'"><div class="hd"><div class="rk">'+(i+1)+'</div>'+
-        '<div class="nm">'+(first?'<span class="best">最推薦</span>':'')+'<small>'+esc(c.bank)+'</small><strong>'+esc(c.name)+'</strong>'+(tags?'<div style="margin-top:4px">'+tags+'</div>':'')+'</div>'+
+        '<div class="nm">'+(first?'<span class="best">最推薦</span>':'')+'<small>'+esc(c.bank)+'</small><strong>'+nb(c.fam? c.fname : c.name)+'</strong>'+(tags?'<div style="margin-top:4px">'+tags+'</div>':'')+'</div>'+
         '<div class="rate"><b>'+big+'</b>'+small.map(function(s){return '<span>'+s+'</span>'}).join('')+'</div></div>'+
         ((mer && mer.noNet && owned(c) && mer.noNet.indexOf(netOf(c))>=0) ? '<div class="sw bad">注意：這裡 '+esc(netOf(c))+' 卡常刷不過</div>' : '')+
         (sw?'<div class="sw">刷之前先切到「'+esc(sw)+'」</div>':'')+
-        (x.pickTier ? '<div class="tierbox"><p>這張卡有 '+famOf(c).length+' 種卡等，現在用「'+esc(c.tier)+'」算。點一下換別的：</p><div class="netrow tier">'+famOf(c).map(function(m){
+        (x.pickTier ? '<div class="tierbox"><p>還沒選卡等，先用「'+esc(c.tier)+'」算。點了換：</p><div class="segrow">'+famOf(c).map(function(m){
           var ff = find(m, S.sc), vv = ff ? calc(m, ff.r) : null;
           var rt = !vv ? '沒資料' : (m.kind==='mile' && vv.perNT>0 ? fmt(1/vv.perNT)+' 元 1 哩' : fmt(vv.pct)+'%');
           return '<button class="'+(m===c?'on':'')+'" data-lv="'+c.fam+'|'+m.id+'">'+esc(m.tier)+'<small>'+rt+'</small></button>'; }).join('')+'</div></div>' : '')+
         '<ul class="pl">'+lis+'</ul>'+
-        '<div class="meta">回饋給：'+esc(c.unit)+(c.note?'　'+esc(c.note):'')+'</div>'+
+        '<div class="meta">回饋給：'+esc(c.unit)+(c.note?'<i>'+esc(c.note)+'</i>':'')+'</div>'+
         (amt && S.mine.indexOf(c.id)>=0 ? '<button class="log1" data-log="'+c.id+'">我刷這張，記一筆 NT$'+money(amt)+'</button>' : '')+'</article>';
     }).join('');
     if(!rows.length) html = '<div class="panel">你勾的卡在這個地方都沒有資料。可以切到「全部的卡」看看。</div>';
@@ -565,12 +580,12 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
         if(c.fam){ var mem = famOf(c); if(mem[0]!==c) return '';
           var mine1 = mem.filter(owned)[0]; on = !!mine1; c = mine1 || famCur(c);
           var hf = '<button class="ck'+(on?' on':'')+'" data-fam="'+c.fam+'"><i>'+(on?'✓':'')+'</i><span>'+esc(c.fname)+'<small>有 '+mem.length+' 種卡等，勾了再選</small></span></button>';
-          if(on){ hf += '<div class="netrow"><span>我這張是</span>'+mem.map(function(m){ return '<button class="'+(m===c?'on':'')+'" data-tier="'+c.fam+'|'+m.id+'">'+esc(m.tier)+'</button>'; }).join('')+'</div>';
+          if(on){ hf += '<div class="minepick"><span>我這張是</span><div class="segrow">'+mem.map(function(m){ return '<button class="'+(m===c?'on':'')+'" data-tier="'+c.fam+'|'+m.id+'">'+esc(m.tier)+'</button>'; }).join('')+'</div></div>';
             if(c.opts) for(var k2 in c.opts){ var o2 = !!S.opt[c.id+'.'+k2];
               hf += '<button class="ck sub'+(o2?' on':'')+'" data-opt="'+c.id+'.'+k2+'"><i>'+(o2?'✓':'')+'</i><span>'+esc(c.opts[k2])+'</span></button>'; } }
           return hf; }
         var h = '<button class="ck'+(on?' on':'')+'" data-card="'+c.id+'"><i>'+(on?'✓':'')+'</i><span>'+esc(c.name)+(c.status==='old'?'<small>今年規則還沒公告</small>':'')+'</span></button>';
-        if(on && c.nets && c.nets.length>1) h += '<div class="netrow"><span>我這張是</span>'+c.nets.map(function(n){ return '<button class="'+(S.net[c.id]===n?'on':'')+'" data-net="'+c.id+'|'+n+'">'+esc(n)+'</button>'; }).join('')+'</div>';
+        if(on && c.nets && c.nets.length>1) h += '<div class="minepick"><span>我這張是</span><div class="segrow">'+c.nets.map(function(n){ return '<button class="'+(S.net[c.id]===n?'on':'')+'" data-net="'+c.id+'|'+n+'">'+esc(n)+'</button>'; }).join('')+'</div></div>';
         if(on && c.opts) for(var k in c.opts){ var o = !!S.opt[c.id+'.'+k];
           h += '<button class="ck sub'+(o?' on':'')+'" data-opt="'+c.id+'.'+k+'"><i>'+(o?'✓':'')+'</i><span>'+esc(c.opts[k])+'</span></button>'; }
         return h;
@@ -594,6 +609,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
   document.addEventListener('click', function(e){
     var t = e.target.closest('button'); if(!t) return;
     var d = t.dataset;
+    if(d.clr!==undefined){ var el=t.previousElementSibling; el.value=''; el.dispatchEvent(new Event('input')); el.focus(); return; }
     if(d.sc){ S.sc=d.sc; S.pick=''; S.q=''; $('q').value=''; renderHits(); renderSc(); renderRes(); save(); toRes(); }
     else if(d.hit){ pickMerchant(d.hit); renderHits(); renderSc(); renderRes(); save(); toRes(); }
     else if(d.eg){ S.q=d.eg; $('q').value=d.eg; S.pick=''; renderHits(); renderSc(); renderRes(); save(); }
@@ -625,6 +641,8 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
       $('bkMsg').hidden=false; $('bkMsg').textContent=msg; }
     else if(d.go){ go(d.go); }
   });
+  ['q','amt','bq','bamt'].forEach(function(id){ var el=$(id); if(!el) return; var w=document.createElement('div'); w.className='inw'; el.parentNode.insertBefore(w,el); w.appendChild(el);
+    var b=document.createElement('button'); b.type='button'; b.className='clr'; b.setAttribute('data-clr',''); b.setAttribute('aria-label','清掉'); b.textContent='×'; w.appendChild(b); });
   $('q').addEventListener('input', function(){ S.q=this.value; S.pick=''; renderHits(); renderSc(); renderRes(); save(); });
   $('amt').addEventListener('input', function(){ S.amt=this.value; renderRes(); save(); });
   $('bq').addEventListener('input', function(){ F.q=this.value; F.n=this.value; var hs=search(F.q); if(hs.length){ F.n=hs[0].n; F.sc=hs[0].sc; } renderBookForm(); });
@@ -636,7 +654,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
     if(hot && hot.S) load(hot.S);
     $('upd').textContent = '資料更新：'+(D.updated||'')+(D.nextCheck?'　下次：'+D.nextCheck:'');
     $('chg').innerHTML = (D.changes||[]).map(function(c){ return '<li>'+esc(c)+'</li>'; }).join('');
-    $('eg').innerHTML = ['日本 Apple 官網','東京迪士尼','日本藥妝','蝦皮','買機票'].map(function(t){ return '<button data-eg="'+t+'">'+t+'</button>'; }).join('');
+    $('eg').innerHTML = ['日本藥妝','東京迪士尼','買機票'].map(function(t){ return '<button data-eg="'+t+'">'+t+'</button>'; }).join('');
     $('q').value = S.q||''; $('amt').value = S.amt||'';
     go(S.tab||'pick');
   }
