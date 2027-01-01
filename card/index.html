@@ -14,7 +14,8 @@
 html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;text-wrap:pretty;-webkit-text-size-adjust:100%}
 .wrap{max-width:620px;margin:0 auto;padding:18px 16px 110px}
-h1{font-size:30px;line-height:1.25;margin:6px 0 2px;color:var(--main)}
+h1{font-size:23px;line-height:1.25;margin:0;color:var(--main)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
 h2{font-size:21px;line-height:1.3;margin:28px 0 10px;color:var(--main);padding-left:11px;border-left:5px solid var(--hot)}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -30,13 +31,9 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 
 <style>
 .top p{margin:0}
-.upd{border:0;display:inline-block;margin-top:8px;padding:3px 10px;border-radius:99px;background:#e7edf4;color:var(--main);font-size:14px;font-weight:600}
+.upd{border:0;display:inline-block;margin-top:0;white-space:nowrap;padding:3px 10px;border-radius:99px;background:#e7edf4;color:var(--main);font-size:14px;font-weight:600}
 </style>
-<header class="top">
-  <h1>現在刷哪張？</h1>
-  <p class="muted">打字查現在刷哪張，順手記帳，月底看分析。</p>
-  <button class="upd" id="upd" data-go="news"></button>
-</header>
+<header class="top"><h1>刷哪張</h1><button class="upd" id="upd" data-go="news"></button></header>
 
 <!-- ===== 分頁一：刷哪張 ===== -->
 <section id="v-pick">
@@ -115,7 +112,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
 .have{display:inline-block;margin:6px 0 0;border:1.5px solid var(--main);background:#fff;color:var(--main);border-radius:99px;padding:3px 12px;font-size:14px;font-weight:700}
 .feeline{margin:8px 0 0 46px;font-size:13.5px;font-weight:700;color:var(--warn)}
 .recbox{margin-top:4px;padding:10px 12px 4px;border-radius:18px;background:#eef3f8;border:1px solid #d6e0ec}
-.recbox h3{margin:0;font-size:16.5px;color:var(--main)}
+.recbox h3{margin:0 0 8px;font-size:16.5px;color:var(--main)}
 .recbox > p{margin:0 0 8px;font-size:13.5px;color:var(--sub)}
 .recm{background:#fff;border-radius:12px;padding:9px 12px;margin-bottom:8px}
 .rech{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:end}
@@ -136,16 +133,28 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
 .rest summary{font-weight:700;color:var(--sub);padding:8px 0;cursor:pointer}
 .rest li{margin:4px 0;font-size:15px}
 .fee{margin:6px 0 0;font-size:14px;color:var(--sub)}
+.sp{padding:12px}
+.hits{margin-top:6px;border:1px solid var(--line);border-radius:12px;overflow:hidden;gap:0;display:block}
+.hits:empty{display:none}
+.hits .hit{display:block;border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 12px;min-height:42px;font-size:15.5px;font-weight:600;text-align:left;background:#fff;color:var(--ink);width:100%;margin:0}
+.hits .hit:first-child{border-top:0}
+.hits .hit.on{background:#e7edf4;color:var(--main)}
+.hits .muted{padding:8px 12px;font-size:14px}
+.opt2{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:6px}
+.opt2 details{margin:0}
+.opt2 details[open]{flex-basis:100%}
+.opt2 summary{font-size:14px;padding:6px 0;min-height:34px}
+h2{margin-top:18px}
+#scBox button{white-space:nowrap}
 </style>
-  <h2>我要在哪裡刷？</h2>
-  <div class="panel">
-    <label class="fld" for="q">直接打字 <small>店名、國家、官網都可以</small></label>
-    <input class="inp" id="q" type="text" autocomplete="off" placeholder="例如：日本 Apple 官網">
-    <div class="eg" id="eg"></div>
+  <div class="panel sp">
+    <input class="inp" id="q" type="text" autocomplete="off" placeholder="在哪裡刷？例如：迪士尼">
+    <div class="eg" id="eg" hidden></div>
     <div class="hits" id="hits"></div>
-    <label class="fld" for="amt" style="margin-top:16px">這筆大概多少錢？ <small>台幣，可以不填</small></label>
-    <input class="inp" id="amt" type="text" autocomplete="off" placeholder="例如：45000">
-    <details class="more"><summary>不想打字？用點的</summary><div id="scBox"></div></details>
+    <div class="opt2">
+      <details class="more" id="amtBox"><summary>填金額</summary><input class="inp" id="amt" type="text" autocomplete="off" placeholder="這筆大概多少錢（台幣）"></details>
+      <details class="more"><summary>用點的選</summary><div id="scBox"></div></details>
+    </div>
   </div>
 
   <h2 id="resTitle">推薦順序</h2>
@@ -178,6 +187,11 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
 .pick button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 13px;font-weight:600;font-size:15px;min-height:44px}
 .pick button.on{background:var(--main);border-color:var(--main);color:#fff}
 .save{margin-top:16px;width:100%;border:0;background:var(--hot);color:#fff;border-radius:14px;padding:13px;font-size:18px;font-weight:800}
+.addrec{margin-top:12px}
+.addrec > summary{list-style:none;text-align:center;border:1.5px solid var(--main);background:#fff;color:var(--main);border-radius:14px;padding:11px;font-weight:800;font-size:17px;cursor:pointer}
+.addrec > summary::-webkit-details-marker{display:none}
+.addrec[open] > summary{border-style:dashed;color:var(--sub);border-color:var(--line);font-size:15px;padding:7px;margin-bottom:8px}
+select.inp{appearance:auto;-webkit-appearance:menulist;font-weight:600;background:#fff;color:var(--ink)}
 .err{color:#b0483a;font-weight:700;margin-top:8px;font-size:15px}
 .rec{display:grid;grid-template-columns:1fr auto;gap:2px 10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-top:8px}
 .rec strong{font-size:17px}
@@ -189,7 +203,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
   <div class="mon"><button data-ym="-1">‹</button><b id="ymB"></b><button data-ym="1">›</button></div>
   <div class="sum" id="bookSum"></div>
 
-  <h2>記一筆</h2>
+  <details class="addrec" id="addBox"><summary>＋ 記一筆</summary>
   <div class="panel">
     <label class="fld" for="bq">在哪裡刷 <small>店名或地方</small></label>
     <input class="inp" id="bq" type="text" autocomplete="off" placeholder="例如：日本藥妝、蝦皮、全聯">
@@ -198,12 +212,13 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
     <label class="fld" for="bamt" style="margin-top:14px">金額 <small>台幣</small></label>
     <input class="inp" id="bamt" type="text" autocomplete="off" placeholder="例如：1280">
     <label class="fld" style="margin-top:14px">刷哪張卡</label>
-    <div class="pick" id="bcard"></div>
+    <div id="bcard"></div>
     <label class="fld" for="bdate" style="margin-top:14px">日期</label>
     <input class="inp" id="bdate" type="text" autocomplete="off">
     <div class="err" id="berr" hidden></div>
     <button class="save" data-save="1">存這一筆</button>
   </div>
+  </details>
 
   <h2>這個月的紀錄</h2>
   <div id="recList"></div>
@@ -258,16 +273,17 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
 .mv button{flex:1;min-width:64px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 4px;font-weight:700;min-height:44px}
 .mv button.on{background:var(--main);border-color:var(--main);color:#fff}
 .mo button{flex:none;width:calc(25% - 6px);min-width:0}
+.brow{display:grid;grid-template-columns:1fr 130px;gap:10px;align-items:center;padding:10px 12px}
+.brow label{font-weight:700}
+.brow label small{display:block;font-weight:400;font-size:13px;color:var(--sub)}
+.brow select{min-height:44px;padding:6px 10px;font-size:16px}
 .done{position:sticky;bottom:86px;margin-top:14px;width:100%;border:0;background:var(--hot);color:#fff;border-radius:16px;padding:14px;font-size:18px;font-weight:800;box-shadow:0 4px 14px rgba(217,104,43,.35)}
 </style>
-  <h2>我的生日是幾月？</h2>
-  <div class="panel">
-    <p style="margin:0">有些卡生日當月會加倍。選了之後，到那個月會自動算進去。</p>
-    <div class="mv mo" id="moBox"></div>
-  </div>
+  <div class="panel brow"><label for="bmSel">我的生日月<small>有些卡生日當月會加碼</small></label>
+    <select class="inp" id="bmSel"><option value="0">沒設定</option><option value="1">1 月</option><option value="2">2 月</option><option value="3">3 月</option><option value="4">4 月</option><option value="5">5 月</option><option value="6">6 月</option><option value="7">7 月</option><option value="8">8 月</option><option value="9">9 月</option><option value="10">10 月</option><option value="11">11 月</option><option value="12">12 月</option></select></div>
 
   <h2>我手上有哪些卡？</h2>
-  <p class="muted" style="margin:0">點銀行名稱打開，勾你有的卡。勾了之後，下面會出現「我有設自動扣繳」「我有登錄」這類選項，有做到的再勾，沒勾的不會算進去。資料只存在你這支手機裡。</p>
+  <p class="muted" style="margin:0">點銀行打開，勾你有的卡；有做到的條件再勾。資料只存在這支手機。</p>
   <div id="cardBox"></div>
 
   <details class="bank skip"><summary>這裡沒有收的卡<small>點開看清單</small></summary>
@@ -327,7 +343,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
   <button data-go="cards">我的卡</button>
 </div></nav>
 
-<script src="cards.js?v=20270102m"></script>
+<script src="cards.js?v=20270102n"></script>
 <script>
 (function(){
   var D = window.CARD_DATA || {scenarios:[],cards:[],changes:[],merchants:[]};
@@ -365,34 +381,36 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
   function search(q){
     q = half(q).toLowerCase().replace(/\s+/g,' ').trim();
     if(!q) return [];
-    var out = [];
+    var out = [], toks = q.split(' ').filter(Boolean);
+    function hitw(w){ w=String(w).toLowerCase(); if(q.indexOf(w)>=0) return 1; return toks.some(function(t){ return !/^[a-z0-9]$/.test(t) && w.indexOf(t)>=0; }) ? 0.5 : 0; }
     (D.merchants||[]).forEach(function(e){
       var b=0, c=0;
-      (e.m||[]).forEach(function(w){ if(q.indexOf(w)>=0) b++; });
-      (e.k||[]).forEach(function(w){ if(q.indexOf(w)>=0) c++; });
-      if((e.m||[]).length && !b) return;
+      (e.m||[]).forEach(function(w){ b += hitw(w); });
+      (e.k||[]).forEach(function(w){ c += hitw(w); });
+      if((e.m||[]).length && !b){ if(toks.some(function(t){ return e.n.toLowerCase().indexOf(t)>=0; })) b = 0.3; else return; }
       if(!(e.m||[]).length && !c) return;
-      if(e.need && !e.need.some(function(w){return q.indexOf(w)>=0})) return;
+      if(e.need && !e.need.some(function(w){return hitw(w)>0})) return;
       var s = b*10 + c;
       if(!(e.m||[]).length && /官網|網站|網購|線上/.test(q) !== /網站/.test(e.n)) s -= 0.5;
       out.push({e:e, s:s});
     });
     out.sort(function(a,b){ return b.s-a.s; });
-    return out.slice(0,5).map(function(x){return x.e});
+    return out.slice(0,6).map(function(x){return x.e});
   }
   function pickMerchant(name){
     var e = null; (D.merchants||[]).forEach(function(x){ if(x.n===name) e=x; });
     if(!e) return; S.pick = e.n; S.sc = e.sc;
   }
   function curMerchant(){ var e=null; (D.merchants||[]).forEach(function(x){ if(x.n===S.pick) e=x; }); return e; }
+  var HIDEH = !!S.pick;
   function renderHits(){
     var hits = search(S.q);
     if(S.q && hits.length && !hits.some(function(h){return h.n===S.pick})) pickMerchant(hits[0].n);
     if(!S.q) S.pick='';
-    $('hits').innerHTML = S.q ? (hits.length ? hits.map(function(h){
+    $('hits').innerHTML = (S.q && !HIDEH) ? (hits.length ? hits.map(function(h){
         return '<button class="hit'+(h.n===S.pick?' on':'')+'" data-hit="'+esc(h.n)+'">'+esc(h.n)+'</button>'; }).join('')
-      : '<div class="muted">找不到這個地方。試試加上國家和「官網」或「店裡」，或打開下面用點的。</div>') : '';
-    $('eg').hidden = !!S.q;
+      : '<div class="muted">找不到。多打一兩個字，或用下面「用點的選」。</div>') : '';
+    $('eg').hidden = true;
   }
 
   /* ---------- 計算 ---------- */
@@ -474,10 +492,11 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
     $('bcat').innerHTML = D.scenarios.map(function(s){ return '<button class="'+(s.id===F.sc?'on':'')+'" data-bsc="'+s.id+'">'+esc(s.name)+'</button>'; }).join('');
     $('bcatSum').textContent = '類別：'+(F.sc? scById(F.sc).name : '還沒選（打字找不到時點這裡選）');
     var ids = S.mine.length ? S.mine : [];
-    $('bcard').innerHTML = ids.length ? ids.map(function(id){ return '<button class="'+(id===F.card?'on':'')+'" data-bcard="'+id+'">'+esc(cname(id))+'</button>'; }).join('')
+    $('bcard').innerHTML = ids.length ? '<select class="inp" id="bcardSel"><option value="">選一張卡</option>'+ids.map(function(id){ return '<option value="'+id+'"'+(id===F.card?' selected':'')+'>'+esc(cname(id))+'</option>'; }).join('')+'</select>'
       : '<span class="muted">還沒勾你手上的卡，先到「我的卡」勾好。</span>';
   }
   function renderBook(){
+    if(!monthRecs().length) $('addBox').open = true;
     $('ymB').textContent = ymText();
     var recs = monthRecs(), act = sim(recs, null), spend = 0; recs.forEach(function(r){spend+=r.amt});
     $('bookSum').innerHTML = '<div><small>這個月刷了</small><b>NT$'+money(spend)+'</b></div><div class="g"><small>拿到回饋約</small><b>NT$'+money(act.tot)+'</b></div>';
@@ -499,7 +518,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
     h += '<div class="sum"><div><small>這個月刷了</small><b>NT$'+money(spend)+'</b></div><div class="g"><small>拿到回饋約</small><b>NT$'+money(act.tot)+'</b></div></div>';
     h += '<h2>用手上的卡，還能多拿多少</h2><div class="panel"><div class="big">'+(miss>=1?'少拿 NT$'+money(miss):'都刷對了')+'</div><p class="muted" style="margin:4px 0 12px">'+(miss>=1?'每一筆都刷你手上最划算的那張，這個月可以拿到 NT$'+money(best.tot)+'。':'這個月每一筆都刷到你手上最划算的卡。')+'</p>';
     var rows = recs.map(function(r,i){ return {r:r, g:best.det[i].v-act.det[i].v, to:best.det[i].id}; }).filter(function(x){return x.g>=1 && x.to!==x.r.card}).sort(function(a,b){return b.g-a.g}).slice(0,6);
-    h += rows.map(function(x){ return '<div class="row"><span class="plus">+'+money(x.g)+'</span><strong>'+esc(x.r.n)+'</strong><small>NT$'+money(x.r.amt)+'　你刷 '+esc(cname(x.r.card))+'，改刷 '+esc(cname(x.to))+' 比較多</small></div>'; }).join('')+'</div>';
+    h += rows.map(function(x){ return '<div class="row"><span class="plus">+'+money(x.g)+'</span><strong>'+esc(x.r.n)+'</strong><small>NT$'+money(x.r.amt)+'　'+esc(cname(x.r.card))+' → 改刷 '+esc(cname(x.to))+'</small></div>'; }).join('')+'</div>';
     var cat = {}; recs.forEach(function(r){ var n=scById(r.sc)?scById(r.sc).name:'其他'; cat[n]=(cat[n]||0)+r.amt; });
     var keys = Object.keys(cat).sort(function(a,b){return cat[b]-cat[a]}), mx = cat[keys[0]];
     h += '<h2>錢都刷在哪裡</h2><div class="panel">'+keys.map(function(k){ return '<div class="bar"><div><span>'+esc(k)+'</span><b>NT$'+money(cat[k])+'</b></div><i style="width:'+Math.max(2,cat[k]/mx*100)+'%"></i></div>'; }).join('')+'</div>';
@@ -612,22 +631,22 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
     }).join('');
     if(total>rows.length) html += '<button class="morebtn" data-more="1">再看 10 張（還有 '+(total-rows.length)+' 張）</button>';
     if(!rows.length) html = '<div class="panel">你勾的卡在這個地方都沒有資料。</div>';
-    if(recs.length){ html += '<div class="recbox"><h3>前三名裡你還沒有的卡</h3><p>全部的卡裡排前三名、你手上沒有的，下次辦卡可以參考。</p>'+recs.map(function(r){ var x=r.x, c=x.c, v=x.v;
+    if(recs.length){ html += '<div class="recbox"><h3>前三名裡你還沒有的卡</h3>'+recs.map(function(r){ var x=r.x, c=x.c, v=x.v;
         var act = live(x.parts, function(p){ return ok(c,p); }), off = x.parts.filter(function(p){ return act.indexOf(p)<0 && !ok(c,p); });
         var rate = (c.kind==='mile' && v.perNT>0) ? fmt(1/v.perNT)+' 元 1 哩（約 '+fmt(v.pct)+'%）' : fmt(v.pct)+'%';
         var why = [];
         var bn = r.best ? (r.best.c.fam? r.best.c.fname : r.best.c.name) : '';
         if(!r.best) why.push('你手上的卡在這裡都沒有回饋資料');
         else if(r.d>0.05) why.push('比你手上最好的「'+bn+'」多 '+fmt(r.d)+'%'+(amt?'，這一筆多賺約 NT$'+money(amt*r.d/100):'，每刷 1 萬多賺約 NT$'+money(r.d*100)));
-        else if(r.d<-0.05) why.push('你手上的「'+bn+'」在這裡比較高（多 '+fmt(-r.d)+'%），這張可以當備用');
+        else if(r.d<-0.05) why.push('你的「'+bn+'」在這裡高 '+fmt(-r.d)+'%，這張當備用');
         else why.push('跟你手上最好的「'+bn+'」差不多');
         var main = act.slice().sort(function(a,b){return partPct(b)-partPct(a)})[0];
-        if(main) why.push('主要來自：'+(main.t || (main.need? needText(c,main) : '不用條件的基本回饋'))+(main.u?'（到 '+main.u+'）':''));
-        if(off.length) why.push('這是沒算加碼的數字；'+(needText(c,off[0])||'符合條件')+'的話還能再加 '+partLabel(off[0]));
-        if(x.pickTier) why.push('用「'+c.tier+'」這個卡等算的，其他卡等不一樣');
-        why.push(feeOf(c) ? feeText(c) : '年費還沒查到，辦之前先看銀行公告');
-        if(c.status==='old') why.push('這張是去年的資料，今年規則還沒公告');
-        return '<div class="recm"><div class="rech"><span class="rk2">全部第 '+r.rank+' 名</span><small>'+esc(c.bank)+'</small><strong>'+nb(c.fam? c.fname : c.name)+'</strong><b>'+rate+'</b></div><ul>'+why.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul></div>'; }).join('')+'</div>'; }
+        if(main && (main.t || main.need)) why.push('主要來自：'+(main.t || needText(c,main))+(main.u?'（到 '+main.u+'）':''));
+        if(off.length) why.push((needText(c,off[0])||'符合條件')+'的話還能再加 '+partLabel(off[0]));
+        var f1 = feeOf(c).split(/[，；]/)[0];
+        var sub = ['全部第 '+r.rank+' 名', c.bank]; if(c.fam) sub.push(c.tier);
+        sub.push(f1 ? (/^[0-9]/.test(f1) ? '年費 '+f1 : f1) : '年費沒查到'); if(c.status==='old') sub.push('去年資料');
+        return '<div class="recm"><div class="rech"><strong>'+nb(c.fam? c.fname : c.name)+'</strong><b>'+rate+'</b><small>'+sub.map(function(t){return '<span style="white-space:nowrap">'+esc(t)+'</span>'}).join('・')+'</small></div><ul>'+why.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul></div>'; }).join('')+'</div>'; }
     if(false) html = '<div class="panel">你勾的卡在這個地方都沒有資料。可以切到「全部的卡」看看。</div>';
     $('res').innerHTML = html;
     $('restBox').hidden = none.length===0;
@@ -660,8 +679,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
     }).join('');
     $('skipBox').innerHTML = (D.skipped||[]).map(function(g){ return '<h3>'+esc(g.g)+'</h3><ul>'+g.list.map(function(n){return '<li>'+esc(n)+'</li>'}).join('')+'</ul>'; }).join('');
     $('mvBox').innerHTML = [0.4,0.6,0.8,1].map(function(v){ return '<button data-mv="'+v+'" class="'+(S.mv===v?'on':'')+'">'+v+' 元</button>'; }).join('');
-    var mo = ''; for(var m=1;m<=12;m++) mo += '<button data-bm="'+m+'" class="'+(S.bm===m?'on':'')+'">'+m+' 月</button>';
-    $('moBox').innerHTML = mo;
+    $('bmSel').value = String(S.bm||0);
   }
 
   function go(tab){
@@ -678,7 +696,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
     var d = t.dataset;
     if(d.clr!==undefined){ var el=t.previousElementSibling; el.value=''; el.dispatchEvent(new Event('input')); el.focus(); return; }
     if(d.sc){ S.sc=d.sc; S.pick=''; S.q=''; $('q').value=''; renderHits(); renderSc(); renderRes(); save(); toRes(); }
-    else if(d.hit){ pickMerchant(d.hit); renderHits(); renderSc(); renderRes(); save(); toRes(); }
+    else if(d.hit){ HIDEH = true; pickMerchant(d.hit); renderHits(); renderSc(); renderRes(); save(); toRes(); }
     else if(d.eg){ S.q=d.eg; $('q').value=d.eg; S.pick=''; renderHits(); renderSc(); renderRes(); save(); }
     else if(d.who){ S.who=d.who; renderRes(); }
     else if(d.card){ var i=S.mine.indexOf(d.card); if(i>=0) S.mine.splice(i,1); else S.mine.push(d.card);
@@ -722,8 +740,11 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
       el.style.letterSpacing=''; el.style.fontSize=''; }); }
   var tidyT=0; function tidySoon(){ clearTimeout(tidyT); tidyT=setTimeout(tidy,30); }
   ['click','input','toggle'].forEach(function(ev){ document.addEventListener(ev, tidySoon, true); }); window.addEventListener('resize', tidySoon); window.addEventListener('load', tidySoon); setTimeout(tidy,200);
+  document.addEventListener('change', function(e){ var t=e.target;
+    if(t.id==='bmSel'){ S.bm = parseInt(t.value,10)||0; save(); }
+    else if(t.id==='bcardSel'){ F.card = t.value; } });
   document.addEventListener('toggle', function(e){ var t=e.target; if(t && t.classList && t.classList.contains('calc')) OPR[t.dataset.cid]=t.open; }, true);
-  $('q').addEventListener('input', function(){ S.q=this.value; S.pick=''; renderHits(); renderSc(); renderRes(); save(); });
+  $('q').addEventListener('input', function(){ HIDEH = false; S.q=this.value; S.pick=''; renderHits(); renderSc(); renderRes(); save(); });
   $('amt').addEventListener('input', function(){ S.amt=this.value; renderRes(); save(); });
   $('bq').addEventListener('input', function(){ F.q=this.value; F.n=this.value; var hs=search(F.q); if(hs.length){ F.n=hs[0].n; F.sc=hs[0].sc; } renderBookForm(); });
   $('bdate').addEventListener('input', function(){ F.d=this.value; });
@@ -732,10 +753,10 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
   function start(hot){
     try{ load(JSON.parse(localStorage.getItem(KEY)||'null')); }catch(e){}
     if(hot && hot.S) load(hot.S);
-    $('upd').textContent = '資料更新：'+(D.updated||'')+(D.nextCheck?'　下次：'+D.nextCheck:'');
+    $('upd').textContent = '更新 '+(D.updated||'').slice(5)+' ›';
     $('chg').innerHTML = (D.changes||[]).map(function(c){ return '<li>'+esc(c)+'</li>'; }).join('');
     $('eg').innerHTML = ['日本藥妝','東京迪士尼','買機票'].map(function(t){ return '<button data-eg="'+t+'">'+t+'</button>'; }).join('');
-    $('q').value = S.q||''; $('amt').value = S.amt||'';
+    $('q').value = S.q||''; $('amt').value = S.amt||''; $('amtBox').open = !!S.amt;
     go(S.tab||'pick');
   }
   var h = window.claude && window.claude.hot;
