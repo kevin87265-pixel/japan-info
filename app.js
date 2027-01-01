@@ -139,11 +139,11 @@ ${days.length ? `<section class="band cream">${hd('接下來的日子')}<ol clas
     const f = st.f.info, l = D.infos.filter(x => FL.info.topic.ok(x, f.topic) && FL.info.area.ok(x, f.area) && (!st.fav.info || faved(x.id))), T = today(), live = l.filter(x => !ended(x)), always = x => !x.to && !(x.frm > T);
     const G = [['on', '進行中', live.filter(x => x.to && !(x.frm > T))], ['soon', '快開始', live.filter(x => x.frm > T)], ['must', '行前必看', live.filter(always)]], off = l.filter(ended);
     const g = G.find(a => a[0] === st.grp && a[2].length) || G.find(a => a[2].length) || G[0];
-    return `<div class="ph"><img class="cv" src="img/c_info.jpg" alt=""><h1>東京情報</h1><p>每則都有來源和查證日。最近更新 ${md(D.built)}。</p>${seg('info', [['info', '東京情報'], ['talk', '大家在聊']])}${fbar('info')}</div><div class="body">${live.length ? `<div class="grp">${G.map(a => `<button type="button" data-grp="${a[0]}" aria-pressed="${a === g}"${a[2].length ? '' : ' disabled'}><b>${a[2].length}</b>${a[1]}</button>`).join('')}</div>${pager('info-' + g[0], order(g[2]), 6, card, 'cards', '則')}` : `<div class="none"><b>${st.fav.info ? '收藏裡沒有符合的情報' : '這個條件沒有情報'}</b><p>${st.fav.info ? '打開情報，按「收藏」就會放在這裡。' : '換一個分類或地區再看看。'}</p><button type="button" class="btn s" data-clear="info">清掉條件</button></div>`}${off.length ? `<details class="old"><summary>已結束 ${off.length} 則</summary><div class="cards">${off.map(card).join('')}</div></details>` : ''}</div>`;
+    return `<div class="ph"><img class="cv" src="img/c_info.jpg" alt=""><h1>東京情報</h1><p>每則都有來源和查證日。最近更新 ${md(D.built)}。</p>${seg('info', [['info', '東京情報'], ['talk', '大家在聊']])}</div><div class="body">${fbar('info')}${live.length ? `<div class="grp">${G.map(a => `<button type="button" data-grp="${a[0]}" aria-pressed="${a === g}"${a[2].length ? '' : ' disabled'}><b>${a[2].length}</b>${a[1]}</button>`).join('')}</div>${pager('info-' + g[0], order(g[2]), 6, card, 'cards', '則')}` : `<div class="none"><b>${st.fav.info ? '收藏裡沒有符合的情報' : '這個條件沒有情報'}</b><p>${st.fav.info ? '打開情報，按「收藏」就會放在這裡。' : '換一個分類或地區再看看。'}</p><button type="button" class="btn s" data-clear="info">清掉條件</button></div>`}${off.length ? `<details class="old"><summary>已結束 ${off.length} 則</summary><div class="cards">${off.map(card).join('')}</div></details>` : ''}</div>`;
   },
   talk() {
     const l = secList(st.sec), on = l.filter(x => !ended(x)), off = l.filter(ended);
-    return `<div class="ph"><img class="cv" src="img/c_talk.jpg" alt=""><h1>大家在聊</h1><p>日本人和台灣人最近在聊什麼。</p>${seg('talk', [['info', '東京情報'], ['talk', '大家在聊']])}<div class="fbar"><button type="button" class="fb on" data-sheet="talk.sec"><small>看哪一類</small><b>${SEC.find(s => s[0] === st.sec)[1]}</b>${ic('down')}</button></div></div><div class="body">${st.sec === 'app' ? `<div class="two" style="margin-bottom:26px">${['jp', 'tw'].map(barBox).join('')}</div><p class="warn">兩份調查的問法不同：日本問「有沒有在用」，台灣問「最常用哪一個」，所以不能直接比大小。</p>` : ''}${st.sec === 'drug' ? '<p class="note" style="margin-bottom:16px">這裡只整理消息，不賣也不代買藥妝。</p>' : ''}${on.length ? pager('talk-' + st.sec, on, 6, card, 'cards', '則') : '<div class="none"><b>新話題整理中</b><p>舊的已經收起來，查到新的再放上來。</p></div>'}${off.length ? `<details class="old"><summary>之前聊過的 ${off.length} 則</summary><div class="cards">${off.map(card).join('')}</div></details>` : ''}<p class="note" style="margin-top:22px">更新日 ${esc(TK.updated.replace(/-/g, '/'))}。社群貼文本身多半讀不到，內容依新聞和整理站的報導。</p></div>`;
+    return `<div class="ph"><img class="cv" src="img/c_talk.jpg" alt=""><h1>大家在聊</h1><p>日本人和台灣人最近在聊什麼。</p>${seg('talk', [['info', '東京情報'], ['talk', '大家在聊']])}</div><div class="body"><div class="fbar"><button type="button" class="fb on" data-sheet="talk.sec"><small>看哪一類</small><b>${SEC.find(s => s[0] === st.sec)[1]}</b>${ic('down')}</button></div>${st.sec === 'app' ? `<div class="two" style="margin-bottom:26px">${['jp', 'tw'].map(barBox).join('')}</div><p class="warn">兩份調查的問法不同：日本問「有沒有在用」，台灣問「最常用哪一個」，所以不能直接比大小。</p>` : ''}${st.sec === 'drug' ? '<p class="note" style="margin-bottom:16px">這裡只整理消息，不賣也不代買藥妝。</p>' : ''}${on.length ? pager('talk-' + st.sec, on, 6, card, 'cards', '則') : '<div class="none"><b>新話題整理中</b><p>舊的已經收起來，查到新的再放上來。</p></div>'}${off.length ? `<details class="old"><summary>之前聊過的 ${off.length} 則</summary><div class="cards">${off.map(card).join('')}</div></details>` : ''}<p class="note" style="margin-top:22px">更新日 ${esc(TK.updated.replace(/-/g, '/'))}。社群貼文本身多半讀不到，內容依新聞和整理站的報導。</p></div>`;
   },
   find() {
     const row = (t, l) => `<h2 class="area">${t}</h2><div class="dir">${l.map(a => `<button type="button" data-jump="${esc(a[0])}" data-v="${esc(a[1])}"><span>${esc(a[2] || a[1])}</span><small>${a[3]}</small></button>`).join('')}</div>`, cnt = (k, f) => FL[k][f].opts().filter(o => o[0] !== '全部').map(o => [`${k}.${f}`, o[0], '', o[1]]);
@@ -208,7 +208,7 @@ function shopPage(mode) {
   let list = g ? D.items.filter(i => FL.goods.cat.ok(i, f.cat) && FL.goods.brand.ok(i, f.brand) && (!st.fav.goods || faved(i.id))) : D.places.filter(p => FL.shops.cat.ok(p, f.cat) && FL.shops.dist.ok(p, f.dist));
   if (g) list = [...list].sort(f.sort === SORT[1] ? (a, b) => a.price - b.price : f.sort === SORT[2] ? (a, b) => b.price - a.price : (a, b) => (b.frm || '') < (a.frm || '') ? -1 : 1);
   const by = !g && [...new Set(list.map(p => f.dist === '全部' ? p.district : p.cat))];
-  return `<div class="ph"><img class="cv" src="img/c_goods.jpg" alt=""><h1>${g ? '商品' : '店家'}</h1><p>${g ? '官方公布的日圓含稅價，庫存都還不知道。' + (D.items.some(i => i.img) ? '' : '圖是示意插圖，不是商品照。') : '點店名看位置、平常和新年的營業時間。'}</p>${tabs}${fbar(mode)}</div><div class="body">${list.length ? g ? `<p class="note cnt">${list.length} 樣</p>${pager('goods', list, 8, item, 'goods', '樣')}` : by.map(a => { const l = list.filter(p => (f.dist === '全部' ? p.district : p.cat) === a); return `<h2 class="area">${esc(a)}<small>${l.length} 間</small></h2>${pager('sh-' + a, l, 8, p => shop(p), 'shops', '間')}`; }).join('') : `<div class="none"><b>${g && st.fav.goods ? '還沒有收藏符合的商品' : '這個條件沒有符合的'}</b><p>${g && st.fav.goods ? '打開商品，按「收藏」就會放在這裡。' : '換一個分類再看看。'}</p><button type="button" class="btn s" data-clear="${mode}">清掉條件</button></div>`}</div>`;
+  return `<div class="ph"><img class="cv" src="img/c_goods.jpg" alt=""><h1>${g ? '商品' : '店家'}</h1><p>${g ? '官方公布的日圓含稅價，庫存都還不知道。' + (D.items.some(i => i.img) ? '' : '圖是示意插圖，不是商品照。') : '點店名看位置、平常和新年的營業時間。'}</p>${tabs}</div><div class="body">${fbar(mode)}${list.length ? g ? `<p class="note cnt">${list.length} 樣</p>${pager('goods', list, 8, item, 'goods', '樣')}` : by.map(a => { const l = list.filter(p => (f.dist === '全部' ? p.district : p.cat) === a); return `<h2 class="area">${esc(a)}<small>${l.length} 間</small></h2>${pager('sh-' + a, l, 8, p => shop(p), 'shops', '間')}`; }).join('') : `<div class="none"><b>${g && st.fav.goods ? '還沒有收藏符合的商品' : '這個條件沒有符合的'}</b><p>${g && st.fav.goods ? '打開商品，按「收藏」就會放在這裡。' : '換一個分類再看看。'}</p><button type="button" class="btn s" data-clear="${mode}">清掉條件</button></div>`}</div>`;
 }
 /* ---- 全站搜尋：可以打好幾個字，用空格隔開 ---- */
 function results() {
@@ -259,7 +259,8 @@ async function submit() {
 
 /* ---- 換頁 ---- */
 const NAV = [['home', '首頁'], ['info', '情報'], ['goods', '商品店家'], ['plan', '我的行程'], ['people', '交流']], TAB = { talk: 'info', shops: 'goods', join: 'people', msg: 'people', me: '', privacy: '', rules: '', wants: 'people', stats: '', contact: '', promo: '', coupon: '', deals: '', find: '', admin: '' };
-const pos = {}; let cur = '', silent = 0;
+const pos = {}, hist = []; let cur = '', silent = 0;
+const barH = () => $('#bar').offsetHeight, toList = () => { const b = $('.body', view); if (!b) return; const y = b.getBoundingClientRect().top + scrollY - barH(); if (scrollY > y) scrollTo(0, y); };
 const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
 const paint = h => {
   let m;
@@ -287,8 +288,11 @@ function route() {
   if (cur && cur !== h) hook.leave.forEach(f => f(cur));
   const r = paint(h) || paint(h = 'home'), same = cur === h; cur = h; view.innerHTML = r[0];
   $$('#tabs a,#topnav a').forEach(a => a.dataset.t === r[1] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const bk = hist.length > 1 && hist[hist.length - 2] === h; if (bk) hist.pop(); else if (hist[hist.length - 1] !== h) hist.push(h);
+  document.documentElement.style.setProperty('--barh', barH() + 'px');
+  const bb = $('#back'); bb.hidden = NAV.some(n => n[0] === h); bb.dataset.up = r[1] && r[1] !== h ? r[1] : 'home';
   after(h);
-  scrollTo(0, same || silent ? pos[h] || 0 : 0); silent = 0;
+  scrollTo(0, same || silent || bk ? pos[h] || 0 : 0); silent = 0; upBtn();
 }
 const redraw = () => { const y = scrollY, op = $$('details[open][id]', view).map(e => e.id); keep(); const r = paint(cur); if (!r) return; view.innerHTML = r[0]; op.forEach(i => { const e = document.getElementById(i); if (e) e.open = true; }); after(cur); scrollTo(0, y); };
 /* ---- 從下面滑出來的清單 ---- */
@@ -303,6 +307,8 @@ const optSheet = k => {
 };
 const setF = (k, v) => { const [a, b] = k.split('.'); if (k === 'talk.sec') st.sec = v; else if (k === 'people.city') st.city = v; else st.f[a][b] = v; st.n = {}; };
 const link = (n, i) => `<a href="#${n[0]}" data-t="${n[0]}">${i ? ic(n[0]) : ''}<span>${n[1]}</span></a>`;
+$('#bar .logo').insertAdjacentHTML('beforebegin', `<button type="button" id="back" data-goback="1" hidden aria-label="回上一頁">${ic('back')}</button>`); $('#tabs').insertAdjacentHTML('afterend', `<button type="button" id="up" data-totop="1" hidden aria-label="回最上面">${ic('up')}<span>回上面</span></button>`);
+const upBtn = () => { $('#up').hidden = scrollY < 900; }; let upT = 0; addEventListener('scroll', () => { if (!upT) upT = requestAnimationFrame(() => { upT = 0; upBtn(); }); }, { passive: true });
 $('#tabs').innerHTML = NAV.map(n => link(n, 1)).join(''); $('#topnav').innerHTML = NAV.map(n => link(n)).join('');
 $('#tools').innerHTML = `<a href="#find" aria-label="搜尋">${ic('find')}</a>${V2 ? `<a href="#msg" aria-label="我的訊息">${ic('msg')}<i class="dot" id="mdot" hidden></i></a><a href="#me" aria-label="我的帳號">${ic('me')}<i class="dot" id="mtodo" hidden></i></a>` : ''}`;
 $('#footnav').innerHTML = [['find', '找東西'], ...NAV.slice(1), ['coupon', '優惠券'], ['talk', '大家在聊'], ['join', '登記行程'], ...(V2 ? [['me', '我的帳號']] : []), ['info-emergency', '緊急電話'], ['contact', '聯絡站長'], ['promo', '幫忙推廣'], ['rules', '使用規則'], ['privacy', '隱私說明']].map(n => link(n)).join('') + '<a href="p/">全部情報目錄</a>' + '<button type="button" data-install="1">加到手機桌面</button>';
@@ -314,7 +320,7 @@ document.addEventListener('click', e => {
   if (d.install) install();
   else if (d.close) shut();
   else if (d.sheet) optSheet(d.sheet);
-  else if (d.set) { setF(d.set, d.v); shut(); redraw(); }
+  else if (d.set) { setF(d.set, d.v); shut(); redraw(); toList(); }
   else if (d.jump) { const [a, f] = d.jump.split('.'); if (st.f[a]) { for (const k in st.f[a]) if (k !== 'sort') st.f[a][k] = '全部'; if (a in st.fav) st.fav[a] = 0; } setF(d.jump, d.v); go(a); }
   else if (d.onlyfav) { st.fav[d.onlyfav] = st.fav[d.onlyfav] ? 0 : 1; st.n = {}; redraw(); }
   else if (d.clear) { for (const k in st.f[d.clear]) if (k !== 'sort') st.f[d.clear][k] = '全部'; if (d.clear in st.fav) st.fav[d.clear] = 0; redraw(); }
@@ -324,6 +330,8 @@ document.addEventListener('click', e => {
   else if (d.more) { st.n[d.more] = +d.v; if (cur === 'find') results(); else redraw(); }
   else if (d.go) go(d.go);
   else if (d.back) { silent = 1; go(d.back); }
+  else if (d.goback) { if (hist.length > 1) history.back(); else go(d.up || 'home'); }
+  else if (d.totop) scrollTo({ top: 0, behavior: 'smooth' });
   else if (d.fav) { const f = load('favs'), on = f.includes(d.fav); save('favs', on ? f.filter(x => x !== d.fav) : [...f, d.fav]); b.setAttribute('aria-pressed', !on); $('span', b).textContent = on ? '收藏' : '已收藏'; toast(on ? '已取消收藏' : '收藏好了'); }
   else if (d.copy) { const x = byId(ALL, d.copy); share(x.title, `${x.title}\n${x.lead}`, 'https://kevin87265-pixel.github.io/japan-info/p/info-' + x.id + '.html'); }
   else if (d.pick) { const f = st.form, v = d.v; keep(); if (d.m) f[d.pick] = f[d.pick].includes(v) ? f[d.pick].filter(x => x !== v) : [...f[d.pick], v]; else f[d.pick] = v; redraw(); $(`[data-pick="${d.pick}"][data-v="${CSS.escape(v)}"]`)?.focus({ preventScroll: true }); snap(); }
@@ -362,5 +370,5 @@ function snap() {}
 hook.input.push(t => { if (/^(nB|nR)$/.test(t.id)) DR.set(t.id, t.value); });
 hook.submit.push(f => { if (f.dataset.f !== 'contact') return; const m = $('.msg', f), b = $('button[type=submit]', f); if ($('#nB').value.trim().length < 5) { m.textContent = '請多寫幾個字，至少 5 個字。'; return true; } b.disabled = true; m.textContent = '';
   rpc('jpi_contact', { p_body: $('#nB').value, p_reply: $('#nR').value, p_key: A.me?.key || '' }).then(() => { DR.set('nB'); DR.set('nR'); f.outerHTML = '<div class="none"><b>收到了，謝謝</b><p>有留聯絡方式的話，站長會視情況回覆你。</p><a class="btn" href="#home">回首頁</a></div>'; scrollTo(0, 0); }, e => { m.textContent = e.message; b.disabled = false; }); return true; });
-Object.assign(A, { DR, install, ERR, $, $$, D, TK, ALL, V, V2, K, st, esc, ic, md, wd, gap, plus, today, ended, state, span, T2, load, loadO, save, rpc, pull, net, trips, toast, share, twd, RT, byId, go, redraw, sheet, shut, fit, seg, pager, hook, chip, order, faved, blank, person, cur: () => cur, boot() { route(); addEventListener('hashchange', route); } });
+Object.assign(A, { toList, DR, install, ERR, $, $$, D, TK, ALL, V, V2, K, st, esc, ic, md, wd, gap, plus, today, ended, state, span, T2, load, loadO, save, rpc, pull, net, trips, toast, share, twd, RT, byId, go, redraw, sheet, shut, fit, seg, pager, hook, chip, order, faved, blank, person, cur: () => cur, boot() { route(); addEventListener('hashchange', route); } });
 })();

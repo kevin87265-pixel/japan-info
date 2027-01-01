@@ -265,3 +265,11 @@ button.tg{border:0;cursor:pointer;position:relative}button.tg::after{content:"";
 .cph{display:flex;align-items:center;gap:13px;text-decoration:none;color:#543a00;background:var(--sun);border-radius:18px;padding:14px 16px;margin-bottom:18px;max-width:620px}.cph svg{width:34px;flex:none}.cph b{display:block;font:900 19px/1.35 var(--h)}.cph small{font-size:15px}
 @media(min-width:900px){.cps{grid-template-columns:1fr 1fr;gap:22px}}
 #cpL{margin-top:10px}
+/* 回上一頁、回上面、固定在上方的篩選列 */
+#back{flex:none;width:42px;height:44px;margin:0 -12px 0 -10px;border:0;background:none;display:grid;place-items:center;color:var(--ink);border-radius:12px}#back svg{width:28px}#back[hidden]{display:none}
+@media(max-width:699px){#bar .logo{margin-inline-end:auto}}
+#up{position:fixed;z-index:9;right:14px;bottom:calc(88px + env(safe-area-inset-bottom,0px));border:1.5px solid var(--line);background:#fff;color:var(--blue);border-radius:999px;height:46px;padding:0 15px 0 10px;display:flex;align-items:center;gap:2px;font-weight:700;font-size:15.5px;box-shadow:0 6px 18px -8px #14213d88}#up svg{width:24px}#up[hidden],.typing #up,.inchat #up{display:none}
+@media(min-width:700px){#up{bottom:26px;right:26px}}
+.body>.fbar{position:sticky;top:var(--barh,63px);z-index:6;background:#fff;margin:0 calc(var(--g) * -1) 12px;padding:9px var(--g) 10px;max-width:none;box-shadow:0 10px 12px -12px #14213d40}
+@media(min-width:700px){.body>.fbar{grid-template-columns:repeat(auto-fit,minmax(120px,210px))}}
+.cp{gap:11px;padding:16px 16px 12px}.cp header small{font-size:14.5px}.cpd summary{padding:8px 0 4px;font-size:15.5px;color:var(--sub)}.cpd .note{margin-top:8px}
