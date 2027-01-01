@@ -14,8 +14,9 @@
 html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;text-wrap:pretty;-webkit-text-size-adjust:100%}
 .wrap{max-width:620px;margin:0 auto;padding:18px 16px 110px}
-h1{font-size:23px;line-height:1.25;margin:0;color:var(--main)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+h1{font-size:31px;font-weight:900;line-height:1.2;margin:0;color:var(--main);letter-spacing:.01em}
+.top .sub{font-size:13.5px;color:var(--sub);margin-top:2px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:4px 0 12px;padding-bottom:10px;border-bottom:3px solid var(--hot)}
 h2{font-size:21px;line-height:1.3;margin:28px 0 10px;color:var(--main);padding-left:11px;border-left:5px solid var(--hot)}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -33,7 +34,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .top p{margin:0}
 .upd{border:0;display:inline-block;margin-top:0;white-space:nowrap;padding:3px 10px;border-radius:99px;background:#e7edf4;color:var(--main);font-size:14px;font-weight:600}
 </style>
-<header class="top"><h1>刷哪張</h1><button class="upd" id="upd" data-go="news"></button></header>
+<header class="top"><div><h1>現在刷哪張？</h1><p class="sub">打字查回饋・順手記帳・月底看分析</p></div><button class="upd" id="upd" data-go="news"></button></header>
 
 <!-- ===== 分頁一：刷哪張 ===== -->
 <section id="v-pick">
@@ -94,6 +95,9 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
 .calc summary::-webkit-details-marker{display:none}
 .calc summary span::after{content:"  ▾";font-size:13px}
 .calc[open] summary span::after{content:"  ▴"}
+.calc .s1,.calc[open] .s0{display:none}
+.calc[open] .s1{display:inline}
+.fold{display:block;width:100%;margin:8px 0 2px;border:1px solid var(--line);background:#faf8f3;color:var(--main);border-radius:10px;padding:8px;font-weight:700;font-size:14px;min-height:40px}
 .calc summary small{font-weight:600;font-size:13px;color:var(--sub)}
 .pl{margin:4px 0 0;padding:0;display:grid;list-style:none}
 .pl li{display:grid;grid-template-columns:20px 1fr auto;gap:4px;align-items:start;padding:5px 0;border-top:1px dashed var(--line)}
@@ -190,6 +194,8 @@ h2{margin-top:18px}
 .addrec{margin-top:12px}
 .addrec > summary{list-style:none;text-align:center;border:1.5px solid var(--main);background:#fff;color:var(--main);border-radius:14px;padding:11px;font-weight:800;font-size:17px;cursor:pointer}
 .addrec > summary::-webkit-details-marker{display:none}
+.addrec.sm{margin-top:6px}
+.addrec.sm > summary{border:0;background:transparent;font-size:14px;font-weight:700;padding:6px;color:var(--main);text-decoration:underline}
 .addrec[open] > summary{border-style:dashed;color:var(--sub);border-color:var(--line);font-size:15px;padding:7px;margin-bottom:8px}
 select.inp{appearance:auto;-webkit-appearance:menulist;font-weight:600;background:#fff;color:var(--ink)}
 .err{color:#b0483a;font-weight:700;margin-top:8px;font-size:15px}
@@ -212,11 +218,20 @@ select.inp{appearance:auto;-webkit-appearance:menulist;font-weight:600;backgroun
     <label class="fld" for="bamt" style="margin-top:14px">金額 <small>台幣</small></label>
     <input class="inp" id="bamt" type="text" autocomplete="off" placeholder="例如：1280">
     <label class="fld" style="margin-top:14px">刷哪張卡</label>
-    <div id="bcard"></div>
+    <div class="inw"><input class="inp" id="bcq" type="text" autocomplete="off" placeholder="打卡名，或點下面選"><button class="clr" data-clr="1" aria-label="清除">×</button></div>
+    <div class="hits" id="bcard"></div>
     <label class="fld" for="bdate" style="margin-top:14px">日期</label>
     <input class="inp" id="bdate" type="text" autocomplete="off">
     <div class="err" id="berr" hidden></div>
     <button class="save" data-save="1">存這一筆</button>
+  </div>
+  </details>
+  <details class="addrec sm" id="impBox"><summary>貼上多筆（截圖請 Claude 整理）</summary>
+  <div class="panel">
+    <p class="muted" style="margin:0 0 8px">把刷卡截圖傳給 Claude，它會回你一段文字，整段貼在這裡。一行一筆：日期｜地點｜金額｜卡</p>
+    <textarea class="inp" id="impTxt" rows="4" style="font-size:15px" placeholder="2027/01/02｜全聯｜1500｜CUBE"></textarea>
+    <button class="save" data-imp="read" style="background:var(--main)">讀取</button>
+    <div id="impOut" style="margin-top:8px"></div>
   </div>
   </details>
 
@@ -343,7 +358,7 @@ select.inp{appearance:auto;-webkit-appearance:menulist;font-weight:600;backgroun
   <button data-go="cards">我的卡</button>
 </div></nav>
 
-<script src="cards.js?v=20270102n"></script>
+<script src="cards.js?v=20270102p"></script>
 <script>
 (function(){
   var D = window.CARD_DATA || {scenarios:[],cards:[],changes:[],merchants:[]};
@@ -491,10 +506,31 @@ select.inp{appearance:auto;-webkit-appearance:menulist;font-weight:600;backgroun
     $('bhits').innerHTML = hits.map(function(h){ return '<button class="hit'+(h.n===F.n?' on':'')+'" data-bhit="'+esc(h.n)+'">'+esc(h.n)+'</button>'; }).join('');
     $('bcat').innerHTML = D.scenarios.map(function(s){ return '<button class="'+(s.id===F.sc?'on':'')+'" data-bsc="'+s.id+'">'+esc(s.name)+'</button>'; }).join('');
     $('bcatSum').textContent = '類別：'+(F.sc? scById(F.sc).name : '還沒選（打字找不到時點這裡選）');
-    var ids = S.mine.length ? S.mine : [];
-    $('bcard').innerHTML = ids.length ? '<select class="inp" id="bcardSel"><option value="">選一張卡</option>'+ids.map(function(id){ return '<option value="'+id+'"'+(id===F.card?' selected':'')+'>'+esc(cname(id))+'</option>'; }).join('')+'</select>'
-      : '<span class="muted">還沒勾你手上的卡，先到「我的卡」勾好。</span>';
+    var cq = half(F.cq||'').toLowerCase().replace(/\s+/g,''), list = [];
+    if(F.card && F.cpick) list = [];
+    else if(!cq) list = S.mine.slice();
+    else { D.cards.forEach(function(c){ var t=(c.name+'|'+c.bank+'|'+(c.fname||'')+'|'+c.id).toLowerCase().replace(/\s+/g,''); if(t.indexOf(cq)>=0) list.push(c.id); });
+      list.sort(function(x,y){ return (S.mine.indexOf(y)>=0) - (S.mine.indexOf(x)>=0); }); list = list.slice(0,6); }
+    $('bcard').innerHTML = (F.card && F.cpick) ? '' : (list.length ? list.map(function(id){ return '<button class="hit" data-bcard="'+id+'">'+esc(cname(id))+(S.mine.indexOf(id)<0?'　<small style="color:var(--sub);font-weight:400">不在我的卡</small>':'')+'</button>'; }).join('')
+      : '<div class="muted">'+(cq?'找不到這張卡，換個字試試。':'還沒勾你手上的卡，直接打卡名也可以。')+'</div>');
   }
+  var IMP = [];
+  function findCard(t){ t = half(t).toLowerCase().replace(/\s+/g,'').replace(/卡$/,''); if(!t) return '';
+    function hit(c){ var x=(c.name+'|'+c.bank+'|'+(c.fname||'')+'|'+(c.tier||'')+'|'+c.id).toLowerCase().replace(/\s+/g,''); return x.indexOf(t)>=0; }
+    var m = S.mine.filter(function(id){ var c=cardById(id); return c && hit(c); }); if(m.length) return m[0];
+    var all = D.cards.filter(hit); return all.length ? all[0].id : ''; }
+  function readImp(){ IMP = []; var bad = [];
+    half($('impTxt').value).split(/\n+/).forEach(function(line){ line=line.trim(); if(!line) return;
+      var f = line.split(/\s*[|｜\t]\s*/); if(f.length<4){ bad.push(line); return; }
+      var d = parseDate(f[0]); if(!d){ var m=f[0].match(/^(\d{1,2})\D+(\d{1,2})$/); if(m) d=parseDate(today().slice(0,4)+'/'+m[1]+'/'+m[2]); }
+      var a = parseInt(f[2].replace(/[^0-9]/g,''),10)||0, cid = findCard(f[3]), hs = search(f[1]);
+      if(!d || !a || !cid || !f[1]){ bad.push(line); return; }
+      IMP.push({d:d, n:f[1], amt:a, card:cid, sc: hs.length? hs[0].sc : 'tw_general'}); });
+    var h = IMP.map(function(r){ return '<div class="rec"><strong>'+esc(r.n)+'</strong><span class="a">NT$'+money(r.amt)+'</span><small>'+r.d.slice(5)+'　'+esc(cname(r.card))+'</small><span class="r">'+esc(scById(r.sc).name)+'</span></div>'; }).join('');
+    if(bad.length) h += '<div class="err">這 '+bad.length+' 行看不懂（要有日期、地點、金額、卡）：<br>'+bad.map(esc).join('<br>')+'</div>';
+    if(IMP.length) h += '<button class="save" data-imp="save">全部存進去（'+IMP.length+' 筆）</button>';
+    else if(!bad.length) h = '<div class="err">還沒貼東西。</div>';
+    $('impOut').innerHTML = h; }
   function renderBook(){
     if(!monthRecs().length) $('addBox').open = true;
     $('ymB').textContent = ymText();
@@ -624,9 +660,9 @@ select.inp{appearance:auto;-webkit-appearance:menulist;font-weight:600;backgroun
           var ff = find(m, S.sc), vv = ff ? calc(m, ff.r) : null;
           var rt = !vv ? '沒資料' : (m.kind==='mile' && vv.perNT>0 ? fmt(1/vv.perNT)+' 元 1 哩' : fmt(vv.pct)+'%');
           return '<button class="'+(m===c?'on':'')+'" data-lv="'+c.fam+'|'+m.id+'">'+esc(m.tier)+'<small>'+rt+'</small></button>'; }).join('')+'</div></div>' : '')+
-        '<details class="calc" data-cid="'+c.id+'"'+(opened?' open':'')+'><summary><span>怎麼算的</span><small>'+x.parts.length+' 項'+(offN?'，'+offN+' 項沒算':'')+'</small></summary>'+
+        '<details class="calc" data-cid="'+c.id+'"'+(opened?' open':'')+'><summary><span class="s0">怎麼算的</span><span class="s1">收起來</span><small>'+x.parts.length+' 項'+(offN?'，'+offN+' 項沒算':'')+'</small></summary>'+
         '<ul class="pl">'+lis+'</ul>'+
-        '<div class="meta"><span>回饋給</span>'+esc(c.unit)+'<i>'+(feeOf(c)? esc(feeText(c))+'。' : '年費還沒查到，以銀行公告為準。')+'</i>'+(c.note?'<i>'+esc(c.note)+'</i>':'')+'</div></details>'+
+        '<div class="meta"><span>回饋給</span>'+esc(c.unit)+'<i>'+(feeOf(c)? esc(feeText(c))+'。' : '年費還沒查到，以銀行公告為準。')+'</i>'+(c.note?'<i>'+esc(c.note)+'</i>':'')+'</div><button class="fold" data-fold="1">收起來 ▴</button></details>'+
         (amt && S.mine.indexOf(c.id)>=0 ? '<button class="log1" data-log="'+c.id+'">我刷這張，記一筆 NT$'+money(amt)+'</button>' : '')+'</article>';
     }).join('');
     if(total>rows.length) html += '<button class="morebtn" data-more="1">再看 10 張（還有 '+(total-rows.length)+' 張）</button>';
@@ -689,7 +725,7 @@ select.inp{appearance:auto;-webkit-appearance:menulist;font-weight:600;backgroun
     if(tab==='pick'){ renderHits(); renderSc(); renderRes(); } else if(tab==='cards') renderCards(); else if(tab==='book') renderBook(); else if(tab==='stat') renderStat();
     window.scrollTo(0,0);
   }
-  function toRes(){ var y = $('resTitle').getBoundingClientRect().top + window.scrollY - 12; window.scrollTo(0,y); }
+  function toRes(){ var y = $('resTitle').getBoundingClientRect().top + window.scrollY - 12; try{ window.scrollTo({top:y, behavior:'smooth'}); }catch(e){ window.scrollTo(0,y); } }
 
   document.addEventListener('click', function(e){
     var t = e.target.closest('button'); if(!t) return;
@@ -705,6 +741,7 @@ select.inp{appearance:auto;-webkit-appearance:menulist;font-weight:600;backgroun
       S.mine = S.mine.filter(function(id){ return !mem.some(function(m){return m.id===id}); });
       if(d.tier){ S.mine.push(fk[1]); S.lv[fk[0]]=fk[1]; } else if(!had){ S.mine.push(famCur(mem[0]).id); }
       S.who='mine'; renderCards(); save(); }
+    else if(d.fold){ var dt=t.closest('details'); dt.open=false; OPR[dt.dataset.cid]=false; try{ dt.closest('article').scrollIntoView({block:'nearest'}); }catch(e5){} }
     else if(d.more){ LIM += 10; renderRes(); }
     else if(d.lv){ var lk=d.lv.split('|'); S.lv[lk[0]]=lk[1]; renderRes(); save(); }
     else if(d.opt){ S.opt[d.opt] = !S.opt[d.opt]; if(S.tab==='cards') renderCards(); else renderRes(); save(); }
@@ -715,7 +752,9 @@ select.inp{appearance:auto;-webkit-appearance:menulist;font-weight:600;backgroun
     else if(d.ym){ shiftYm(parseInt(d.ym,10)); if(S.tab==='book') renderBook(); else renderStat(); }
     else if(d.bhit){ var e2=null; (D.merchants||[]).forEach(function(x){ if(x.n===d.bhit) e2=x; }); if(e2){ F.n=e2.n; F.sc=e2.sc; renderBookForm(); } }
     else if(d.bsc){ F.sc=d.bsc; if(!F.q) F.n=scById(d.bsc).name; else F.n=F.q; $('bcatBox').open=false; renderBookForm(); }
-    else if(d.bcard){ F.card=d.bcard; renderBookForm(); }
+    else if(d.bcard){ F.card=d.bcard; F.cpick=true; F.cq=cname(d.bcard); $('bcq').value=F.cq; renderBookForm(); }
+    else if(d.imp==='read'){ readImp(); }
+    else if(d.imp==='save'){ IMP.forEach(function(r){ addRec(r.sc, r.n, r.amt, r.card, r.d); }); if(IMP.length) S.ym=IMP[IMP.length-1].d.slice(0,7); IMP=[]; $('impTxt').value=''; $('impOut').innerHTML='<div class="muted">存好了，在下面「這個月的紀錄」。</div>'; renderBook(); }
     else if(d.save){ var a=parseInt(half($('bamt').value).replace(/[^0-9]/g,''),10)||0, dt=parseDate($('bdate').value), er='';
       if(!F.sc) er='還沒選在哪裡刷：打店名後點一個結果，或打開「類別」選。'; else if(!a) er='金額還沒填。'; else if(!F.card) er='還沒選刷哪張卡。'; else if(!dt) er='日期請打成 2027/01/02 這樣。';
       $('berr').hidden=!er; $('berr').textContent=er;
@@ -745,10 +784,15 @@ select.inp{appearance:auto;-webkit-appearance:menulist;font-weight:600;backgroun
     else if(t.id==='bcardSel'){ F.card = t.value; } });
   document.addEventListener('toggle', function(e){ var t=e.target; if(t && t.classList && t.classList.contains('calc')) OPR[t.dataset.cid]=t.open; }, true);
   $('q').addEventListener('input', function(){ HIDEH = false; S.q=this.value; S.pick=''; renderHits(); renderSc(); renderRes(); save(); });
+  $('q').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); this.blur(); } });
+  $('q').addEventListener('focus', function(){ if(HIDEH && S.q){ HIDEH=false; renderHits(); } });
+  $('q').addEventListener('blur', function(){ setTimeout(function(){ if(S.q && document.activeElement!==$('q') && !HIDEH){ HIDEH=true; renderHits(); toRes(); } }, 250); });
   $('amt').addEventListener('input', function(){ S.amt=this.value; renderRes(); save(); });
   $('bq').addEventListener('input', function(){ F.q=this.value; F.n=this.value; var hs=search(F.q); if(hs.length){ F.n=hs[0].n; F.sc=hs[0].sc; } renderBookForm(); });
+  $('bcq').addEventListener('input', function(){ F.cq=this.value; F.card=''; F.cpick=false; renderBookForm(); });
+  $('bcq').addEventListener('focus', function(){ if(F.cpick){ F.cpick=false; renderBookForm(); } });
   $('bdate').addEventListener('input', function(){ F.d=this.value; });
-  ['q','amt','bq','bamt','bdate','bkTxt'].forEach(function(id){ $(id).addEventListener('focus', function(){ var el=this; setTimeout(function(){ try{ el.scrollIntoView({block:'center'}); }catch(e){} }, 300); }); });
+  ['q','amt','bq','bamt','bcq','bdate','impTxt','bkTxt'].forEach(function(id){ $(id).addEventListener('focus', function(){ var el=this; setTimeout(function(){ if(document.activeElement!==el) return; try{ el.scrollIntoView({block:'center'}); }catch(e){} }, 300); }); });
 
   function start(hot){
     try{ load(JSON.parse(localStorage.getItem(KEY)||'null')); }catch(e){}
