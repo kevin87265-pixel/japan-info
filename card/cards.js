@@ -26,7 +26,7 @@ window.CARD_DATA = {
     "中信 LINE Pay 卡：國外店裡刷 2.8% 延到 2027 年底；登錄加碼先到 3/31。",
     "玉山星宇卡：2027 的規則銀行還沒公告，這裡先放 2026 的數字。",
     "新增「卡別」：同一張卡的 Visa、萬事達、JCB 回饋不同時會分開算，先從國泰 CUBE 卡開始。",
-    "今天新增 38 張卡（滙豐、凱基、陽信、星展、樂天、遠東、華南、合庫、兆豐等），目前共 61 張（含航空哩程卡 17 張），還會繼續補。",
+    "今天新增 47 張卡（滙豐、凱基、陽信、星展、樂天、遠東、華南、合庫、兆豐等），目前共 70 張，還會繼續補。",
     "中信中油卡、秀泰卡：還沒查到 2027 的公告，先放 2026 的資料。"
   ],
   scenarios: [
@@ -507,6 +507,27 @@ window.CARD_DATA = {
         tw_general: [{ m: 25 }],
         ov_store: [{ m: 25 }, { m: 50, t: "國外消費加碼 50%" }],
         flight: [{ m: 25 }, { m: 50, t: "限長榮機票、長榮假期，加碼 50%" }]
-      } }
+      } },
+    { id: "yuanta_icash", bank: "元大", name: "鑽金 icash 聯名卡", kind: "cash", unit: "現金",
+      r: { tw_general: [{ p: 1.2 }], ov_store: [{ p: 2.2 }], ov_online: [{ p: 2.2, q: 1 }] } },
+    { id: "dbs_biz", bank: "星展", name: "優仕商務卡", kind: "cash", unit: "現金",
+      opts: { m2: "這個月我會刷滿 2 萬" },
+      r: { tw_general: [{ p: 1.2 }], ov_store: [{ p: 1.2, q: 1 }, { p: 1.8, need: "m2", t: "當月刷滿 2 萬後，國外是 3%" }], ov_online: [{ p: 1.2, q: 1 }, { p: 1.8, need: "m2", t: "當月刷滿 2 萬後，國外是 3%", q: 1 }] } },
+    { id: "ts_jko", bank: "台新", name: "街口聯名卡", kind: "pts", unit: "街口幣",
+      note: "用街口支付付款另有加碼，這裡只算直接刷卡。",
+      r: { tw_general: [{ p: 1 }], kt_store: [{ p: 3.5, cap: 285000, t: "限韓國；每月最多 10,000 街口幣（泰國不算）", q: 1 }] } },
+    { id: "ts_ever", bank: "台新", name: "昇恆昌無限卡", kind: "cash", unit: "現金",
+      r: { tw_general: [{ p: 1 }], ov_store: [{ p: 2.2, q: 1 }], ov_online: [{ p: 2.2, q: 1 }] } },
+    { id: "ci_lol", bank: "中國信託", name: "英雄聯盟卡", kind: "pts", unit: "點數",
+      r: { tw_general: [{ p: 1 }], ov_store: [{ p: 2.5 }], ov_online: [{ p: 2.5, q: 1 }] } },
+    { id: "ci_biz", bank: "中國信託", name: "商旅鈦金卡", kind: "cash", unit: "現金",
+      r: { tw_general: [{ p: 1 }], ov_store: [{ p: 2.5, t: "國外實體商店" }], ov_online: [{ p: 1 }] } },
+    { id: "chb_buy", bank: "彰化銀行", name: "My 購卡", kind: "cash", unit: "現金",
+      r: { tw_general: [{ p: 1 }], tw_online: [{ p: 1 }, { p: 0.8, cap: 6666, t: "網購加碼；假日指定電商更高，加碼合計每月最多 200 元", u: "2027/6/30", q: 1 }] } },
+    { id: "tcb_life", bank: "合作金庫", name: "樂活卡", kind: "cash", unit: "現金",
+      opts: { eb: "我有辦電子帳單" },
+      r: { hsr: [{ p: 6, need: "eb", cap: 2000, t: "高鐵、台鐵；每個通路每月最多刷 2,000", u: "2027/6/30" }] } },
+    { id: "sunny_ipass", bank: "陽信", name: "一卡通鈦金認同卡", kind: "cash", unit: "現金",
+      r: { tw_general: [{ p: 1.1 }], ov_store: [{ p: 2.5 }], ov_online: [{ p: 2.5, q: 1 }] } }
   ]
 };
