@@ -352,7 +352,10 @@ document.addEventListener('change', e => {
   const t = e.target; if (hook.change.some(f => f(t, e))) return; if (t.dataset.date) { const i = t.id.slice(0, 2), y = +$('#' + i + 'Y').value, m = +$('#' + i + 'M').value, d = Math.min(+$('#' + i + 'D').value, new Date(y, m, 0).getDate()); keep(); st.form[t.dataset.date] = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`; const f = st.form, next = s => (+s.slice(0, 4) + 1) + s.slice(4);
     // 十二月選「1 月」，指的是明年
     if (!t.id.endsWith('Y')) { if (t.dataset.date === 'start' && !f.stay && gap(f.start, today()) > 180) f.start = next(f.start); if (t.dataset.date === 'end' && f.end < f.start && gap(f.start, next(f.end)) < 200) f.end = next(f.end); }
-    if (t.dataset.date === 'start' && st.form.end < st.form.start) st.form.end = plus(st.form.start, 5); redraw(); $('#' + t.id)?.focus({ preventScroll: true }); snap(); }
+    if (t.dataset.date === 'start' && st.form.end < st.form.start) st.form.end = plus(st.form.start, 5);
+    // 只改選單裡的值，不重畫整頁。重畫會把手機上開著的日期選單關掉，變成要選兩次
+    for (const k of ['start', 'end']) { const [Y, M, D] = st.form[k].split('-').map(Number), ss = $$(`select[data-date="${k}"]`), n = new Date(Y, M, 0).getDate(); if (ss.length !== 3) continue; const [sy, sm, sd] = ss; if (sd !== t && sd.options.length !== n) sd.innerHTML = Array.from({ length: n }, (_, j) => `<option value="${j + 1}">${j + 1} 日</option>`).join(''); if (![...sy.options].some(o => +o.value === Y)) sy.insertAdjacentHTML('beforeend', `<option value="${Y}">${Y} 年</option>`); if (+sy.value !== Y) sy.value = Y; if (+sm.value !== M) sm.value = M; if (+sd.value !== D) sd.value = D; }
+    snap(); }
   else if (t.id === 'jStay') { keep(); st.form.stay = t.checked; redraw(); $('#jStay').focus({ preventScroll: true }); snap(); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'q') { st.q = e.target.value; st.scope = '全部'; results(); } else hook.input.forEach(f => f(e.target, e)); snap(); });
