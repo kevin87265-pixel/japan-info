@@ -381,6 +381,17 @@ function snap() {}
 hook.input.push(t => { if (/^(nB|nR)$/.test(t.id)) DR.set(t.id, t.value); });
 hook.submit.push(f => { if (f.dataset.f !== 'contact') return; const m = $('.msg', f), b = $('button[type=submit]', f); if ($('#nB').value.trim().length < 5) { m.textContent = '請多寫幾個字，至少 5 個字。'; return true; } b.disabled = true; m.textContent = '';
   rpc('jpi_contact', { p_body: $('#nB').value, p_reply: $('#nR').value, p_key: A.me?.key || '' }).then(() => { DR.set('nB'); DR.set('nR'); f.outerHTML = '<div class="none"><b>收到了，謝謝</b><p>有留聯絡方式的話，站長會視情況回覆你。</p><a class="btn" href="#home">回首頁</a></div>'; scrollTo(0, 0); }, e => { m.textContent = e.message; b.disabled = false; }); return true; });
+/* 句尾只剩兩三個字掉到下一行時，把那一段的字稍微壓緊或縮小一點，收回上一行 */
+const tidy = () => { const sel = 'main p,main li,main dd,main figcaption,dialog p,dialog li';
+  const ln = e => { const r = document.createRange(); r.selectNodeContents(e); const l = []; for (const c of [...r.getClientRects()].filter(c => c.width > 1).sort((a, b) => a.top - b.top)) { const o = l[l.length - 1]; if (o && c.top - o.t < 9) { o.a = Math.min(o.a, c.left); o.b = Math.max(o.b, c.right); } else l.push({ t: c.top, a: c.left, b: c.right }); } return l; };
+  for (const e of document.querySelectorAll(sel)) { if (e.dataset.td || !e.offsetParent || e.children.length > 4 || e.querySelector('p,li,div,img,button,input,select,details')) continue; e.dataset.td = 1;
+    const l = ln(e); if (l.length < 2 || l.length > 6) continue; const fs = parseFloat(getComputedStyle(e).fontSize), last = l[l.length - 1]; if (last.b - last.a > fs * 3.6) continue;
+    let ok = false; for (const [k, s] of [[1, -.02], [1, -.04], [.96, -.03], [.93, -.04], [.9, -.045]]) { e.style.letterSpacing = s + 'em'; e.style.fontSize = k === 1 ? '' : (fs * k).toFixed(2) + 'px'; if (ln(e).length < l.length) { ok = true; break; } }
+    if (!ok) { e.style.letterSpacing = ''; e.style.fontSize = ''; } } };
+let tdT = 0; const tidyS = () => { clearTimeout(tdT); tdT = setTimeout(tidy, 60); };
+new MutationObserver(m => { if (m.some(x => x.type === 'childList' || x.attributeName === 'open')) tidyS(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] });
+document.fonts?.ready.then(() => { document.querySelectorAll('[data-td]').forEach(e => { delete e.dataset.td; e.style.letterSpacing = e.style.fontSize = ''; }); tidy(); });
+let tdW = innerWidth; addEventListener('resize', () => { if (innerWidth === tdW) return; tdW = innerWidth; document.querySelectorAll('[data-td]').forEach(e => { delete e.dataset.td; e.style.letterSpacing = e.style.fontSize = ''; }); tidyS(); });
 /* 地區照片：只放明講開放使用的（維基共享資源），每張都標作者和授權 */
 const apic = n => { const k = ({ '押上・淺草': '淺草' })[n] || n, a = window.JPAP?.[k]; return a ? `<figure class="apic"><img src="img/area/${a[0]}.jpg" alt="${esc(k)}" loading="lazy" width="800" height="400"><figcaption><b>${esc(k)}</b><a href="${esc(a[3])}" target="_blank" rel="noopener">照片：${esc(a[1])}・${esc(a[2])}</a></figcaption></figure>` : ''; };
 /* 店家點開才載入地圖，沒點開的不載 */

@@ -117,7 +117,7 @@ const bar = () => fb('big', '大區域', s.big).replace('class="fb on"', 'class=
 const card = (c, a, open) => `<details class="cpc" id="cp-${c.id}"${open ? ' open' : ''}><summary><span><b class="cpn1">${esc(c.name)}</b><small>${c.cat}${a && c.at[a] && c.at[a] !== 1 ? '・' + esc(c.at[a]) : ''}</small></span><b class="cpx">${esc(c.max)}</b>${ic('down')}</summary>
 <ul class="cpt">${c.tiers.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
 <a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">打開優惠券</a>
-${tk() ? `<p class="cpa">${ic('people')}<span>東京：${Object.keys(c.at).join('、')}有店</span></p>` : `<a class="btn s cpm" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.jp + ' ' + s.big)}" target="_blank" rel="noopener">在地圖找${s.big}的${esc(c.name)}</a>`}
+${tk() ? `<p class="cpa">${ic('people')}<span>東京：${Object.keys(c.at).map((k, i, l) => `<i>${k}${i < l.length - 1 ? '、' : '有店'}</i>`).join('')}</span></p>` : `<a class="btn s cpm" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.jp + ' ' + s.big)}" target="_blank" rel="noopener">在地圖找${s.big}的${esc(c.name)}</a>`}
 <div class="cpd"><p><b>不能折：</b>${esc(c.no)}</p><ul>${c.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="note">${c.until ? '用到 ' + c.until.replace(/-0?/g, '/') : esc(c.unt)}・${md(c.checked)} 查證・來源 ${esc(c.src)}</p></div></details>`;
 const list = () => { const l = pick(), a = cur(), q = s.q.trim();
   const nm = qq(), ti = [tk() ? a || '東京' : s.big, s.cat, nm && '「' + nm + '」'].filter(Boolean).map(esc).join('・');
