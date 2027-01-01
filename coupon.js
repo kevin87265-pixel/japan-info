@@ -110,7 +110,7 @@ const sel = (a, k, q) => live().filter(c => (!a || c.at[a]) && (!k || c.cat === 
 const pick = () => { const q = s.q.trim(); return sel(cur(), s.cat, !s.area && areaOf(q) ? '' : q); };
 const fb = (k, t, v) => `<button type="button" class="fb${v ? ' on' : ''}" data-cpsh="${k}"><small>${t}</small><b>${esc(v || '全部')}</b>${ic('down')}</button>`;
 const bar = () => fb('area', '地區', cur()) + fb('cat', '類別', s.cat);
-const card = (c, a, open) => `<details class="cp" id="cp-${c.id}"${open ? ' open' : ''}><summary><span><b class="cpn1">${esc(c.name)}</b><small>${c.cat}${a && c.at[a] && c.at[a] !== 1 ? '・' + esc(c.at[a]) : ''}</small></span><b class="cpx">${esc(c.max)}</b>${ic('down')}</summary>
+const card = (c, a, open) => `<details class="cpc" id="cp-${c.id}"${open ? ' open' : ''}><summary><span><b class="cpn1">${esc(c.name)}</b><small>${c.cat}${a && c.at[a] && c.at[a] !== 1 ? '・' + esc(c.at[a]) : ''}</small></span><b class="cpx">${esc(c.max)}</b>${ic('down')}</summary>
 <ul class="cpt">${c.tiers.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
 <a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">打開優惠券</a>
 <p class="cpa">${ic('people')}<span>${Object.keys(c.at).join('、')}有店</span></p>
@@ -146,4 +146,5 @@ window.JPCP = q => { const w = q.trim(); if (!w) return ''; const a = areaOf(w),
   return `<a class="cph" href="#coupon" data-cpgo="${esc(a || w)}" data-cpk="${a ? 'a' : 'q'}">${ic('coupon')}<span><b>${a ? esc(a) + '用得到的優惠券' : '優惠券'} ${l.length} 張</b><small>${l.slice(0, 3).map(c => c.name).join('、')}${l.length > 3 ? '…' : ''}</small></span></a>`; };
 document.addEventListener('click', e => { const t = e.target.closest('[data-cpgo]'); if (!t) return; if (t.dataset.cpk === 'a') { s.area = t.dataset.cpgo; s.q = ''; } else { s.q = t.dataset.cpgo; s.area = ''; } s.cat = ''; s.msg = ''; }, true);
 A.couponN = () => live().length;
+window.JPCPL = () => live().map(c => [c.id, c.name]);
 })();

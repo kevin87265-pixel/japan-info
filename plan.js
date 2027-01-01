@@ -8,7 +8,7 @@ const GR = [['證件和錢', ['護照（效期看一下）', '機票或登機證
 const DOW = ['日', '一', '二', '三', '四', '五', '六'], MAX = 60;
 let P = A.loadO('plan'), S = A.loadO('planst') || {}, E = null, rest = false, sync = '', undo = null, geoL = [], tb = '行程', dy = null;
 if (!P || !Array.isArray(P.trips)) P = { v: 1, trips: [], del: {} }; P.del ??= {};
-const TB = [['行程', 'route'], ['地圖', 'map'], ['行事曆', 'plan'], ['清單', 'check'], ['記事', 'join']];
+const TB = [['行程', 'route'], ['地圖', 'map'], ['訂位', 'coupon'], ['記帳', 'yen'], ['清單', 'check'], ['記事', 'join']];
 const trip = () => byId(P.trips, S.cur) || sorted()[0] || null;
 const sorted = () => { const T = today(); return [...P.trips].sort((a, b) => (a.end < T) - (b.end < T) || (a.start < b.start ? -1 : 1)); };
 const days = t => Array.from({ length: Math.min(MAX, gap(t.start, t.end) + 1) }, (_, i) => plus(t.start, i));
@@ -102,7 +102,7 @@ V.plan = () => {
   if (!t) return `<div class="ph"><h1>我的行程</h1><p>排每天去哪、看地圖、記要帶和要買的東西。</p></div><div class="body"><div class="step">${`<h2>先開一趟</h2>${tform()}`}</div><p class="note" id="pst" style="margin-top:16px">${line()}</p></div>`;
   const n = gap(today(), t.start), c = check(t), len = gap(t.start, t.end) + 1;
   return `<div class="ph pl"><div class="pt"><div><h1>${esc(t.name)}</h1><p>${md(t.start)} 到 ${md(t.end)}，${len} 天${n > 0 ? `，還有 ${n} 天出發` : t.end >= today() ? '，旅行中' : ''}</p></div><button type="button" class="x" data-p="menu" aria-label="這趟的設定">${ic('more')}</button></div>
-<button type="button" class="chk${c.length ? '' : ' good'}" data-p="check">${ic(c.length ? 'warn' : 'check')}<span>${c.length ? `有 ${c.length} 件事要看一下` : '檢查過，沒有漏掉的'}</span>${ic('down')}</button><div class="seg s5">${TB.map(b => `<button type="button" data-tab="${b[0]}" aria-pressed="${b[0] === tb}">${ic(b[1])}${b[0]}</button>`).join('')}</div></div><div class="body">${VT[tb](t)}<p class="note" id="pst" style="margin-top:22px">${line()}</p></div>`;
+<button type="button" class="chk${c.length ? '' : ' good'}" data-p="check">${ic(c.length ? 'warn' : 'check')}<span>${c.length ? `有 ${c.length} 件事要看一下` : '檢查過，沒有漏掉的'}</span>${ic('down')}</button><div class="seg s5 s6t">${TB.map(b => `<button type="button" data-tab="${b[0]}" aria-pressed="${b[0] === tb || (tb === '行事曆' && b[0] === '行程')}">${ic(b[1])}${b[0]}</button>`).join('')}</div></div><div class="body">${tb === '行程' || tb === '行事曆' ? `<div class="sw2"><button type="button" data-tab="行程" aria-pressed="${tb === '行程'}">每天行程</button><button type="button" data-tab="行事曆" aria-pressed="${tb === '行事曆'}">月曆</button></div>` : ''}${(VT[tb] || VT['行程'])(t)}<p class="note" id="pst" style="margin-top:22px">${line()}</p></div>`;
 };
 
 /* ---- 地圖 ---- */
@@ -245,6 +245,7 @@ hook.submit.push(f => {
 });
 $('#view').addEventListener('toggle', e => { const m = /^g-(\d)$/.exec(e.target.id || ''); if (m) setS({ ['o' + m[1]]: e.target.open }); }, true);
 hook.show.push(h => { if (h === 'plan' && tb === '地圖' && trip()) drawMap(); });
+A.PL = { trip, put, VT, rid, dsel, rd, days, tab: () => tb };
 $('#sheet').addEventListener('close', () => { nxt = null; });
 if (on()) A.syncPlan();
 Object.assign(A, { planTest: { pack, unpack, check, ics, merge, get: () => P } });
