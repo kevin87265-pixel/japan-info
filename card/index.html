@@ -77,6 +77,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
 .rate span{display:block;font-size:13px;color:var(--sub);white-space:nowrap;margin-top:3px}
 .best{display:inline-block;background:var(--hot);color:#fff;font-size:13px;font-weight:700;border-radius:6px;padding:1px 8px;margin-bottom:4px}
 .sw{margin-top:10px;padding:8px 12px;border-radius:10px;background:#e7edf4;color:var(--main);font-weight:700;font-size:15px}
+.sw.bad{background:#fdecea;color:#b0483a}
 .pl{margin:10px 0 0;padding:10px 0 0;border-top:1px dashed var(--line);display:grid;gap:8px;font-size:15px;list-style:none}
 .pl li{display:grid;grid-template-columns:1.5em 1fr;gap:4px}
 .pl .y{color:var(--ok);font-weight:800}
@@ -201,6 +202,9 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
 .ck.sub{margin:-2px 0 8px 22px;width:calc(100% - 22px);font-weight:500;font-size:15px;min-height:46px;padding:9px 12px;border-style:dashed}
 .ck.sub.on{border-style:solid;border-color:var(--ok);background:#eef7f2}
 .ck.sub.on i{background:var(--ok);border-color:var(--ok)}
+.netrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-2px 0 8px 22px;font-size:15px;color:var(--sub)}
+.netrow button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-weight:700;min-height:40px;color:var(--ink)}
+.netrow button.on{background:var(--main);border-color:var(--main);color:#fff}
 .mv{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .mv button{flex:1;min-width:64px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 4px;font-weight:700;min-height:44px}
 .mv button.on{background:var(--main);border-color:var(--main);color:#fff}
@@ -245,6 +249,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
   <div class="panel news"><ul>
     <li>只算你真的拿得到的：要登錄、要自動扣繳、生日月才有的加碼，你沒勾「我有」就不算。</li>
     <li>沒算進去的加碼會列在每張卡下面，寫清楚要做什麼、最多刷多少。</li>
+    <li>同一張卡的 Visa、萬事達、JCB 回饋不一樣時，會請你選卡別，只算你那個卡別拿得到的。</li>
     <li>要切方案的卡（國泰 CUBE、台新 Richart），會提醒你刷之前先切到哪個方案。</li>
     <li>有填金額的話，會照上限算出這筆實際回饋多少錢。</li>
     <li>記帳和分析：記下每筆刷了哪張卡，就能看到這個月拿了多少回饋、哪幾筆刷別張比較多、照你的刷法多辦哪張卡最有感。</li>
@@ -268,13 +273,13 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
   <button data-go="cards">我的卡</button>
 </div></nav>
 
-<script src="cards.js?v=20270102c"></script>
+<script src="cards.js?v=20270102d"></script>
 <script>
 (function(){
   var D = window.CARD_DATA || {scenarios:[],cards:[],changes:[],merchants:[]};
   var FEE = D.feePct || 1.5;
   var KEY = 'shuanazhang.v2';
-  var S = {sc:'jp_store', q:'', pick:'', amt:'', mine:[], opt:{}, bm:0, mv:0.6, who:'mine', tab:'pick', recs:[], ym:''};
+  var S = {sc:'jp_store', q:'', pick:'', amt:'', mine:[], opt:{}, bm:0, mv:0.6, who:'mine', tab:'pick', recs:[], ym:'', net:{}};
   var F = {q:'', sc:'', n:'', card:'', amt:'', d:''};
   var NOW_M = new Date().getMonth()+1;
   function load(o){ if(!o) return; for(var k in S){ if(o[k]!==undefined) S[k]=o[k]; }
@@ -283,7 +288,10 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
     S.recs = (S.recs||[]).filter(function(r){ return r && r.d && r.sc && r.amt>0 && scById(r.sc); });
     if(!scById(S.sc)) S.sc='jp_store'; }
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(dump())); }catch(e){} }
-  function dump(){ return {mine:S.mine,opt:S.opt,bm:S.bm,mv:S.mv,sc:S.sc,q:S.q,pick:S.pick,amt:S.amt,recs:S.recs}; }
+  function dump(){ return {mine:S.mine,opt:S.opt,bm:S.bm,mv:S.mv,sc:S.sc,q:S.q,pick:S.pick,amt:S.amt,recs:S.recs,net:S.net}; }
+  function owned(c){ return S.mine.indexOf(c.id)>=0; }
+  function netOf(c){ return (c.nets && c.nets.length===1) ? c.nets[0] : (S.net[c.id]||''); }
+  function netOk(c,p){ return !p.net || !owned(c) || netOf(c)===p.net; }
   function cardById(id){ for(var i=0;i<D.cards.length;i++) if(D.cards[i].id===id) return D.cards[i]; return null; }
   function scById(id){ for(var i=0;i<D.scenarios.length;i++) if(D.scenarios[i].id===id) return D.scenarios[i]; return null; }
   function $(id){ return document.getElementById(id); }
@@ -340,6 +348,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
   }
   function needs(p){ return p.need ? [].concat(p.need) : []; }
   function ok(card, p){
+    if(!netOk(card,p)) return false;
     return needs(p).every(function(k){ return k==='bday' ? (S.bm>0 && S.bm===NOW_M) : !!S.opt[card.id+'.'+k]; });
   }
   function partPct(p){ return p.m ? 100/p.m*S.mv : (p.p||0); }
@@ -371,6 +380,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
   function parseDate(t){ var m = half(t).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); if(!m) return null;
     var mo=+m[2], da=+m[3]; if(mo<1||mo>12||da<1||da>31) return null; return m[1]+'/'+pad(mo)+'/'+pad(da); }
   function okCtx(card, p, ctx){
+    if(!netOk(card,p)) return false;
     return needs(p).every(function(k){
       if(k==='bday') return S.bm>0 && S.bm===ctx.month;
       if(ctx.assume===card.id && ASSUME.indexOf(k)>=0) return true;
@@ -489,11 +499,13 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
       if(sc.os && v.pct>0) small.push('扣手續費 '+fmt(v.pct-FEE)+'%');
       var sw = ''; x.parts.forEach(function(p){ if(p.sw && !sw) sw = p.sw; });
       var lis = x.parts.map(function(p){
-        var on = ok(c,p), txt = p.t || (p.need? '' : '基本回饋'), nd = needText(c,p);
+        var on = ok(c,p), nd = needText(c,p), txt = p.t || (p.need? (on? needs(p).map(function(k){return k==='bday'?'生日當月':((c.opts&&c.opts[k])||'')}).join('、') : '') : '基本回饋');
         var capTxt = p.cap ? '（最多算到刷 NT$'+money(p.cap)+'）' : '';
         var btn = '';
         if(!on){ var ks = needs(p).filter(function(k){return k!=='bday' && !S.opt[c.id+'.'+k]});
-          if(ks.length && S.mine.indexOf(c.id)>=0) btn = '<br><button class="have" data-opt="'+c.id+'.'+ks[0]+'">我有，算進去</button>'; }
+          if(!netOk(c,p)){ nd = '要 '+p.net+' 卡別才有'+(netOf(c)?'，你的是 '+netOf(c):''); if(!netOf(c)) btn = '<br><button class="have" data-net="'+c.id+'|'+p.net+'">我的是 '+p.net+'，算進去</button>'; }
+          else if(ks.length && S.mine.indexOf(c.id)>=0) btn = '<br><button class="have" data-opt="'+c.id+'.'+ks[0]+'">我有，算進去</button>'; }
+        if(p.net && on) txt = '限 '+p.net+' 卡別'+(txt?'；'+txt:'');
         var body = '<b>'+(on?'':'沒算 ')+partLabel(p)+'</b>　'+esc([nd && !on ? nd : '', txt].filter(Boolean).join('；'))+capTxt+(p.u?'　到 '+esc(p.u):'')+(p.q?' <span class="tag w">待確認</span>':'')+btn;
         return '<li class="'+(on?'':'off')+'"><span class="'+(on?'y':'n')+'">'+(on?'✓':'✗')+'</span><span>'+body+'</span></li>';
       }).join('');
@@ -504,6 +516,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
       return '<article class="rc'+(first?' first':'')+'"><div class="hd"><div class="rk">'+(i+1)+'</div>'+
         '<div class="nm">'+(first?'<span class="best">最推薦</span>':'')+'<small>'+esc(c.bank)+'</small><strong>'+esc(c.name)+'</strong>'+(tags?'<div style="margin-top:4px">'+tags+'</div>':'')+'</div>'+
         '<div class="rate"><b>'+big+'</b>'+small.map(function(s){return '<span>'+s+'</span>'}).join('')+'</div></div>'+
+        ((mer && mer.noNet && owned(c) && mer.noNet.indexOf(netOf(c))>=0) ? '<div class="sw bad">注意：這裡 '+esc(netOf(c))+' 卡常刷不過</div>' : '')+
         (sw?'<div class="sw">刷之前先切到「'+esc(sw)+'」</div>':'')+
         '<ul class="pl">'+lis+'</ul>'+
         '<div class="meta">回饋給：'+esc(c.unit)+(c.note?'　'+esc(c.note):'')+'</div>'+
@@ -526,6 +539,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
       return '<details class="bank" data-bank="'+esc(b)+'"'+((n||OPENB[b])?' open':'')+'><summary>'+esc(b)+'<small>'+(n?'已勾 '+n+' 張':banks[b].length+' 張')+'</small></summary>'+banks[b].map(function(c){
         var on = S.mine.indexOf(c.id)>=0;
         var h = '<button class="ck'+(on?' on':'')+'" data-card="'+c.id+'"><i>'+(on?'✓':'')+'</i><span>'+esc(c.name)+(c.status==='old'?'<small>今年規則還沒公告</small>':'')+'</span></button>';
+        if(on && c.nets && c.nets.length>1) h += '<div class="netrow"><span>我這張是</span>'+c.nets.map(function(n){ return '<button class="'+(S.net[c.id]===n?'on':'')+'" data-net="'+c.id+'|'+n+'">'+esc(n)+'</button>'; }).join('')+'</div>';
         if(on && c.opts) for(var k in c.opts){ var o = !!S.opt[c.id+'.'+k];
           h += '<button class="ck sub'+(o?' on':'')+'" data-opt="'+c.id+'.'+k+'"><i>'+(o?'✓':'')+'</i><span>'+esc(c.opts[k])+'</span></button>'; }
         return h;
@@ -555,6 +569,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
     else if(d.card){ var i=S.mine.indexOf(d.card); if(i>=0) S.mine.splice(i,1); else S.mine.push(d.card);
       S.who='mine'; renderCards(); save(); }
     else if(d.opt){ S.opt[d.opt] = !S.opt[d.opt]; if(S.tab==='cards') renderCards(); else renderRes(); save(); }
+    else if(d.net){ var nn=d.net.split('|'); S.net[nn[0]] = (S.net[nn[0]]===nn[1] && S.tab==='cards') ? '' : nn[1]; if(S.tab==='cards') renderCards(); else renderRes(); save(); }
     else if(d.mv){ S.mv=parseFloat(d.mv); renderCards(); save(); }
     else if(d.bm){ var m=parseInt(d.bm,10); S.bm = (S.bm===m? 0: m); renderCards(); save(); }
     else if(d.log){ var me=curMerchant(); addRec(S.sc, me? me.n : scById(S.sc).name, amount(), d.log, today()); t.textContent='已記到記帳'; t.classList.add('ok'); t.disabled=true; }

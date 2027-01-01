@@ -7,7 +7,10 @@
             或寫 "bday"（使用者設定的生日月等於這個月）。可以是一個字串或陣列（全部都要符合）
      sw   = 要先切到哪個方案（只提醒，不擋計算）
      cap  = 這一項最多算到刷多少元（台幣）；超過的部分這一項不給
+     net  = 這一項只有某個卡別才有（例如 "JCB"）；使用者有這張卡但卡別不對就不算
      t    = 一句白話說明；u = 期限；q: 1 = 還沒查到當年度正式公告（畫面標「待確認」）
+   卡片欄位：nets = 這張卡有哪些卡別（例如 ["Visa", "萬事達", "JCB"]）；只有卡別會影響回饋或能不能刷的卡才要填。
+   merchants 的 noNet = 這個地方哪些卡別常刷不過（例如 ["JCB"]），畫面會提醒。
    卡片欄位：opts = 使用者可以勾的個人狀態 {代號: 白話說明}；status: "old" = 整張卡還是去年的資料。
    scenarios：fb = 這張卡沒有這個情境時，改看哪個情境；os: 1 = 國外交易（會另收 1.5% 手續費）。
    merchants：打字搜尋用。m = 店名關鍵字（小寫），k = 輔助字（日本、官網…），sc = 對到哪個情境，tip = 提醒。 */
@@ -22,6 +25,7 @@ window.CARD_DATA = {
     "台新 Richart 卡：七個方案延到 2027 年底，國外最高 3.3% 不變。",
     "中信 LINE Pay 卡：國外店裡刷 2.8% 延到 2027 年底；登錄加碼先到 3/31。",
     "玉山星宇卡：2027 的規則銀行還沒公告，這裡先放 2026 的數字。",
+    "新增「卡別」：同一張卡的 Visa、萬事達、JCB 回饋不同時會分開算，先從國泰 CUBE 卡開始。",
     "今天新增 38 張卡（滙豐、凱基、陽信、星展、樂天、遠東、華南、合庫、兆豐等），目前共 61 張（含航空哩程卡 17 張），還會繼續補。",
     "中信中油卡、秀泰卡：還沒查到 2027 的公告，先放 2026 的資料。"
   ],
@@ -48,7 +52,7 @@ window.CARD_DATA = {
     { id: "hsr", g: "台灣", name: "高鐵", fb: "tw_general" }
   ],
   merchants: [
-    { n: "日本 Apple 官網", m: ["apple", "蘋果"], k: ["日本", "官網", "網站", "線上", "網購"], sc: "jp_online", tip: "官網結帳不算店裡刷卡，所以店裡才有的加倍、加碼都拿不到。官網不一定收台灣發的卡（JCB 常刷不過），刷不過可以換 Visa 或萬事達，或改到日本直營店現場刷。", q: 1 },
+    { n: "日本 Apple 官網", m: ["apple", "蘋果"], k: ["日本", "官網", "網站", "線上", "網購"], sc: "jp_online", noNet: ["JCB"], tip: "官網結帳不算店裡刷卡，所以店裡才有的加倍、加碼都拿不到。官網不一定收台灣發的卡（JCB 常刷不過），刷不過可以換 Visa 或萬事達，或改到日本直營店現場刷。", q: 1 },
     { n: "日本 Apple 直營店（現場）", m: ["apple", "蘋果"], k: ["日本", "直營店", "門市", "現場", "店裡"], sc: "jp_store" },
     { n: "台灣 Apple 官網、直營店", m: ["apple", "蘋果"], k: ["台灣", "官網", "直營店"], sc: "tw_general", tip: "選分期 0 利率的話，多數銀行就不給回饋了。" },
     { n: "日本亞馬遜", m: ["amazon", "亞馬遜"], k: ["日本", "網站"], sc: "jp_online" },
@@ -91,12 +95,13 @@ window.CARD_DATA = {
     { n: "其他國家店裡刷卡", m: [], k: ["國外", "海外", "美國", "歐洲", "香港", "新加坡"], sc: "ov_store" }
   ],
   cards: [
-    { id: "cube", bank: "國泰世華", name: "CUBE 卡", kind: "pts", unit: "小樹點",
+    { id: "cube", bank: "國泰世華", name: "CUBE 卡", kind: "pts", unit: "小樹點", nets: ["Visa", "萬事達", "JCB"],
       opts: { lv2: "我用 CUBE App 繳卡費，或有設國泰帳戶自動扣繳" },
-      note: "每天只能選一個方案，刷之前先在 CUBE App 切好；沒切到對的方案只有 0.3%。",
+      note: "每天只能選一個方案，刷之前先在 CUBE App 切好；沒切到對的方案只有 0.3%。JCB 卡別另外有：沖繩指定商店 10%（到 2027/3/31，每期最多回饋 2 萬日圓）、名古屋指定店家最高 10%（每期最多 2,000 日圓）。",
       r: {
         tw_general: [{ p: 0.3, t: "沒有對應方案時的回饋" }],
         ov_store: [{ p: 2, sw: "趣旅行", u: "2027/6/30" }, { p: 1, need: "lv2" }],
+        jp_store: [{ p: 2, sw: "趣旅行", u: "2027/6/30" }, { p: 1, need: "lv2" }, { p: 0.5, net: "JCB", t: "JCB 卡別可以改切限時的「JCB 冬日遊／日本賞」方案，日本店裡 3.5%；1 月之後有沒有延續待確認", q: 1 }],
         ov_online: [{ p: 0.3, t: "國外網站不在加碼名單裡", q: 1 }],
         jp_park: [{ p: 2, sw: "趣旅行", u: "2027/6/30" }, { p: 1, need: "lv2" }, { p: 7, need: "bday", t: "生日當月改切「慶生月」，日本樂園 10%", q: 1 }],
         jp_suica: [{ p: 2, sw: "趣旅行", t: "用 Apple 錢包儲值", u: "2027/6/30" }, { p: 1, need: "lv2" }],
@@ -183,7 +188,7 @@ window.CARD_DATA = {
         flight: [{ p: 1, t: "基本回饋" }, { p: 2, need: "reg", cap: 30000, t: "指定航空公司；和國外加碼共用每月 600 元", q: 1 }],
         hotel: [{ p: 1, t: "基本回饋" }, { p: 2, need: "reg", cap: 30000, t: "指定訂房網；和國外加碼共用每月 600 元", q: 1 }]
       } },
-    { id: "fb_j", bank: "台北富邦", name: "J 卡", kind: "cash", unit: "現金或 LINE 點數",
+    { id: "fb_j", bank: "台北富邦", name: "J 卡", nets: ["JCB"], kind: "cash", unit: "現金或 LINE 點數",
       opts: { auto: "我有設富邦帳戶自動扣繳和電子帳單", reg: "這一季我有搶到「日韓泰加碼」登錄", regs: "我有登錄「交通卡加碼」" },
       r: {
         tw_general: [{ p: 0.5, t: "基本回饋" }, { p: 0.5, need: "auto" }],
@@ -203,7 +208,7 @@ window.CARD_DATA = {
         ov_online: [{ m: 10, t: "國外消費（網站是否比照，待確認）", q: 1 }],
         flight: [{ m: 20, t: "基本哩程" }, { m: 20, t: "限星宇官網或 App 買票，加一倍" }]
       } },
-    { id: "es_kuma", bank: "玉山", name: "熊本熊卡", kind: "cash", unit: "現金",
+    { id: "es_kuma", bank: "玉山", name: "熊本熊卡", nets: ["JCB"], kind: "cash", unit: "現金",
       opts: { reg: "我今年有登錄「指定商店加碼」" },
       r: {
         jp_store: [{ p: 2.5, t: "日本一般消費", u: "2027/6/30" }, { p: 6, need: "reg", cap: 6666, t: "限指定商店；每期最多 400 元", u: "2027/3/31" }],
@@ -229,7 +234,7 @@ window.CARD_DATA = {
         linepay: [{ p: 1, t: "基本回饋" }, { p: 1.5, cap: 7500, t: "行動支付加碼；和網購共用上限", u: "2027/2/28" }, { p: 0.5, need: "auto", cap: 7500 }],
         sub: [{ p: 10, cap: 1000, t: "Netflix、ChatGPT、Gemini 等，要直接在原平台綁卡；每期最多 100 元", u: "2027/2/28" }]
       } },
-    { id: "ub_jihe", bank: "聯邦", name: "吉鶴卡", kind: "cash", unit: "現金",
+    { id: "ub_jihe", bank: "聯邦", name: "吉鶴卡", nets: ["JCB"], kind: "cash", unit: "現金",
       opts: { auto: "我有設聯邦帳戶自動扣繳並登錄", reg: "我有登錄「行動支付加碼」" },
       r: {
         tw_general: [{ p: 1 }, { p: 1, need: "auto", u: "2027/6/30" }],
@@ -265,7 +270,7 @@ window.CARD_DATA = {
         linepay: [{ p: 1.3, sw: "Pay 著刷", u: "2027/12/31" }, { p: 1, need: "auto" }],
         gas: [{ p: 1.3, sw: "天天刷", t: "限中油直營站、全國加油站", u: "2027/12/31" }, { p: 2, need: "auto" }]
       } },
-    { id: "sp_jcb", bank: "永豐", name: "現金回饋 JCB 卡", kind: "cash", unit: "現金",
+    { id: "sp_jcb", bank: "永豐", name: "現金回饋 JCB 卡", nets: ["JCB"], kind: "cash", unit: "現金",
       opts: { auto: "我有設永豐帳戶自動扣繳（或當期刷滿 3,000）" },
       r: {
         jp_store: [{ p: 2, u: "2027/6/30" }, { p: 3, need: "auto", cap: 10000, t: "每期最多 300 元" }],
@@ -351,7 +356,7 @@ window.CARD_DATA = {
         ov_store: [{ p: 2.234, cap: 44000, t: "每期回饋最多 1,000 元", u: "2027/12/31" }],
         ov_online: [{ p: 2.234, cap: 44000, t: "每期回饋最多 1,000 元", u: "2027/12/31" }]
       } },
-    { id: "sunny_jcb", bank: "陽信", name: "JCB 晶緻卡", kind: "pts", unit: "紅利點數",
+    { id: "sunny_jcb", bank: "陽信", name: "JCB 晶緻卡", nets: ["JCB"], kind: "pts", unit: "紅利點數",
       r: {
         tw_general: [{ p: 1 }],
         linepay: [{ p: 1 }, { p: 4, cap: 7500, t: "綁 LINE Pay、街口、台灣 Pay、悠遊付；每月最多 300 點", u: "2027/6/30" }],
@@ -408,7 +413,7 @@ window.CARD_DATA = {
         ov_store: [{ p: 2.5, t: "歐洲指定實體店除外", u: "2027/6/30" }],
         ov_online: [{ p: 2.5, u: "2027/6/30", q: 1 }]
       } },
-    { id: "rakuten_j", bank: "樂天", name: "Panda J 卡", kind: "cash", unit: "現金",
+    { id: "rakuten_j", bank: "樂天", name: "Panda J 卡", nets: ["JCB"], kind: "cash", unit: "現金",
       r: {
         jp_store: [{ p: 1.5 }, { p: 2.5, cap: 10000, t: "日韓泰店裡刷當地貨幣；每期最多 250 元", u: "2027/6/30" }],
         kt_store: [{ p: 1.5 }, { p: 2.5, cap: 10000, t: "每期最多 250 元", u: "2027/6/30" }],
