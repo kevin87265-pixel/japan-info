@@ -56,7 +56,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .inp:placeholder-shown + .clr{display:none}
 h2 small{display:block;font-size:15px;font-weight:600;color:var(--sub);margin-top:2px;line-height:1.45}
 .segrow{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
-.segrow button{border:0;border-left:1px solid var(--line);background:#fff;padding:7px 2px;min-height:46px;font-weight:700;font-size:15px;color:var(--ink);line-height:1.3;white-space:nowrap}
+.segrow button{border:0;border-left:1px solid var(--line);background:#fff;padding:5px 2px;min-height:42px;font-weight:700;font-size:15px;color:var(--ink);line-height:1.3;white-space:nowrap}
 .segrow button:first-child{border-left:0}
 .segrow button.on{background:var(--main);color:#fff}
 .segrow button small{display:block;font-weight:600;font-size:12.5px;opacity:.85}
@@ -74,36 +74,36 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
 .seg{display:flex;background:#e9e4da;border-radius:14px;padding:4px;gap:4px;margin-top:10px}
 .seg button{flex:1;border:0;background:transparent;border-radius:11px;padding:9px 6px;font-size:15px;font-weight:600;color:var(--sub);min-height:44px}
 .seg button.on{background:#fff;color:var(--main);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.tip{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--warnbg);color:#6b4a12;font-size:15px}
+.tip{margin-top:8px;padding:8px 12px;border-radius:14px;background:var(--warnbg);color:#6b4a12;font-size:15px}
 .tip button{margin-top:8px;display:block;border:0;background:var(--main);color:#fff;border-radius:12px;padding:10px 16px;font-weight:700}
-.res{margin-top:12px;display:grid;gap:12px}
-.rc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 16px 12px;box-shadow:0 1px 2px rgba(28,39,51,.04)}
+.res{margin-top:10px;display:grid;gap:8px}
+.rc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px 14px 6px;box-shadow:0 1px 2px rgba(28,39,51,.04)}
 .rc.first{border:2px solid var(--hot);background:var(--hotbg)}
-.rc .hd{display:flex;align-items:flex-start;gap:12px}
-.rk{flex:none;width:34px;height:34px;border-radius:50%;background:#e9e4da;color:var(--sub);font-weight:800;display:grid;place-items:center;font-size:16px;margin-top:2px}
+.rc .hd{display:flex;align-items:center;gap:10px}
+.rk{flex:none;width:30px;height:30px;border-radius:50%;background:#e9e4da;color:var(--sub);font-weight:800;display:grid;place-items:center;font-size:16px;margin-top:2px}
 .first .rk{background:var(--hot);color:#fff}
 .nm{flex:1;min-width:0}
-.nm small{display:block;color:var(--sub);font-size:13px;line-height:1.3;font-weight:600;letter-spacing:.02em}
-.nm strong{display:block;margin-top:1px;font-size:19px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.nm small{display:block;color:var(--sub);font-size:12.5px;line-height:1.35;font-weight:600;margin-top:1px}
+.nm strong{display:block;font-size:17.5px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
 .rate{flex:none;text-align:right}
-.rate b{display:block;font-size:26px;line-height:1.1;color:var(--main);white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums}
-.first .rate b{color:var(--hot);font-size:30px}
-.rate span{display:block;font-size:13px;color:var(--sub);white-space:nowrap;margin-top:4px}
+.rate b{display:block;font-size:23px;line-height:1.1;color:var(--main);white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums}
+.first .rate b{color:var(--hot);font-size:25px}
+.rate span{display:block;font-size:12.5px;color:var(--sub);white-space:nowrap;margin-top:3px}
 .best{display:inline-block;background:var(--hot);color:#fff;font-size:13px;font-weight:700;border-radius:6px;padding:1px 8px;margin-bottom:4px}
-.sw{margin-top:10px;padding:8px 12px;border-radius:10px;background:#e7edf4;color:var(--main);font-weight:700;font-size:15px}
+.sw{margin-top:7px;padding:5px 10px;border-radius:8px;background:#e7edf4;color:var(--main);font-weight:700;font-size:14px}
 .sw.bad{background:#fdecea;color:#b0483a}
-.calc{margin-top:12px;border-top:1px solid var(--line)}
-.calc summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:10px 0 2px;cursor:pointer;min-height:44px;font-weight:700;font-size:15px;color:var(--main)}
+.calc{margin-top:8px;border-top:1px solid var(--line)}
+.calc summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:4px 0;cursor:pointer;min-height:34px;font-weight:700;font-size:13.5px;color:var(--main)}
 .calc summary::-webkit-details-marker{display:none}
 .calc summary span::after{content:"  ▾";font-size:13px}
 .calc[open] summary span::after{content:"  ▴"}
 .calc summary small{font-weight:600;font-size:13px;color:var(--sub)}
 .pl{margin:4px 0 0;padding:0;display:grid;list-style:none}
-.pl li{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:start;padding:9px 0;border-top:1px dashed var(--line)}
+.pl li{display:grid;grid-template-columns:20px 1fr auto;gap:4px;align-items:start;padding:5px 0;border-top:1px dashed var(--line)}
 .pl li:first-child{border-top:0}
-.pt{font-size:15.5px;line-height:1.45;font-weight:600;}
-.ps{font-size:13px;line-height:1.45;color:var(--sub);margin-top:1px}
-.pv{font-size:15.5px;text-align:right;padding-left:6px;font-variant-numeric:tabular-nums}
+.pt{font-size:14.5px;line-height:1.4;font-weight:600;}
+.ps{font-size:12.5px;line-height:1.4;color:var(--sub);margin-top:1px}
+.pv{font-size:14.5px;text-align:right;padding-left:6px;font-variant-numeric:tabular-nums}
 .pl li.off .pt{font-weight:500}
 .pl li.off .pv{font-weight:600;font-size:14px;text-decoration:line-through;text-decoration-color:rgba(91,103,117,.5)}
 .pv small{display:block;font-size:12px;font-weight:700;color:#b0483a;text-decoration:none}
@@ -114,23 +114,23 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
 .pl b{white-space:nowrap}
 .have{display:inline-block;margin:6px 0 0;border:1.5px solid var(--main);background:#fff;color:var(--main);border-radius:99px;padding:3px 12px;font-size:14px;font-weight:700}
 .feeline{margin:8px 0 0 46px;font-size:13.5px;font-weight:700;color:var(--warn)}
-.recbox{margin-top:6px;padding:14px 14px 6px;border-radius:18px;background:#eef3f8;border:1px solid #d6e0ec}
-.recbox h3{margin:0;font-size:18px;color:var(--main)}
-.recbox > p{margin:2px 0 10px;font-size:13.5px;color:var(--sub)}
-.recm{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.recbox{margin-top:4px;padding:10px 12px 4px;border-radius:18px;background:#eef3f8;border:1px solid #d6e0ec}
+.recbox h3{margin:0;font-size:16.5px;color:var(--main)}
+.recbox > p{margin:0 0 8px;font-size:13.5px;color:var(--sub)}
+.recm{background:#fff;border-radius:12px;padding:9px 12px;margin-bottom:8px}
 .rech{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:end}
 .rech .rk2{grid-column:1/-1;justify-self:start;font-size:12.5px;font-weight:700;color:#fff;background:var(--main);border-radius:6px;padding:1px 8px;margin-bottom:4px}
 .rech small{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--sub);line-height:1.3}
-.rech strong{font-size:18px;line-height:1.35}
+.rech strong{font-size:16.5px;line-height:1.3}
 .rech b{font-size:18px;color:var(--hot);white-space:nowrap;font-variant-numeric:tabular-nums}
-.recm ul{margin:8px 0 0;padding:8px 0 0 18px;border-top:1px dashed var(--line);font-size:14.5px;line-height:1.55;color:var(--ink)}
-.recm li{margin:3px 0}
-.meta{margin-top:4px;padding:10px 12px;border-radius:10px;background:rgba(31,58,95,.05);font-size:13.5px;line-height:1.55;color:var(--sub)}
+.recm ul{margin:5px 0 0;padding:5px 0 0 16px;border-top:1px dashed var(--line);font-size:13.5px;line-height:1.45;color:var(--ink)}
+.recm li{margin:1px 0}
+.meta{margin:4px 0 6px;padding:7px 10px;border-radius:8px;background:rgba(31,58,95,.05);font-size:13.5px;line-height:1.55;color:var(--sub)}
 .meta span{display:inline-block;margin-right:8px;font-weight:700;color:var(--main)}
-.tag{display:inline-block;margin-top:2px;font-size:13px;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:6px}
+.tag{display:inline-block;vertical-align:2px;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:6px}
 .tag.w{background:var(--warnbg);color:var(--warn)}
 .tag.m{background:#e7edf4;color:var(--main)}
-.log1{margin-top:10px;width:100%;border:1.5px solid var(--main);background:#fff;color:var(--main);border-radius:12px;padding:9px;font-weight:700;min-height:44px}
+.log1{margin:6px 0 6px;width:100%;border:1.5px solid var(--main);background:#fff;color:var(--main);border-radius:12px;padding:9px;font-weight:700;min-height:44px}
 .log1.ok{border-color:var(--ok);color:var(--ok)}
 .rest{margin-top:16px}
 .rest summary{font-weight:700;color:var(--sub);padding:8px 0;cursor:pointer}
@@ -245,7 +245,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
 .ck.sub.on i{background:var(--ok);border-color:var(--ok)}
 .netrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-2px 0 8px 22px;font-size:15px;color:var(--sub)}
 .netrow button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-weight:700;min-height:40px;color:var(--ink)}
-.tierbox{margin:10px 0 0;padding:10px 12px;background:#f3f6fb;border-radius:12px}
+.tierbox{margin:8px 0 0}
 .tierbox p{margin:0 0 6px;font-size:14px;color:var(--sub)}
 .netrow.tier{margin:0}
 .netrow.tier button{display:flex;flex-direction:column;align-items:center;line-height:1.25;padding:6px 12px}
@@ -535,10 +535,9 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
     [].forEach.call($('whoSeg').children,function(b){ b.classList.toggle('on', b.dataset.who===(useAll?'all':'mine')); });
     $('resTitle').innerHTML = '推薦順序<small>'+esc(mer? mer.n : sc.name)+'</small>';
     var note = (mer && mer.tip) || sc.tip || '';
-    if(mer) note = '這裡算「'+sc.name+'」。'+note;
     $('scNote').hidden = !note; $('scNote').textContent = note;
     var amt = amount();
-    $('how').textContent = amt ? '照 NT$'+money(amt)+' 這一筆來排。' : '沒勾「我有」的加碼不算進去。';
+    $('how').textContent = (amt ? '照 NT$'+money(amt)+' 排。' : '')+(sc.os ? '大字還沒扣 1.5% 國外手續費，「扣完」是實拿。' : (amt?'':'沒勾「我有」的加碼不算進去。'));
     function gather(all){ var rs = [], no = [];
       D.cards.forEach(function(c){
         var pickTier = false;
@@ -569,7 +568,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
         big = amt ? 'NT$'+money(v.money) : fmt(v.pct)+'%';
         if(amt) small.push('等於 '+fmt(v.pct)+'%');
       }
-      if(sc.os && v.pct>0) small.push(c.nofee ? '這張免手續費' : '扣完手續費 '+fmt(v.pct-FEE)+'%');
+      if(sc.os && v.pct>0) small.push(c.nofee ? '免手續費' : '扣完 '+fmt(v.pct-FEE)+'%');
       var act = live(x.parts, function(p){ return ok(c,p); });
       var sw = ''; act.forEach(function(p){ if(p.sw && !sw) sw = p.sw; });
       var soloOn = act.some(function(p){return p.solo});
@@ -591,23 +590,24 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
           '<b class="pv">'+(on?'':'<small>沒算</small>')+partLabel(p)+'</b></li>';
       }).join('');
       if(x.fell) lis = '<li><span class="y">✓</span><div><div class="pt">這裡沒有特別加碼，照一般刷卡算</div></div><b class="pv"></b></li>'+lis;
-      var opened = OPR[c.id]!==undefined ? OPR[c.id] : i===0;
-      var tags = c.fam ? '<span class="tag m">'+esc(c.tier)+'</span>' : '';
-      if(c.status==='old') tags += '<span class="tag w">去年資料</span>';
-      if(S.mine.indexOf(c.id)>=0 && useAll) tags += '<span class="tag m">我有</span>';
+      var opened = !!OPR[c.id];
+      var sub1 = [c.bank]; if(c.fam) sub1.push(c.tier);
+      var fs1 = feeOf(c); if(fs1){ fs1 = fs1.split(/[，；]/)[0]; sub1.push(/^[0-9]/.test(fs1) ? '年費 '+fs1 : fs1); }
+      var tags = '';
+      if(c.status==='old') tags += ' <span class="tag w">去年資料</span>';
+      if(S.mine.indexOf(c.id)>=0 && useAll) tags += ' <span class="tag m">我有</span>';
       return '<article class="rc'+(first?' first':'')+'"><div class="hd"><div class="rk">'+(i+1)+'</div>'+
-        '<div class="nm">'+(first?'<span class="best">最推薦</span>':'')+'<small>'+esc(c.bank)+'</small><strong>'+nb(c.fam? c.fname : c.name)+'</strong>'+(tags?'<div style="margin-top:4px">'+tags+'</div>':'')+'</div>'+
-        '<div class="rate"><b>'+big+'</b>'+small.map(function(s){return '<span>'+s+'</span>'}).join('')+'</div></div>'+
-        (feeOf(c) ? '<div class="feeline">'+esc(feeText(c))+'</div>' : '')+
+        '<div class="nm"><strong>'+nb(c.fam? c.fname : c.name)+tags+'</strong><small>'+sub1.map(function(t){return '<span style="white-space:nowrap">'+esc(t)+'</span>'}).join('・')+'</small></div>'+
+        '<div class="rate"><b>'+big+'</b>'+(small.length?'<span>'+small.join('・')+'</span>':'')+'</div></div>'+
         ((mer && mer.noNet && owned(c) && mer.noNet.indexOf(netOf(c))>=0) ? '<div class="sw bad">注意：這裡 '+esc(netOf(c))+' 卡常刷不過</div>' : '')+
         (sw?'<div class="sw">刷之前先切到「'+esc(sw)+'」</div>':'')+
-        (x.pickTier ? '<div class="tierbox"><p>還沒選卡等，先用「'+esc(c.tier)+'」算。點了換：</p><div class="segrow">'+famOf(c).map(function(m){
+        (x.pickTier ? '<div class="tierbox"><div class="segrow">'+famOf(c).map(function(m){
           var ff = find(m, S.sc), vv = ff ? calc(m, ff.r) : null;
           var rt = !vv ? '沒資料' : (m.kind==='mile' && vv.perNT>0 ? fmt(1/vv.perNT)+' 元 1 哩' : fmt(vv.pct)+'%');
           return '<button class="'+(m===c?'on':'')+'" data-lv="'+c.fam+'|'+m.id+'">'+esc(m.tier)+'<small>'+rt+'</small></button>'; }).join('')+'</div></div>' : '')+
         '<details class="calc" data-cid="'+c.id+'"'+(opened?' open':'')+'><summary><span>怎麼算的</span><small>'+x.parts.length+' 項'+(offN?'，'+offN+' 項沒算':'')+'</small></summary>'+
         '<ul class="pl">'+lis+'</ul>'+
-        '<div class="meta"><span>回饋給</span>'+esc(c.unit)+(feeOf(c)?'':'<i>年費還沒查到，以銀行公告為準。</i>')+(c.note?'<i>'+esc(c.note)+'</i>':'')+'</div></details>'+
+        '<div class="meta"><span>回饋給</span>'+esc(c.unit)+'<i>'+(feeOf(c)? esc(feeText(c))+'。' : '年費還沒查到，以銀行公告為準。')+'</i>'+(c.note?'<i>'+esc(c.note)+'</i>':'')+'</div></details>'+
         (amt && S.mine.indexOf(c.id)>=0 ? '<button class="log1" data-log="'+c.id+'">我刷這張，記一筆 NT$'+money(amt)+'</button>' : '')+'</article>';
     }).join('');
     if(total>rows.length) html += '<button class="morebtn" data-more="1">再看 10 張（還有 '+(total-rows.length)+' 張）</button>';
@@ -632,7 +632,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
     $('res').innerHTML = html;
     $('restBox').hidden = none.length===0;
     $('restList').innerHTML = none.map(function(c){ return '<li>'+esc(c.bank+' '+c.name)+(c.note&&!Object.keys(c.r).length?'：'+esc(c.note):'')+'</li>'; }).join('');
-    $('feeNote').hidden = !sc.os;
+    $('feeNote').hidden = true;
   }
 
   var OPENB = {};
@@ -714,7 +714,7 @@ details.more summary{font-weight:700;color:var(--main);padding:8px 0;cursor:poin
   function lastLine(el){ var r=document.createRange(); r.selectNodeContents(el); var rs=r.getClientRects(), tops=[], w=0, t=null;
     for(var i=0;i<rs.length;i++){ var q=rs[i]; if(q.width<1) continue; var k=Math.round(q.top/6); if(tops.indexOf(k)<0) tops.push(k); if(t===null || q.top>t+6){ t=q.top; w=q.width; } else if(Math.abs(q.top-t)<=6){ w+=q.width; } }
     return {n:tops.length, w:w}; }
-  function tidy(){ [].forEach.call(document.querySelectorAll('.ck small,.recm li,.recbox > p,.feeline,.pt,.ps,.meta i,.muted,.fee,h2 small,.ck span,.tierbox p,.sw,.rest li,.skip li,.skip p,.fld,.panel p'), function(el){
+  function tidy(){ [].forEach.call(document.querySelectorAll('.nm small,.ck small,.recm li,.recbox > p,.feeline,.pt,.ps,.meta i,.muted,.fee,h2 small,.ck span,.tierbox p,.sw,.rest li,.skip li,.skip p,.fld,.panel p'), function(el){
       if(!el.offsetParent) return; el.style.letterSpacing=''; el.style.fontSize='';
       var fs=parseFloat(getComputedStyle(el).fontSize), a=lastLine(el); if(a.n<2 || a.w>fs*3.7) return;
       var tries=[[-0.02,1],[-0.04,1],[-0.05,.96],[-0.06,.93],[-0.06,.9]];
