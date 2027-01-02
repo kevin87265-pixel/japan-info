@@ -60,6 +60,17 @@ h2 small{display:block;font-size:15px;font-weight:600;color:var(--sub);margin-to
 .segrow button small{display:block;font-weight:600;font-size:12.5px;opacity:.85}
 .minepick{margin:0 0 10px 22px}
 .minepick > span{display:block;font-size:14px;color:var(--sub);margin:0 0 4px}
+.fdsel{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fdsel select{min-height:44px;padding:6px 10px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);width:100%}
+.feebox{margin:12px 0 12px;background:#fff8ec;border:1.5px solid #e8c98a;border-radius:16px;padding:12px 14px}
+.feebox h3{margin:0 0 6px;font-size:17px;color:var(--ink)}
+.feebox .fr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-top:1px dashed #e8c98a;font-size:15px}
+.feebox .fr:first-of-type{border-top:0}
+.feebox .fr b{font-weight:700}
+.feebox .fr small{display:block;color:var(--sub);font-size:13.5px;font-weight:400}
+.feebox .fr em{flex:none;font-style:normal;font-weight:800;color:var(--sub);white-space:nowrap}
+.feebox .fr.soon em{color:#c0392b}
+.feebox p{margin:6px 0 0;font-size:13.5px;color:var(--sub)}
 .nm .tier{display:inline-block;margin-top:3px;font-size:14px;font-weight:700;color:var(--main);background:#e7edf4;border-radius:6px;padding:1px 8px}
 .meta i{display:block;font-style:normal;margin-top:3px}
 .grp{margin-top:14px}
@@ -161,6 +172,7 @@ h2{margin-top:18px}
     </div>
   </div>
 
+  <div id="feeWarn"></div>
   <h2 id="resTitle">推薦順序</h2>
   <div class="tip" id="scNote" hidden></div>
   <div class="seg" id="whoSeg">
@@ -299,6 +311,7 @@ select.inp{appearance:auto;-webkit-appearance:menulist;font-weight:600;backgroun
 
   <h2>我手上有哪些卡？</h2>
   <p class="muted" style="margin:0">點銀行打開，勾你有的卡；有做到的條件再勾。資料只存在這支手機。</p>
+  <div id="feeBox"></div>
   <div id="cardBox"></div>
 
   <details class="bank skip"><summary>這裡沒有收的卡<small>點開看清單</small></summary>
@@ -358,13 +371,13 @@ select.inp{appearance:auto;-webkit-appearance:menulist;font-weight:600;backgroun
   <button data-go="cards">我的卡</button>
 </div></nav>
 
-<script src="cards.js?v=20270102r"></script>
+<script src="cards.js?v=20270102s"></script>
 <script>
 (function(){
   var D = window.CARD_DATA || {scenarios:[],cards:[],changes:[],merchants:[]};
   var FEE = D.feePct || 1.5;
   var KEY = 'shuanazhang.v2';
-  var S = {sc:'jp_store', q:'', pick:'', amt:'', mine:[], opt:{}, bm:0, mv:0.6, who:'mine', tab:'pick', recs:[], ym:'', net:{}, lv:{}};
+  var S = {sc:'jp_store', q:'', pick:'', amt:'', mine:[], opt:{}, bm:0, mv:0.6, who:'mine', tab:'pick', recs:[], ym:'', net:{}, lv:{}, fd:{}};
   var F = {q:'', sc:'', n:'', card:'', amt:'', d:''};
   var NOW_M = new Date().getMonth()+1;
   function load(o){ if(!o) return; for(var k in S){ if(o[k]!==undefined) S[k]=o[k]; }
@@ -373,7 +386,7 @@ select.inp{appearance:auto;-webkit-appearance:menulist;font-weight:600;backgroun
     S.recs = (S.recs||[]).filter(function(r){ return r && r.d && r.sc && r.amt>0 && scById(r.sc); });
     if(!scById(S.sc)) S.sc='jp_store'; }
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(dump())); }catch(e){} }
-  function dump(){ return {mine:S.mine,opt:S.opt,bm:S.bm,mv:S.mv,sc:S.sc,q:S.q,pick:S.pick,amt:S.amt,recs:S.recs,net:S.net,lv:S.lv}; }
+  function dump(){ return {mine:S.mine,opt:S.opt,bm:S.bm,mv:S.mv,sc:S.sc,q:S.q,pick:S.pick,amt:S.amt,recs:S.recs,net:S.net,lv:S.lv,fd:S.fd}; }
   function owned(c){ return S.mine.indexOf(c.id)>=0; }
   function netOf(c){ return (c.nets && c.nets.length===1) ? c.nets[0] : (S.net[c.id]||''); }
   function netOk(c,p){ return !p.net || !owned(c) || netOf(c)===p.net; }
@@ -691,6 +704,22 @@ select.inp{appearance:auto;-webkit-appearance:menulist;font-weight:600;backgroun
   }
 
   var OPENB = {};
+  function fdRow(key, c){ if(feeOf(c)==='免年費') return '';
+    var v=(S.fd[key]||'').split('/'), m=+v[0]||0, dd=+v[1]||0, i, a='<option value="0">幾月</option>', b='<option value="0">幾號</option>';
+    for(i=1;i<=12;i++) a+='<option value="'+i+'"'+(i===m?' selected':'')+'>'+i+' 月</option>';
+    for(i=1;i<=31;i++) b+='<option value="'+i+'"'+(i===dd?' selected':'')+'>'+i+' 號</option>';
+    return '<div class="minepick"><span>年費哪一天扣？填了快到時會提醒</span><div class="fdsel"><select data-fdm="'+key+'">'+a+'</select><select data-fdd="'+key+'">'+b+'</select></div></div>'; }
+  function feeList(){ var out=[], now=new Date(), t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    for(var key in S.fd){ var v=(S.fd[key]||'').split('/'), m=+v[0], dd=+v[1]; if(!m||!dd) continue;
+      var c=D.cards.filter(function(x){ return owned(x) && (x.fam===key || x.id===key); })[0]; if(!c) continue;
+      var nx=new Date(t0.getFullYear(), m-1, dd); if(nx<t0) nx=new Date(t0.getFullYear()+1, m-1, dd);
+      out.push({c:c, md:m+'/'+dd, left:Math.round((nx-t0)/86400000)}); }
+    return out.sort(function(x,y){return x.left-y.left}); }
+  function feeRows(list){ return list.map(function(r){ var f=feeOf(r.c).split(/[，；]/)[0];
+      return '<div class="fr'+(r.left<=60?' soon':'')+'"><span><b>'+esc(r.c.fam? r.c.fname+'（'+r.c.tier+'）' : r.c.name)+'</b><small>'+r.md+' 扣年費'+(/^[0-9]/.test(f)?' '+esc(f)+' 元':'')+'</small></span><em>'+(r.left===0?'就是今天':'還有 '+r.left+' 天')+'</em></div>'; }).join(''); }
+  function renderFee(){ var all=feeList(), soon=all.filter(function(r){return r.left<=60});
+    if($('feeBox')) $('feeBox').innerHTML = all.length ? '<div class="feebox"><h3>年費扣款日</h3>'+feeRows(all)+'<p>要取消或降等，請在扣款日之前打給銀行。</p></div>' : '';
+    if($('feeWarn')) $('feeWarn').innerHTML = soon.length ? '<div class="feebox"><h3>年費快要扣了</h3>'+feeRows(soon)+'<p>不想續卡的話，請在扣款日之前打給銀行取消或降等。</p></div>' : ''; }
   function renderCards(){
     [].forEach.call(document.querySelectorAll('#cardBox details'),function(d){ OPENB[d.dataset.bank]=d.open; });
     var banks = {}, order = [];
@@ -702,12 +731,13 @@ select.inp{appearance:auto;-webkit-appearance:menulist;font-weight:600;backgroun
         if(c.fam){ var mem = famOf(c); if(mem[0]!==c) return '';
           var mine1 = mem.filter(owned)[0]; on = !!mine1; c = mine1 || famCur(c);
           var hf = '<button class="ck'+(on?' on':'')+'" data-fam="'+c.fam+'"><i>'+(on?'✓':'')+'</i><span>'+esc(c.fname)+'<small>'+(on ? esc(feeOf(c)?feeText(c):'年費還沒查到') : '有 '+mem.length+' 種卡等，勾了再選')+'</small></span></button>';
-          if(on){ hf += '<div class="minepick"><span>我這張是</span><div class="segrow">'+mem.map(function(m){ return '<button class="'+(m===c?'on':'')+'" data-tier="'+c.fam+'|'+m.id+'">'+esc(m.tier)+'</button>'; }).join('')+'</div></div>';
+          if(on){ hf += '<div class="minepick"><span>我這張是</span><div class="segrow">'+mem.map(function(m){ return '<button class="'+(m===c?'on':'')+'" data-tier="'+c.fam+'|'+m.id+'">'+esc(m.tier)+'</button>'; }).join('')+'</div></div>'; hf += fdRow(c.fam, c);
             if(c.opts) for(var k2 in c.opts){ var o2 = !!S.opt[c.id+'.'+k2];
               hf += '<button class="ck sub'+(o2?' on':'')+'" data-opt="'+c.id+'.'+k2+'"><i>'+(o2?'✓':'')+'</i><span>'+esc(c.opts[k2])+'</span></button>'; } }
           return hf; }
         var h = '<button class="ck'+(on?' on':'')+'" data-card="'+c.id+'"><i>'+(on?'✓':'')+'</i><span>'+esc(c.name)+(function(){ var a=[]; if(feeOf(c)) a.push(feeText(c)); if(c.status==='old') a.push('今年規則還沒公告'); return a.length?'<small>'+esc(a.join('・'))+'</small>':''; })()+'</span></button>';
         if(on && c.nets && c.nets.length>1) h += '<div class="minepick"><span>我這張是</span><div class="segrow">'+c.nets.map(function(n){ return '<button class="'+(S.net[c.id]===n?'on':'')+'" data-net="'+c.id+'|'+n+'">'+esc(n)+'</button>'; }).join('')+'</div></div>';
+        if(on) h += fdRow(c.id, c);
         if(on && c.opts) for(var k in c.opts){ var o = !!S.opt[c.id+'.'+k];
           h += '<button class="ck sub'+(o?' on':'')+'" data-opt="'+c.id+'.'+k+'"><i>'+(o?'✓':'')+'</i><span>'+esc(c.opts[k])+'</span></button>'; }
         return h;
@@ -716,6 +746,7 @@ select.inp{appearance:auto;-webkit-appearance:menulist;font-weight:600;backgroun
     $('skipBox').innerHTML = (D.skipped||[]).map(function(g){ return '<h3>'+esc(g.g)+'</h3><ul>'+g.list.map(function(n){return '<li>'+esc(n)+'</li>'}).join('')+'</ul>'; }).join('');
     $('mvBox').innerHTML = [0.4,0.6,0.8,1].map(function(v){ return '<button data-mv="'+v+'" class="'+(S.mv===v?'on':'')+'">'+v+' 元</button>'; }).join('');
     $('bmSel').value = String(S.bm||0);
+    renderFee();
   }
 
   function go(tab){
@@ -723,6 +754,7 @@ select.inp{appearance:auto;-webkit-appearance:menulist;font-weight:600;backgroun
     ['pick','book','stat','cards','news'].forEach(function(t){ $('v-'+t).hidden = t!==tab; });
     [].forEach.call(document.querySelectorAll('.tabs button'),function(b){ b.classList.toggle('on', b.dataset.go===tab); });
     if(tab==='pick'){ renderHits(); renderSc(); renderRes(); } else if(tab==='cards') renderCards(); else if(tab==='book') renderBook(); else if(tab==='stat') renderStat();
+    renderFee();
     window.scrollTo(0,0);
   }
   function toRes(){ var y = $('resTitle').getBoundingClientRect().top + window.scrollY - 12; try{ window.scrollTo({top:y, behavior:'smooth'}); }catch(e){ window.scrollTo(0,y); } }
@@ -787,6 +819,9 @@ select.inp{appearance:auto;-webkit-appearance:menulist;font-weight:600;backgroun
   $('q').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); this.blur(); } });
   $('q').addEventListener('focus', function(){ if(HIDEH && S.q){ HIDEH=false; renderHits(); } });
   $('q').addEventListener('blur', function(){ setTimeout(function(){ if(S.q && document.activeElement!==$('q') && !HIDEH){ HIDEH=true; renderHits(); toRes(); } }, 250); });
+  document.addEventListener('change', function(e){ var t=e.target, k=t.dataset && (t.dataset.fdm||t.dataset.fdd); if(!k) return;
+    var v=(S.fd[k]||'0/0').split('/'); if(t.dataset.fdm) v[0]=t.value; else v[1]=t.value;
+    if(v[0]==='0' && v[1]==='0') delete S.fd[k]; else S.fd[k]=v[0]+'/'+v[1]; save(); renderFee(); });
   $('amt').addEventListener('input', function(){ S.amt=this.value; renderRes(); save(); });
   $('bq').addEventListener('input', function(){ F.q=this.value; F.n=this.value; var hs=search(F.q); if(hs.length){ F.n=hs[0].n; F.sc=hs[0].sc; } renderBookForm(); });
   $('bcq').addEventListener('input', function(){ F.cq=this.value; F.card=''; F.cpick=false; renderBookForm(); });
