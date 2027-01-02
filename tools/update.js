@@ -52,6 +52,13 @@ const add = (l, talk) => (l || []).forEach(x => {
 });
 if ((N.infos || []).length + (N.talk || []).length > 12) err.push('一天最多新增 12 則');
 add(N.infos, 0); add(N.talk, 1);
+// goods：新增商品。只放品名、日本的含稅定價、哪裡買、來源；lite:1 表示沒有插圖，列表用文字列
+(N.goods || []).forEach(p => { const K = ['id', 'name', 'ja', 'brand', 'price', 'where', 'frm', 'to', 'src', 'cat', 'note', 'place', 'checked', 'stock', 'use', 'lite', 'sec'];
+  Object.keys(p).forEach(k => K.includes(k) || bad(p, '商品多了不認識的欄位 ' + k)); ['id', 'name', 'brand', 'where', 'cat', 'note'].forEach(k => (typeof p[k] === 'string' && p[k].trim()) || bad(p, '商品少了 ' + k));
+  if (!/^i-[a-z0-9]{2,20}$/.test(p.id || '')) bad(p, '商品 id 要是 i- 加小寫英文數字'); if (D.items.some(q => q.id === p.id)) bad(p, '已經有這個商品'); if (!isD(p.checked)) bad(p, '商品要有 checked');
+  if (!Number.isInteger(p.price) || p.price < 50 || p.price > 300000) bad(p, '商品價格不對勁：' + p.price);
+  if (!Array.isArray(p.src) || !p.src.length || p.src.some(s => !/^https:\/\//.test(s.url || '') || !s.name || !['官方', '媒體', '整理站'].includes(s.kind))) bad(p, '商品要有來源');
+  D.items.push({ ja: '', frm: null, to: null, place: '', stock: '未知', use: '可當幫買候選，先看店家有沒有限購', ...p }); });
 // places：新增店家。每間都要有官方或可查證的來源，營業時間不確定就寫「各店不同，去之前看官網」，不要猜
 (N.places || []).forEach(p => { const K = ['id', 'name', 'ja', 'district', 'addr', 'hours', 'newyear', 'tip', 'checked', 'src', 'cat', 'map'];
   Object.keys(p).forEach(k => K.includes(k) || bad(p, '店家多了不認識的欄位 ' + k)); ['id', 'name', 'ja', 'district', 'addr', 'hours', 'tip', 'cat'].forEach(k => (typeof p[k] === 'string' && p[k].trim()) || bad(p, '店家少了 ' + k));
